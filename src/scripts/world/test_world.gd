@@ -8,6 +8,7 @@ const DOOR_SCENE: PackedScene = preload("res://scenes/world/door.tscn")
 const WINDOW_SCENE: PackedScene = preload("res://scenes/world/window.tscn")
 const STAIRS_SCENE: PackedScene = preload("res://scenes/world/stairs.tscn")
 const PLAYER_SCENE: PackedScene = preload("res://scenes/entities/player.tscn")
+const WORLD_ITEM_SCENE: PackedScene = preload("res://scenes/world/world_item.tscn")
 const CUTAWAY_SHADER: Shader = preload("res://shaders/wall_cutaway.gdshader")
 
 var _player: PlayerController
@@ -40,6 +41,9 @@ func _ready() -> void:
 
 	_chunk_streamer.setup(_floor_0.ground_layer, _floor_0.walls_layer)
 	_chunk_streamer.update_around_world_pos(_player.global_position)
+
+	EventBus.item_drop_requested.connect(_on_item_drop_requested)
+	_spawn_world_items()
 
 
 func _process(_delta: float) -> void:
@@ -204,3 +208,56 @@ func get_player() -> PlayerController:
 
 func get_player_tile_coords() -> Vector2i:
 	return _floor_0.ground_layer.local_to_map(_floor_0.ground_layer.to_local(_player.global_position))
+
+
+func _spawn_world_items() -> void:
+	var now: int = GameTime.get_elapsed_minutes()
+	_spawn_world_item("water_bottle", 2, Vector2i(-2, 3), now)
+	_spawn_world_item("bread", 1, Vector2i(-1, 3), now)
+	_spawn_world_item("hammer", 1, Vector2i(2, 2), now)
+	_spawn_world_item("canned_beans", 3, Vector2i(3, 2), now)
+	_spawn_world_item("battery", 2, Vector2i(0, 5), now)
+
+	# A duffel bag with nested contents, to demonstrate container weight and
+	# transferring items into/out of a container item.
+	var duffel: ItemStack = ItemStack.create("duffel_bag", 1, now)
+	duffel.ensure_container()
+	if duffel.inventory != null:
+		duffel.inventory.add_item("first_aid_kit", 1, now)
+		duffel.inventory.add_item("rope", 1, now)
+		duffel.inventory.add_item("canned_tuna", 2, now)
+	_spawn_world_item("duffel_bag", 1, Vector2i(-2, 4), now, duffel.serialize())
+
+
+func _spawn_world_item(
+	id: String,
+	amount: int,
+	tile: Vector2i,
+	now_minutes: int,
+	serialized_stack: Dictionary = {}
+) -> void:
+	var world_item: WorldItem = WORLD_ITEM_SCENE.instantiate() as WorldItem
+	world_item.item_id = id
+	world_item.quantity = amount
+	world_item.created_at_minutes = now_minutes
+	world_item.stack_data = serialized_stack
+	world_item.floor_index = 0
+	world_item.position = _floor_0.ground_layer.map_to_local(tile)
+	_floor_0.y_sort_root.add_child(world_item)
+
+
+func _on_item_drop_requested(stack: ItemStack) -> void:
+	if _player == null or stack == null:
+		return
+	var parent: Node = _player.get_parent()
+	if parent == null:
+		return
+
+	var world_item: WorldItem = WORLD_ITEM_SCENE.instantiate() as WorldItem
+	world_item.item_id = stack.item_id
+	world_item.quantity = stack.quantity
+	world_item.created_at_minutes = stack.created_at_minutes
+	world_item.stack_data = stack.serialize()
+	world_item.floor_index = _player.current_floor
+	parent.add_child(world_item)
+	world_item.position = _player.position + Vector2(34.0, 18.0)

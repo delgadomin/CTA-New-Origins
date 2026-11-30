@@ -16,6 +16,12 @@ signal noise_emitted(world_position: Vector2, floor_level: int, radius: float, s
 signal interaction_requested(target: Node)
 signal notification_pushed(message: String, severity: StringName)
 
+# --- Inventory & Items ---
+signal container_open_requested(container: Inventory, title: String)
+signal item_drop_requested(stack: ItemStack)
+signal item_consumed(item_id: String, nutrition: float, hydration: float)
+signal ui_modal_close_requested()
+
 # --- System & Persistence ---
 signal game_paused(is_paused: bool)
 signal debug_mode_toggled(enabled: bool)

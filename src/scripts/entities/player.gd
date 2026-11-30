@@ -31,9 +31,11 @@ var _nearby_interactables: Array[Interactable] = []
 @onready var _vision: VisionComponent = $VisionComponent
 @onready var _flashlight: PointLight2D = $Flashlight
 @onready var _ambient_glow: PointLight2D = $AmbientGlow
+@onready var _inventory_component: InventoryComponent = $InventoryComponent
 
 
 func _ready() -> void:
+	add_to_group(&"player")
 	_interaction_area.area_entered.connect(_on_interactable_entered)
 	_interaction_area.area_exited.connect(_on_interactable_exited)
 
@@ -43,6 +45,8 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if GameState.ui_modal_open:
+		return
 	if event.is_action_pressed(&"interact"):
 		var target: Interactable = get_closest_interactable()
 		if target != null:
@@ -60,6 +64,11 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if GameState.ui_modal_open:
+		velocity = velocity.lerp(Vector2.ZERO, clampf(delta * friction, 0.0, 1.0))
+		move_and_slide()
+		return
+
 	var aim_dir: Vector2 = get_global_mouse_position() - global_position
 	if not aim_dir.is_zero_approx():
 		var target_angle: float = aim_dir.angle()
@@ -109,6 +118,12 @@ func _process_footsteps(delta: float) -> void:
 		_step_timer = 0.0
 		var noise_radius: float = 320.0 if move_state == MoveState.SPRINT else 140.0
 		EventBus.noise_emitted.emit(global_position, current_floor, noise_radius, get_instance_id())
+
+
+func get_inventory() -> Inventory:
+	if _inventory_component == null:
+		return null
+	return _inventory_component.get_inventory()
 
 
 func get_closest_interactable() -> Interactable:

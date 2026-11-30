@@ -18,6 +18,9 @@ var debug_mode: bool = false:
 
 var current_floor: int = 0
 var active_save_slot: String = "autosave"
+## True while a modal UI (inventory, container, menu) owns the input.
+## Gameplay scripts must early-return instead of moving the player.
+var ui_modal_open: bool = false
 
 
 func _ready() -> void:
@@ -26,7 +29,10 @@ func _ready() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"pause"):
-		toggle_pause()
+		if ui_modal_open:
+			EventBus.ui_modal_close_requested.emit()
+		else:
+			toggle_pause()
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed(&"toggle_debug"):
 		debug_mode = not debug_mode

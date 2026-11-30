@@ -49,6 +49,14 @@ CTA-New-Origins/
   CONTRIBUTING.md
 ```
 
+## Estado Actual
+
+Fase 7 implementada (pendiente de validación): inventario por peso y huecos, contenedores anidados, loot determinista, caducidad y UI de arrastrar y soltar.
+
+- **Controles:** `WASD` mover, `E` interactuar/abrir, `I` inventario, `G` soltar objeto seleccionado, `C` cortinas, `F` linterna, `T` velocidad del tiempo, `F3` depuración.
+- **Contenedores:** neveras, armarios, mostradores y estanterías generan contenido determinista. Los edificios procedurales asignan perfiles de loot (farmacia, bar, almacén, oficina).
+- **Pruebas:** `godot --headless --path src res://tests/test_runner.tscn` (42 comprobaciones).
+
 ## Legal and Data Notices
 
 - **Code license:** MIT (see [LICENSE](LICENSE)).

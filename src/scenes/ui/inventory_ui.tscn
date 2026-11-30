@@ -1,0 +1,229 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/inventory_ui.gd" id="1_ui"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+content_margin_left = 14.0
+content_margin_top = 12.0
+content_margin_right = 14.0
+content_margin_bottom = 12.0
+bg_color = Color(0.08, 0.1, 0.14, 0.97)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.3, 0.36, 0.46, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel_alt"]
+content_margin_left = 14.0
+content_margin_top = 12.0
+content_margin_right = 14.0
+content_margin_bottom = 12.0
+bg_color = Color(0.1, 0.09, 0.12, 0.97)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.46, 0.36, 0.3, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[node name="InventoryUI" type="CanvasLayer"]
+layer = 10
+process_mode = 3
+script = ExtResource("1_ui")
+
+[node name="Root" type="Control" parent="."]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+
+[node name="Dim" type="ColorRect" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.03, 0.05, 0.68)
+mouse_filter = 0
+
+[node name="Center" type="CenterContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Panels" type="HBoxContainer" parent="Root/Center"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="PlayerPanel" type="PanelContainer" parent="Root/Center/Panels"]
+custom_minimum_size = Vector2(372, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="VBox" type="VBoxContainer" parent="Root/Center/Panels/PlayerPanel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Header" type="HBoxContainer" parent="Root/Center/Panels/PlayerPanel/VBox"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Root/Center/Panels/PlayerPanel/VBox/Header"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Inventario"
+
+[node name="Spacer" type="Control" parent="Root/Center/Panels/PlayerPanel/VBox/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="PlayerWeight" type="Label" parent="Root/Center/Panels/PlayerPanel/VBox/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.68, 0.78, 0.9, 1)
+theme_override_font_sizes/font_size = 14
+text = "0.0 / 20.0 kg"
+
+[node name="PlayerGrid" type="GridContainer" parent="Root/Center/Panels/PlayerPanel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 4
+theme_override_constants/v_separation = 4
+columns = 5
+
+[node name="Hint" type="Label" parent="Root/Center/Panels/PlayerPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.6, 0.66, 0.76, 1)
+theme_override_font_sizes/font_size = 12
+text = "Arrastra para mover · Clic para seleccionar · Doble clic para usar"
+autowrap_mode = 2
+
+[node name="Details" type="VBoxContainer" parent="Root/Center/Panels/PlayerPanel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 3
+
+[node name="ItemName" type="Label" parent="Root/Center/Panels/PlayerPanel/VBox/Details"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = "Selecciona un objeto"
+
+[node name="ItemInfo" type="Label" parent="Root/Center/Panels/PlayerPanel/VBox/Details"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.72, 0.78, 0.86, 1)
+theme_override_font_sizes/font_size = 12
+text = ""
+autowrap_mode = 2
+
+[node name="ItemDesc" type="Label" parent="Root/Center/Panels/PlayerPanel/VBox/Details"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.67, 0.74, 1)
+theme_override_font_sizes/font_size = 12
+text = ""
+autowrap_mode = 2
+
+[node name="Actions" type="HBoxContainer" parent="Root/Center/Panels/PlayerPanel/VBox/Details"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="ConsumeButton" type="Button" parent="Root/Center/Panels/PlayerPanel/VBox/Details/Actions"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+text = "Consumir"
+
+[node name="OpenButton" type="Button" parent="Root/Center/Panels/PlayerPanel/VBox/Details/Actions"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+text = "Abrir contenedor"
+
+[node name="DropButton" type="Button" parent="Root/Center/Panels/PlayerPanel/VBox/Details/Actions"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+text = "Soltar"
+
+[node name="ContainerPanel" type="PanelContainer" parent="Root/Center/Panels"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(372, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel_alt")
+
+[node name="VBox" type="VBoxContainer" parent="Root/Center/Panels/ContainerPanel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Header" type="HBoxContainer" parent="Root/Center/Panels/ContainerPanel/VBox"]
+layout_mode = 2
+
+[node name="ContainerTitle" type="Label" parent="Root/Center/Panels/ContainerPanel/VBox/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Contenedor"
+
+[node name="Spacer" type="Control" parent="Root/Center/Panels/ContainerPanel/VBox/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="ContainerWeight" type="Label" parent="Root/Center/Panels/ContainerPanel/VBox/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9, 0.78, 0.68, 1)
+theme_override_font_sizes/font_size = 14
+text = "0.0 / 20.0 kg"
+
+[node name="CloseContainerButton" type="Button" parent="Root/Center/Panels/ContainerPanel/VBox/Header"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(30, 0)
+layout_mode = 2
+text = "X"
+
+[node name="ContainerGrid" type="GridContainer" parent="Root/Center/Panels/ContainerPanel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 4
+theme_override_constants/v_separation = 4
+columns = 5
+
+[node name="ContainerHint" type="Label" parent="Root/Center/Panels/ContainerPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.64, 0.58, 1)
+theme_override_font_sizes/font_size = 12
+text = "Contenido del contenedor. Arrastra objetos para transferirlos."
+autowrap_mode = 2
+
+[node name="CloseButton" type="Button" parent="Root"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -150.0
+offset_top = 20.0
+offset_right = -20.0
+offset_bottom = 52.0
+grow_horizontal = 0
+text = "Cerrar (I)"

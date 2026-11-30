@@ -43,7 +43,7 @@ static func populate_floor(
 		BuildingType.BAR:
 			_populate_bar(level, interior_rect, occupied, rng)
 		BuildingType.SUPERMARKET, BuildingType.PHARMACY:
-			_populate_shop(level, interior_rect, occupied, rng)
+			_populate_shop(level, interior_rect, occupied, rng, building_type)
 		BuildingType.OFFICE:
 			_populate_office(level, interior_rect, occupied, rng)
 		BuildingType.WAREHOUSE:
@@ -93,7 +93,7 @@ static func _populate_residential(level: FloorLevel, rect: Rect2i, occupied: Dic
 static func _populate_bar(level: FloorLevel, rect: Rect2i, occupied: Dictionary, rng: RandomNumberGenerator) -> void:
 	# Back counter along top wall
 	for x: int in range(rect.position.x, mini(rect.position.x + 3, rect.end.x)):
-		_try_place(level, Vector2i(x, rect.position.y), FurnitureProp.PropKind.COUNTER, occupied)
+		_try_place(level, Vector2i(x, rect.position.y), FurnitureProp.PropKind.COUNTER, occupied, "bar")
 	_try_place(level, Vector2i(rect.end.x - 1, rect.position.y), FurnitureProp.PropKind.FRIDGE, occupied)
 
 	# Tables in dining area
@@ -105,17 +105,26 @@ static func _populate_bar(level: FloorLevel, rect: Rect2i, occupied: Dictionary,
 				_try_place(level, Vector2i(x + 1, y), FurnitureProp.PropKind.CHAIR, occupied)
 
 
-static func _populate_shop(level: FloorLevel, rect: Rect2i, occupied: Dictionary, rng: RandomNumberGenerator) -> void:
+static func _populate_shop(
+	level: FloorLevel,
+	rect: Rect2i,
+	occupied: Dictionary,
+	rng: RandomNumberGenerator,
+	building_type: BuildingType
+) -> void:
 	_try_place(level, Vector2i(rect.position.x, rect.end.y - 1), FurnitureProp.PropKind.COUNTER, occupied)
+	var rack_profile: String = "pharmacy" if building_type == BuildingType.PHARMACY else "shop_rack"
 	for x: int in range(rect.position.x + 1, rect.end.x, 2):
 		for y: int in range(rect.position.y, rect.end.y - 1):
-			var kind: FurnitureProp.PropKind = FurnitureProp.PropKind.FRIDGE if (y == rect.position.y and rng.randf() > 0.5) else FurnitureProp.PropKind.SHOP_RACK
-			_try_place(level, Vector2i(x, y), kind, occupied)
+			if y == rect.position.y and rng.randf() > 0.5:
+				_try_place(level, Vector2i(x, y), FurnitureProp.PropKind.FRIDGE, occupied)
+			else:
+				_try_place(level, Vector2i(x, y), FurnitureProp.PropKind.SHOP_RACK, occupied, rack_profile)
 
 
 static func _populate_office(level: FloorLevel, rect: Rect2i, occupied: Dictionary, rng: RandomNumberGenerator) -> void:
 	for x: int in range(rect.position.x, rect.end.x, 2):
-		_try_place(level, Vector2i(x, rect.position.y), FurnitureProp.PropKind.CLOSET, occupied)
+		_try_place(level, Vector2i(x, rect.position.y), FurnitureProp.PropKind.CLOSET, occupied, "office")
 		if rect.size.y >= 3:
 			_try_place(level, Vector2i(x, rect.position.y + 2), FurnitureProp.PropKind.TABLE, occupied)
 			if rng.randf() > 0.2:
@@ -125,7 +134,7 @@ static func _populate_office(level: FloorLevel, rect: Rect2i, occupied: Dictiona
 static func _populate_warehouse(level: FloorLevel, rect: Rect2i, occupied: Dictionary) -> void:
 	for x: int in range(rect.position.x, rect.end.x, 2):
 		for y: int in range(rect.position.y, rect.end.y - 1):
-			_try_place(level, Vector2i(x, y), FurnitureProp.PropKind.SHOP_RACK, occupied)
+			_try_place(level, Vector2i(x, y), FurnitureProp.PropKind.SHOP_RACK, occupied, "warehouse")
 
 
 static func _populate_church(level: FloorLevel, rect: Rect2i, occupied: Dictionary) -> void:
@@ -141,13 +150,15 @@ static func _try_place(
 	level: FloorLevel,
 	tile_pos: Vector2i,
 	kind: FurnitureProp.PropKind,
-	occupied: Dictionary
+	occupied: Dictionary,
+	loot_profile: String = ""
 ) -> void:
 	if occupied.has(tile_pos):
 		return
 	var prop: FurnitureProp = FURNITURE_SCENE.instantiate() as FurnitureProp
 	prop.floor_index = level.floor_index
 	prop.prop_kind = kind
+	prop.loot_profile = loot_profile
 	prop.position = level.ground_layer.map_to_local(tile_pos)
 	level.y_sort_root.add_child(prop)
 	occupied[tile_pos] = true

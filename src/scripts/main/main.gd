@@ -31,10 +31,12 @@ func _process(delta: float) -> void:
 		if _toast_timer <= 0.0:
 			_toast_label.visible = false
 	var player: PlayerController = _world.get_player()
-	if player != null:
+	if player != null and not GameState.ui_modal_open:
 		var prompt: String = player.get_active_prompt()
 		_prompt_label.visible = not prompt.is_empty()
 		_prompt_label.text = prompt
+	else:
+		_prompt_label.visible = false
 	if GameState.debug_mode:
 		_update_debug_hud()
 
@@ -91,7 +93,11 @@ func _update_debug_hud() -> void:
 		return
 	var tile_coords: Vector2i = _world.get_player_tile_coords()
 	var dir_name: String = String(IsoMath.get_direction_name(player.facing_index))
-	_debug_label.text = "Pos: (%.0f, %.0f) | Tile: %s | Planta: %d | Chunks: %d | Dir: %s | Mov: %s | Ruido: %.0f px" % [
+	var weight_text: String = "—"
+	var inventory: Inventory = player.get_inventory()
+	if inventory != null:
+		weight_text = "%.1f/%.1f kg" % [inventory.get_total_weight(), inventory.max_weight_kg]
+	_debug_label.text = "Pos: (%.0f, %.0f) | Tile: %s | Planta: %d | Chunks: %d | Dir: %s | Mov: %s | Ruido: %.0f px | Peso: %s" % [
 		player.global_position.x,
 		player.global_position.y,
 		str(tile_coords),
@@ -100,4 +106,5 @@ func _update_debug_hud() -> void:
 		dir_name,
 		player.get_move_state_name(),
 		_last_noise_radius,
+		weight_text,
 	]

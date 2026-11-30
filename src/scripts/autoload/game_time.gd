@@ -29,6 +29,9 @@ var hour: int = 8
 var minute: int = 0
 var time_scale: float = 1.0
 var is_running: bool = true
+## Total in-game minutes elapsed since the save was created. Used by spoilage,
+## routines and any system that needs a monotonic clock.
+var elapsed_minutes: int = 0
 
 var _accumulator: float = 0.0
 var _current_season: Season = Season.SPRING
@@ -41,6 +44,8 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if GameState.ui_modal_open:
+		return
 	if event.is_action_pressed(&"cycle_time_speed"):
 		_speed_preset_idx = (_speed_preset_idx + 1) % TIME_SPEED_PRESETS.size()
 		time_scale = TIME_SPEED_PRESETS[_speed_preset_idx]
@@ -59,6 +64,7 @@ func _process(delta: float) -> void:
 
 func _advance_minute() -> void:
 	minute += 1
+	elapsed_minutes += 1
 	if minute >= 60:
 		minute = 0
 		_advance_hour()
@@ -120,6 +126,11 @@ func get_day_progress() -> float:
 	return (float(hour) * 60.0 + float(minute)) / 1440.0
 
 
+## Monotonic in-game clock in minutes. Use this for spoilage and durations.
+func get_elapsed_minutes() -> int:
+	return elapsed_minutes
+
+
 func serialize() -> Dictionary:
 	return {
 		"year": year,
@@ -128,6 +139,7 @@ func serialize() -> Dictionary:
 		"hour": hour,
 		"minute": minute,
 		"time_scale": time_scale,
+		"elapsed_minutes": elapsed_minutes,
 	}
 
 
@@ -138,4 +150,5 @@ func deserialize(data: Dictionary) -> void:
 	hour = clampi(int(data.get("hour", 8)), 0, 23)
 	minute = clampi(int(data.get("minute", 0)), 0, 59)
 	time_scale = float(data.get("time_scale", 1.0))
+	elapsed_minutes = maxi(0, int(data.get("elapsed_minutes", 0)))
 	_update_season()

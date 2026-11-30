@@ -41,14 +41,20 @@ static func create_placeholder_tileset() -> TileSet:
 		Vector2(-IsoMath.HALF_WIDTH, 0.0),
 	])
 
+	# IMPORTANT: a TileSetAtlasSource only inherits the TileSet's physics/occlusion
+	# layers after it has been added to the TileSet. Modifying TileData before
+	# add_source() silently fails (layers.size() == 0) and leaves walls without
+	# collision or light occlusion. Always add the source first, then configure.
 	var ext_atlas: TileSetAtlasSource = _create_atlas(TILESET_EXTERIOR_PATH, 4)
+	tileset.add_source(ext_atlas, SOURCE_EXTERIOR)
+
 	var wall_data: TileData = ext_atlas.get_tile_data(TILE_WALL, 0)
 	wall_data.add_collision_polygon(0)
 	wall_data.set_collision_polygon_points(0, 0, iso_diamond)
 	var occluder: OccluderPolygon2D = OccluderPolygon2D.new()
 	occluder.polygon = iso_diamond
+	wall_data.add_occluder_polygon(0)
 	wall_data.set_occluder_polygon(0, 0, occluder)
-	tileset.add_source(ext_atlas, SOURCE_EXTERIOR)
 
 	var arch_atlas: TileSetAtlasSource = _create_atlas(TILESET_ARCH_PATH, 4)
 	tileset.add_source(arch_atlas, SOURCE_ARCH)
