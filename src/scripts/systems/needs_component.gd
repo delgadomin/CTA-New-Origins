@@ -26,6 +26,16 @@ func _on_minute_changed(_minute: int, _hour: int) -> void:
 	if equipment != null:
 		needs.set_clothing(equipment.get_total_insulation(), equipment.get_total_waterproof())
 	var ambient: float = _compute_ambient_temperature()
+	# Weather effects.
+	var wetness_rate: float = WeatherManager.get_wetness_rate()
+	if not _indoors and wetness_rate > 0.0:
+		needs.set_wetness(needs.wetness + wetness_rate)
+	# Clothing waterproof reduces wetness gain.
+	if needs.wetness > 0.0 and equipment != null:
+		var wp: float = equipment.get_total_waterproof()
+		needs.set_wetness(needs.wetness * (1.0 - wp * 0.5))
+	ambient += WeatherManager.get_temperature_modifier()
+	# Movement modifier from weather applied externally? Store for reference.
 	needs.tick_minute(_activity, _indoors, ambient)
 	needs_changed.emit(needs)
 	var flags: Array[String] = needs.get_status_flags()

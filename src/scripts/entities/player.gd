@@ -122,6 +122,7 @@ func _physics_process(delta: float) -> void:
 				act = Needs.Activity.IDLE
 		_needs_component.set_activity(act)
 		speed *= _needs_component.get_movement_multiplier()
+		speed *= WeatherManager.get_movement_modifier()
 	var target_velocity: Vector2 = target_dir * speed
 
 	var rate: float = acceleration if not raw_input.is_zero_approx() else friction

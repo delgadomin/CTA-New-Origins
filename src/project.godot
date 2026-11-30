@@ -23,6 +23,8 @@ GameTime="*res://scripts/autoload/game_time.gd"
 GameState="*res://scripts/autoload/game_state.gd"
 SceneManager="*res://scripts/autoload/scene_manager.gd"
 CrimeManager="*res://scripts/autoload/crime_manager.gd"
+WeatherManager="*res://scripts/autoload/weather_manager.gd"
+EventManager="*res://scripts/autoload/event_manager.gd"
 
 [display]
 

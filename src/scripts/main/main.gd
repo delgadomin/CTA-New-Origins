@@ -15,6 +15,7 @@ var _toast_timer: float = 0.0
 
 func _ready() -> void:
 	EventBus.minute_changed.connect(_on_minute_changed)
+	WeatherManager.weather_changed.connect(func(_w): _update_clock())
 	EventBus.game_paused.connect(_on_game_paused)
 	EventBus.debug_mode_toggled.connect(_on_debug_mode_toggled)
 	EventBus.noise_emitted.connect(_on_noise_emitted)
@@ -71,11 +72,12 @@ func _on_notification_pushed(message: String, _severity: StringName) -> void:
 
 
 func _update_clock() -> void:
-	_clock_label.text = "Fecha: %s | Hora: %s (x%.0f) | Estación: %s" % [
+	_clock_label.text = "Fecha: %s | Hora: %s (x%.0f) | Estación: %s | Tiempo: %s" % [
 		GameTime.get_date_string(),
 		GameTime.get_time_string(),
 		GameTime.time_scale,
 		String(GameTime.get_season_name()),
+		WeatherManager.get_weather_name(),
 	]
 
 
