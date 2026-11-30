@@ -1,0 +1,46 @@
+class_name DoorInteractable
+extends Interactable
+## Interactive door with dynamic collision, lock state, and noise emission.
+
+signal toggled(is_open: bool)
+
+@export var is_open: bool = false
+@export var is_locked: bool = false
+
+@onready var _sprite: Sprite2D = $Sprite2D
+@onready var _blocker_shape: CollisionShape2D = $StaticBody2D/CollisionShape2D
+
+
+func _ready() -> void:
+	super._ready()
+	_apply_visual_and_physics()
+
+
+func interact(actor: Node2D) -> void:
+	if is_locked:
+		EventBus.noise_emitted.emit(global_position, floor_index, 180.0, actor.get_instance_id())
+		EventBus.notification_pushed.emit("La puerta está cerrada con llave.", &"warning")
+		return
+
+	is_open = not is_open
+	_apply_visual_and_physics()
+	EventBus.noise_emitted.emit(global_position, floor_index, 150.0, actor.get_instance_id())
+	toggled.emit(is_open)
+
+
+func get_prompt_text() -> String:
+	if is_locked:
+		return "[E] Puerta cerrada con llave"
+	return "[E] Cerrar puerta" if is_open else "[E] Abrir puerta"
+
+
+func set_floor_active(active: bool) -> void:
+	monitorable = active
+	_blocker_shape.set_deferred("disabled", not active or is_open)
+
+
+func _apply_visual_and_physics() -> void:
+	if _sprite != null:
+		_sprite.frame = 1 if is_open else 0
+	if _blocker_shape != null:
+		_blocker_shape.set_deferred("disabled", is_open)

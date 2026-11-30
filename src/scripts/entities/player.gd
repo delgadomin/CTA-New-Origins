@@ -1,6 +1,6 @@
 class_name PlayerController
 extends CharacterBody2D
-## Isometric 8-direction player controller with walk/sprint/sneak and noise emission.
+## Isometric 8-direction player controller with walk/sprint/sneak, interaction, and noise emission.
 
 enum MoveState {
 	IDLE,
@@ -22,8 +22,23 @@ var current_floor: int = 0
 var move_state: MoveState = MoveState.IDLE
 
 var _step_timer: float = 0.0
+var _nearby_interactables: Array[Interactable] = []
 
 @onready var _sprite: Sprite2D = $Sprite2D
+@onready var _interaction_area: Area2D = $InteractionArea
+
+
+func _ready() -> void:
+	_interaction_area.area_entered.connect(_on_interactable_entered)
+	_interaction_area.area_exited.connect(_on_interactable_exited)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"interact"):
+		var target: Interactable = get_closest_interactable()
+		if target != null:
+			target.interact(self)
+			get_viewport().set_input_as_handled()
 
 
 func _physics_process(delta: float) -> void:
@@ -72,6 +87,24 @@ func _process_footsteps(delta: float) -> void:
 		EventBus.noise_emitted.emit(global_position, current_floor, noise_radius, get_instance_id())
 
 
+func get_closest_interactable() -> Interactable:
+	var best: Interactable = null
+	var best_dist: float = INF
+	for item: Interactable in _nearby_interactables:
+		if not is_instance_valid(item) or item.floor_index != current_floor:
+			continue
+		var dist: float = global_position.distance_squared_to(item.global_position)
+		if dist < best_dist:
+			best_dist = dist
+			best = item
+	return best
+
+
+func get_active_prompt() -> String:
+	var target: Interactable = get_closest_interactable()
+	return target.get_prompt_text() if target != null else ""
+
+
 func get_move_state_name() -> String:
 	match move_state:
 		MoveState.SNEAK:
@@ -82,3 +115,13 @@ func get_move_state_name() -> String:
 			return "Esprintando"
 		_:
 			return "Quieto"
+
+
+func _on_interactable_entered(area: Area2D) -> void:
+	if area is Interactable and area not in _nearby_interactables:
+		_nearby_interactables.append(area)
+
+
+func _on_interactable_exited(area: Area2D) -> void:
+	if area is Interactable:
+		_nearby_interactables.erase(area)

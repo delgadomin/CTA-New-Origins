@@ -7,6 +7,7 @@ var _last_noise_radius: float = 0.0
 @onready var _clock_label: Label = %ClockLabel
 @onready var _status_label: Label = %StatusLabel
 @onready var _debug_label: Label = %DebugLabel
+@onready var _prompt_label: Label = %PromptLabel
 
 
 func _ready() -> void:
@@ -14,6 +15,7 @@ func _ready() -> void:
 	EventBus.game_paused.connect(_on_game_paused)
 	EventBus.debug_mode_toggled.connect(_on_debug_mode_toggled)
 	EventBus.noise_emitted.connect(_on_noise_emitted)
+	EventBus.player_floor_changed.connect(_on_player_floor_changed)
 
 	_update_clock()
 	_update_status()
@@ -21,6 +23,11 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
+	var player: PlayerController = _world.get_player()
+	if player != null:
+		var prompt: String = player.get_active_prompt()
+		_prompt_label.visible = not prompt.is_empty()
+		_prompt_label.text = prompt
 	if GameState.debug_mode:
 		_update_debug_hud()
 
@@ -35,6 +42,10 @@ func _on_game_paused(_is_paused: bool) -> void:
 
 func _on_debug_mode_toggled(enabled: bool) -> void:
 	_debug_label.visible = enabled
+	_update_status()
+
+
+func _on_player_floor_changed(_new_floor: int) -> void:
 	_update_status()
 
 
@@ -53,17 +64,24 @@ func _update_clock() -> void:
 func _update_status() -> void:
 	var pause_text: String = "PAUSADO" if GameState.is_paused else "EN EJECUCIÓN"
 	var debug_text: String = "ON" if GameState.debug_mode else "OFF"
-	_status_label.text = "Estado: %s | Debug (F3): %s | Pausa: Esc" % [pause_text, debug_text]
+	_status_label.text = "Planta: %d | Estado: %s | Debug (F3): %s | Pausa: Esc" % [
+		GameState.current_floor,
+		pause_text,
+		debug_text,
+	]
 
 
 func _update_debug_hud() -> void:
 	var player: PlayerController = _world.get_player()
+	if player == null:
+		return
 	var tile_coords: Vector2i = _world.get_player_tile_coords()
 	var dir_name: String = String(IsoMath.get_direction_name(player.facing_index))
-	_debug_label.text = "Pos: (%.0f, %.0f) | Tile: %s | Dir: %s | Mov: %s | Último ruido: %.0f px" % [
+	_debug_label.text = "Pos: (%.0f, %.0f) | Tile: %s | Planta: %d | Dir: %s | Mov: %s | Ruido: %.0f px" % [
 		player.global_position.x,
 		player.global_position.y,
 		str(tile_coords),
+		player.current_floor,
 		dir_name,
 		player.get_move_state_name(),
 		_last_noise_radius,

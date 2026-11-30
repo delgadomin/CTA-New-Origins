@@ -2,15 +2,26 @@ class_name IsoTileSetFactory
 extends RefCounted
 ## Builds the 2:1 isometric TileSet programmatically from placeholder textures.
 ##
-## Tile layout in iso_placeholder_tiles.png (4 columns x 1 row, 128x128 px each):
-## (0,0) = Asphalt, (1,0) = Sidewalk, (2,0) = Grass, (3,0) = Wall Block.
+## Source 0 (iso_placeholder_tiles.png):
+##   (0,0) Asphalt, (1,0) Sidewalk, (2,0) Grass, (3,0) Wall Block.
+## Source 1 (iso_architecture_tiles.png):
+##   (0,0) Wood Floor, (1,0) Terracotta Roof, (2,0) Stairs Up, (3,0) Stairs Down.
 
-const TILESET_TEXTURE_PATH: String = "res://assets/tilesets/iso_placeholder_tiles.png"
+const TILESET_EXTERIOR_PATH: String = "res://assets/tilesets/iso_placeholder_tiles.png"
+const TILESET_ARCH_PATH: String = "res://assets/tilesets/iso_architecture_tiles.png"
+
+const SOURCE_EXTERIOR: int = 0
+const SOURCE_ARCH: int = 1
 
 const TILE_ASPHALT: Vector2i = Vector2i(0, 0)
 const TILE_SIDEWALK: Vector2i = Vector2i(1, 0)
 const TILE_GRASS: Vector2i = Vector2i(2, 0)
 const TILE_WALL: Vector2i = Vector2i(3, 0)
+
+const TILE_WOOD_FLOOR: Vector2i = Vector2i(0, 0)
+const TILE_ROOF: Vector2i = Vector2i(1, 0)
+const TILE_STAIRS_UP: Vector2i = Vector2i(2, 0)
+const TILE_STAIRS_DOWN: Vector2i = Vector2i(3, 0)
 
 
 static func create_placeholder_tileset() -> TileSet:
@@ -22,11 +33,6 @@ static func create_placeholder_tileset() -> TileSet:
 	tileset.set_physics_layer_collision_layer(0, 1) # World_Walls
 	tileset.set_physics_layer_collision_mask(0, 0)
 
-	var texture: Texture2D = load(TILESET_TEXTURE_PATH)
-	var atlas: TileSetAtlasSource = TileSetAtlasSource.new()
-	atlas.texture = texture
-	atlas.texture_region_size = Vector2i(128, 128)
-
 	var iso_diamond: PackedVector2Array = PackedVector2Array([
 		Vector2(0.0, -IsoMath.HALF_HEIGHT),
 		Vector2(IsoMath.HALF_WIDTH, 0.0),
@@ -34,15 +40,25 @@ static func create_placeholder_tileset() -> TileSet:
 		Vector2(-IsoMath.HALF_WIDTH, 0.0),
 	])
 
-	for col: int in range(4):
+	var ext_atlas: TileSetAtlasSource = _create_atlas(TILESET_EXTERIOR_PATH, 4)
+	var wall_data: TileData = ext_atlas.get_tile_data(TILE_WALL, 0)
+	wall_data.add_collision_polygon(0)
+	wall_data.set_collision_polygon_points(0, 0, iso_diamond)
+	tileset.add_source(ext_atlas, SOURCE_EXTERIOR)
+
+	var arch_atlas: TileSetAtlasSource = _create_atlas(TILESET_ARCH_PATH, 4)
+	tileset.add_source(arch_atlas, SOURCE_ARCH)
+
+	return tileset
+
+
+static func _create_atlas(texture_path: String, columns: int) -> TileSetAtlasSource:
+	var atlas: TileSetAtlasSource = TileSetAtlasSource.new()
+	atlas.texture = load(texture_path)
+	atlas.texture_region_size = Vector2i(128, 128)
+	for col: int in range(columns):
 		var coords: Vector2i = Vector2i(col, 0)
 		atlas.create_tile(coords)
 		var data: TileData = atlas.get_tile_data(coords, 0)
-		# Bottom 64px of the 128x128 cell holds the isometric diamond base
 		data.texture_origin = Vector2i(0, 32)
-		if coords == TILE_WALL:
-			data.add_collision_polygon(0)
-			data.set_collision_polygon_points(0, 0, iso_diamond)
-
-	tileset.add_source(atlas, 0)
-	return tileset
+	return atlas

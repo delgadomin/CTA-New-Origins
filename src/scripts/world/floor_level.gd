@@ -1,0 +1,74 @@
+class_name FloorLevel
+extends Node2D
+## Represents a single vertical building/world floor (Z-level).
+##
+## Isolates TileMapLayer collisions, Y-sorting, wall cutaway shader, and
+## interactables per floor, while hiding floors above the player.
+
+const FLOOR_HEIGHT_PX: float = 64.0
+
+@export var floor_index: int = 0
+
+var ground_layer: TileMapLayer
+var y_sort_root: Node2D
+var walls_layer: TileMapLayer
+var roof_layer: TileMapLayer
+
+var _wall_shader_mat: ShaderMaterial
+
+
+func _init(p_floor_index: int = 0) -> void:
+	floor_index = p_floor_index
+
+
+func setup_layers(tileset: TileSet, cutaway_shader: Shader) -> void:
+	name = "Floor_%d" % floor_index
+	position.y = -float(floor_index) * FLOOR_HEIGHT_PX
+
+	ground_layer = TileMapLayer.new()
+	ground_layer.name = "GroundLayer"
+	ground_layer.tile_set = tileset
+	ground_layer.z_index = -1
+	add_child(ground_layer)
+
+	y_sort_root = Node2D.new()
+	y_sort_root.name = "YSortRoot"
+	y_sort_root.y_sort_enabled = true
+	add_child(y_sort_root)
+
+	walls_layer = TileMapLayer.new()
+	walls_layer.name = "WallsLayer"
+	walls_layer.tile_set = tileset
+	walls_layer.y_sort_enabled = true
+	if cutaway_shader != null:
+		_wall_shader_mat = ShaderMaterial.new()
+		_wall_shader_mat.shader = cutaway_shader
+		walls_layer.material = _wall_shader_mat
+	y_sort_root.add_child(walls_layer)
+
+	roof_layer = TileMapLayer.new()
+	roof_layer.name = "RoofLayer"
+	roof_layer.tile_set = tileset
+	roof_layer.z_index = 10
+	add_child(roof_layer)
+
+
+func set_active_floor(active_floor: int) -> void:
+	var is_current: bool = (floor_index == active_floor)
+	visible = (floor_index <= active_floor)
+	modulate = Color.WHITE if is_current else Color(0.55, 0.58, 0.65, 1.0)
+
+	if walls_layer != null:
+		walls_layer.collision_enabled = is_current
+	if _wall_shader_mat != null:
+		_wall_shader_mat.set_shader_parameter("cutaway_enabled", is_current)
+
+	if y_sort_root != null:
+		for child: Node in y_sort_root.get_children():
+			if child is Interactable:
+				child.set_floor_active(is_current)
+
+
+func update_player_cutaway(player_world_pos: Vector2) -> void:
+	if _wall_shader_mat != null:
+		_wall_shader_mat.set_shader_parameter("player_world_pos", player_world_pos)

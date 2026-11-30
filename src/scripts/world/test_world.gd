@@ -1,55 +1,138 @@
 extends Node2D
-## Phase 2 isometric test arena (plaza, street, park, and Y-sorted wall structures).
+## Phase 3 multi-floor isometric test arena with building interior, roof hiding,
+## wall cutaway shader, doors, windows, and stairs between Floor 0 and Floor 1.
 
 const GRID_HALF_SIZE: int = 12
 
-@onready var _ground_layer: TileMapLayer = $GroundLayer
-@onready var _walls_layer: TileMapLayer = $YSortRoot/WallsLayer
-@onready var _player: PlayerController = $YSortRoot/Player
+const DOOR_SCENE: PackedScene = preload("res://scenes/world/door.tscn")
+const WINDOW_SCENE: PackedScene = preload("res://scenes/world/window.tscn")
+const STAIRS_SCENE: PackedScene = preload("res://scenes/world/stairs.tscn")
+const PLAYER_SCENE: PackedScene = preload("res://scenes/entities/player.tscn")
+const CUTAWAY_SHADER: Shader = preload("res://shaders/wall_cutaway.gdshader")
+
+var _player: PlayerController
+var _floor_0: FloorLevel
+var _floor_1: FloorLevel
+
+@onready var _floor_manager: FloorManager = $FloorManager
 
 
 func _ready() -> void:
 	var tileset: TileSet = IsoTileSetFactory.create_placeholder_tileset()
-	_ground_layer.tile_set = tileset
-	_walls_layer.tile_set = tileset
 
-	_build_test_plaza()
-	# Place player near the center of the plaza
-	_player.global_position = _ground_layer.map_to_local(Vector2i(0, 0))
+	_floor_0 = FloorLevel.new(0)
+	_floor_0.setup_layers(tileset, CUTAWAY_SHADER)
+	_floor_manager.register_floor(_floor_0)
+
+	_floor_1 = FloorLevel.new(1)
+	_floor_1.setup_layers(tileset, CUTAWAY_SHADER)
+	_floor_manager.register_floor(_floor_1)
+
+	_build_ground_and_plaza(_floor_0)
+	_build_two_story_house()
+
+	_player = PLAYER_SCENE.instantiate() as PlayerController
+	_player.global_position = _floor_0.ground_layer.map_to_local(Vector2i(-1, 2))
+	_floor_manager.bind_player(_player, 0)
 
 
-func _build_test_plaza() -> void:
+func _build_ground_and_plaza(level: FloorLevel) -> void:
 	for x: int in range(-GRID_HALF_SIZE, GRID_HALF_SIZE + 1):
 		for y: int in range(-GRID_HALF_SIZE, GRID_HALF_SIZE + 1):
 			var coords: Vector2i = Vector2i(x, y)
 			var ground_tile: Vector2i = IsoTileSetFactory.TILE_SIDEWALK
-
-			# Road along x = -6..-4
 			if x >= -6 and x <= -4:
 				ground_tile = IsoTileSetFactory.TILE_ASPHALT
-			# Small park patch on the east side
 			elif x >= 5 and y >= -4 and y <= 4:
 				ground_tile = IsoTileSetFactory.TILE_GRASS
+			level.ground_layer.set_cell(coords, IsoTileSetFactory.SOURCE_EXTERIOR, ground_tile)
 
-			_ground_layer.set_cell(coords, 0, ground_tile)
-
-	# Perimeter border walls with openings
+	# Perimeter walls
 	for i: int in range(-GRID_HALF_SIZE, GRID_HALF_SIZE + 1):
 		if absi(i) > 2:
-			_walls_layer.set_cell(Vector2i(i, -GRID_HALF_SIZE), 0, IsoTileSetFactory.TILE_WALL)
-			_walls_layer.set_cell(Vector2i(i, GRID_HALF_SIZE), 0, IsoTileSetFactory.TILE_WALL)
-			_walls_layer.set_cell(Vector2i(-GRID_HALF_SIZE, i), 0, IsoTileSetFactory.TILE_WALL)
-			_walls_layer.set_cell(Vector2i(GRID_HALF_SIZE, i), 0, IsoTileSetFactory.TILE_WALL)
+			level.walls_layer.set_cell(Vector2i(i, -GRID_HALF_SIZE), IsoTileSetFactory.SOURCE_EXTERIOR, IsoTileSetFactory.TILE_WALL)
+			level.walls_layer.set_cell(Vector2i(i, GRID_HALF_SIZE), IsoTileSetFactory.SOURCE_EXTERIOR, IsoTileSetFactory.TILE_WALL)
+			level.walls_layer.set_cell(Vector2i(-GRID_HALF_SIZE, i), IsoTileSetFactory.SOURCE_EXTERIOR, IsoTileSetFactory.TILE_WALL)
+			level.walls_layer.set_cell(Vector2i(GRID_HALF_SIZE, i), IsoTileSetFactory.SOURCE_EXTERIOR, IsoTileSetFactory.TILE_WALL)
 
-	# Sample L-shaped building structure to test Y-sort occlusion and collisions
-	for bx: int in range(2, 6):
-		_walls_layer.set_cell(Vector2i(bx, -5), 0, IsoTileSetFactory.TILE_WALL)
-	for by: int in range(-4, -1):
-		_walls_layer.set_cell(Vector2i(2, by), 0, IsoTileSetFactory.TILE_WALL)
 
-	# Columns in the plaza to test walking behind & in front of obstacles
-	_walls_layer.set_cell(Vector2i(-1, 2), 0, IsoTileSetFactory.TILE_WALL)
-	_walls_layer.set_cell(Vector2i(2, 2), 0, IsoTileSetFactory.TILE_WALL)
+func _build_two_story_house() -> void:
+	# House footprint: x in [1..6], y in [-5..-1]
+	var min_x: int = 1
+	var max_x: int = 6
+	var min_y: int = -5
+	var max_y: int = -1
+
+	# Floor 0 & Floor 1 interior wood flooring
+	for x: int in range(min_x, max_x + 1):
+		for y: int in range(min_y, max_y + 1):
+			var coords: Vector2i = Vector2i(x, y)
+			_floor_0.ground_layer.set_cell(coords, IsoTileSetFactory.SOURCE_ARCH, IsoTileSetFactory.TILE_WOOD_FLOOR)
+			_floor_1.ground_layer.set_cell(coords, IsoTileSetFactory.SOURCE_ARCH, IsoTileSetFactory.TILE_WOOD_FLOOR)
+			_floor_1.roof_layer.set_cell(coords, IsoTileSetFactory.SOURCE_ARCH, IsoTileSetFactory.TILE_ROOF)
+
+	# Floor 0 perimeter walls (leaving door at (3, -1) and window at (5, -1))
+	for x: int in range(min_x, max_x + 1):
+		_floor_0.walls_layer.set_cell(Vector2i(x, min_y), IsoTileSetFactory.SOURCE_EXTERIOR, IsoTileSetFactory.TILE_WALL)
+		if x != 3 and x != 5:
+			_floor_0.walls_layer.set_cell(Vector2i(x, max_y), IsoTileSetFactory.SOURCE_EXTERIOR, IsoTileSetFactory.TILE_WALL)
+	for y: int in range(min_y + 1, max_y):
+		_floor_0.walls_layer.set_cell(Vector2i(min_x, y), IsoTileSetFactory.SOURCE_EXTERIOR, IsoTileSetFactory.TILE_WALL)
+		_floor_0.walls_layer.set_cell(Vector2i(max_x, y), IsoTileSetFactory.SOURCE_EXTERIOR, IsoTileSetFactory.TILE_WALL)
+
+	# Floor 1 perimeter walls
+	for x: int in range(min_x, max_x + 1):
+		_floor_1.walls_layer.set_cell(Vector2i(x, min_y), IsoTileSetFactory.SOURCE_EXTERIOR, IsoTileSetFactory.TILE_WALL)
+		if x != 4:
+			_floor_1.walls_layer.set_cell(Vector2i(x, max_y), IsoTileSetFactory.SOURCE_EXTERIOR, IsoTileSetFactory.TILE_WALL)
+	for y: int in range(min_y + 1, max_y):
+		_floor_1.walls_layer.set_cell(Vector2i(min_x, y), IsoTileSetFactory.SOURCE_EXTERIOR, IsoTileSetFactory.TILE_WALL)
+		_floor_1.walls_layer.set_cell(Vector2i(max_x, y), IsoTileSetFactory.SOURCE_EXTERIOR, IsoTileSetFactory.TILE_WALL)
+
+	# Door at Floor 0 (3, -1)
+	var door: DoorInteractable = DOOR_SCENE.instantiate() as DoorInteractable
+	door.floor_index = 0
+	door.position = _floor_0.ground_layer.map_to_local(Vector2i(3, max_y))
+	_floor_0.y_sort_root.add_child(door)
+
+	# Window at Floor 0 (5, -1) and Floor 1 (4, -1)
+	var win0: WindowInteractable = WINDOW_SCENE.instantiate() as WindowInteractable
+	win0.floor_index = 0
+	win0.position = _floor_0.ground_layer.map_to_local(Vector2i(5, max_y))
+	_floor_0.y_sort_root.add_child(win0)
+
+	var win1: WindowInteractable = WINDOW_SCENE.instantiate() as WindowInteractable
+	win1.floor_index = 1
+	win1.position = _floor_1.ground_layer.map_to_local(Vector2i(4, max_y))
+	_floor_1.y_sort_root.add_child(win1)
+
+	# Stairs connecting Floor 0 <-> Floor 1 at (2, -4)
+	_floor_0.ground_layer.set_cell(Vector2i(2, -4), IsoTileSetFactory.SOURCE_ARCH, IsoTileSetFactory.TILE_STAIRS_UP)
+	var stairs_up: StairsInteractable = STAIRS_SCENE.instantiate() as StairsInteractable
+	stairs_up.floor_index = 0
+	stairs_up.target_floor = 1
+	stairs_up.position = _floor_0.ground_layer.map_to_local(Vector2i(2, -4))
+	_floor_0.y_sort_root.add_child(stairs_up)
+
+	_floor_1.ground_layer.set_cell(Vector2i(2, -4), IsoTileSetFactory.SOURCE_ARCH, IsoTileSetFactory.TILE_STAIRS_DOWN)
+	var stairs_down: StairsInteractable = STAIRS_SCENE.instantiate() as StairsInteractable
+	stairs_down.floor_index = 1
+	stairs_down.target_floor = 0
+	stairs_down.position = _floor_1.ground_layer.map_to_local(Vector2i(2, -4))
+	_floor_1.y_sort_root.add_child(stairs_down)
+
+	# InteriorZone for Floor 1 roof hiding
+	var zone: InteriorZone = InteriorZone.new()
+	zone.floor_index = 1
+	zone.roof_target = _floor_1.roof_layer
+	var poly_shape: CollisionPolygon2D = CollisionPolygon2D.new()
+	var tl: Vector2 = _floor_1.ground_layer.map_to_local(Vector2i(min_x, min_y)) + Vector2(0.0, -IsoMath.HALF_HEIGHT)
+	var tr: Vector2 = _floor_1.ground_layer.map_to_local(Vector2i(max_x, min_y)) + Vector2(IsoMath.HALF_WIDTH, 0.0)
+	var br: Vector2 = _floor_1.ground_layer.map_to_local(Vector2i(max_x, max_y)) + Vector2(0.0, IsoMath.HALF_HEIGHT)
+	var bl: Vector2 = _floor_1.ground_layer.map_to_local(Vector2i(min_x, max_y)) + Vector2(-IsoMath.HALF_WIDTH, 0.0)
+	poly_shape.polygon = PackedVector2Array([tl, tr, br, bl])
+	zone.add_child(poly_shape)
+	_floor_1.add_child(zone)
 
 
 func get_player() -> PlayerController:
@@ -57,4 +140,4 @@ func get_player() -> PlayerController:
 
 
 func get_player_tile_coords() -> Vector2i:
-	return _ground_layer.local_to_map(_ground_layer.to_local(_player.global_position))
+	return _floor_0.ground_layer.local_to_map(_floor_0.ground_layer.to_local(_player.global_position))

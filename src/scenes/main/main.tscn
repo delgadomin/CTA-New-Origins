@@ -31,7 +31,7 @@ theme_override_constants/separation = 8
 [node name="TitleLabel" type="Label" parent="UI/MarginContainer/VBoxContainer"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 24
-text = "CTA: New Origins — Fase 2 (Motor Isométrico 2:1)"
+text = "CTA: New Origins — Fase 3 (Multi-Planta e Interactuables)"
 
 [node name="ClockLabel" type="Label" parent="UI/MarginContainer/VBoxContainer"]
 unique_name_in_owner = true
@@ -43,7 +43,7 @@ text = "Fecha: --/--/---- | Hora: --:--"
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 16
-text = "Estado: EN EJECUCIÓN"
+text = "Planta: 0 | Estado: EN EJECUCIÓN"
 
 [node name="DebugLabel" type="Label" parent="UI/MarginContainer/VBoxContainer"]
 unique_name_in_owner = true
@@ -54,9 +54,23 @@ text = "Debug info..."
 [node name="ControlsLabel" type="Label" parent="UI/MarginContainer/VBoxContainer"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 13
-text = "Controles: WASD/Flechas = Mover | Shift = Esprintar | Ctrl = Sigilo | Rueda = Zoom | F3 = Debug | Esc = Pausa"
+text = "WASD = Mover | E = Interactuar (Puerta/Ventana/Escaleras) | Shift = Esprintar | Ctrl = Sigilo | Rueda = Zoom | F3 = Debug"
 
-[node name="AttributionLabel" type="Label" parent="UI/MarginContainer/VBoxContainer"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 12
-text = "Datos de mapa futuros: © OpenStreetMap contributors (openstreetmap.org/copyright) | Dirección General del Catastro (INSPIRE)"
+[node name="PromptLabel" type="Label" parent="UI"]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -160.0
+offset_top = -72.0
+offset_right = 160.0
+offset_bottom = -36.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_color = Color(1, 0.9, 0.45, 1)
+theme_override_font_sizes/font_size = 20
+text = "[E] Interactuar"
+horizontal_alignment = 1
