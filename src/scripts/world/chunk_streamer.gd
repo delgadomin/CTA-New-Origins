@@ -12,7 +12,7 @@ const CHUNK_SIZE: int = 32
 
 @export var load_radius: int = 1
 @export var unload_radius: int = 2
-@export var protected_rect: Rect2i = Rect2i(-8, -8, 17, 17)
+@export var protected_rect: Rect2i = Rect2i(-14, -8, 23, 17)
 
 var _loaded_chunks: Dictionary = {} # Vector2i -> bool
 var _last_player_chunk: Vector2i = Vector2i(999999, 999999)

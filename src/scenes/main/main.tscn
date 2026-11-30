@@ -31,7 +31,7 @@ theme_override_constants/separation = 8
 [node name="TitleLabel" type="Label" parent="UI/MarginContainer/VBoxContainer"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 24
-text = "CTA: New Origins — Fase 5 (Pipeline Cáceres + Streaming de Chunks)"
+text = "CTA: New Origins — Fase 6 (Interiores Procedurales)"
 
 [node name="ClockLabel" type="Label" parent="UI/MarginContainer/VBoxContainer"]
 unique_name_in_owner = true
@@ -73,4 +73,20 @@ grow_vertical = 0
 theme_override_colors/font_color = Color(1, 0.9, 0.45, 1)
 theme_override_font_sizes/font_size = 20
 text = "[E] Interactuar"
+horizontal_alignment = 1
+
+[node name="ToastLabel" type="Label" parent="UI"]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -240.0
+offset_top = 24.0
+offset_right = 240.0
+offset_bottom = 56.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(0.55, 0.92, 1, 1)
+theme_override_font_sizes/font_size = 17
+text = "Notificación"
 horizontal_alignment = 1

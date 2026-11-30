@@ -31,6 +31,7 @@ func _ready() -> void:
 
 	_build_ground_and_plaza(_floor_0)
 	_build_two_story_house()
+	_build_fictional_bar()
 	_spawn_street_lamps()
 
 	_player = PLAYER_SCENE.instantiate() as PlayerController
@@ -147,6 +148,54 @@ func _build_two_story_house() -> void:
 	poly_shape.polygon = PackedVector2Array([tl, tr, br, bl])
 	zone.add_child(poly_shape)
 	_floor_1.add_child(zone)
+
+	# Procedural interior partitioning and furniture for both floors
+	var house_interior: Rect2i = Rect2i(min_x + 1, min_y + 1, (max_x - min_x) - 1, (max_y - min_y) - 1)
+	var reserved: Array[Vector2i] = [Vector2i(2, -4), Vector2i(3, -2), Vector2i(2, -3)]
+	InteriorGenerator.populate_floor(_floor_0, house_interior, InteriorGenerator.BuildingType.RESIDENTIAL, reserved)
+	InteriorGenerator.populate_floor(_floor_1, house_interior, InteriorGenerator.BuildingType.RESIDENTIAL, reserved)
+
+
+func _build_fictional_bar() -> void:
+	# Fictional neighborhood bar across the street: x in [-12..-7], y in [-5..0]
+	var min_x: int = -12
+	var max_x: int = -7
+	var min_y: int = -5
+	var max_y: int = 0
+
+	for x: int in range(min_x, max_x + 1):
+		for y: int in range(min_y, max_y + 1):
+			var coords: Vector2i = Vector2i(x, y)
+			_floor_0.ground_layer.set_cell(coords, IsoTileSetFactory.SOURCE_ARCH, IsoTileSetFactory.TILE_WOOD_FLOOR)
+			_floor_0.roof_layer.set_cell(coords, IsoTileSetFactory.SOURCE_ARCH, IsoTileSetFactory.TILE_ROOF)
+
+	for x: int in range(min_x, max_x + 1):
+		_floor_0.walls_layer.set_cell(Vector2i(x, min_y), IsoTileSetFactory.SOURCE_EXTERIOR, IsoTileSetFactory.TILE_WALL)
+		_floor_0.walls_layer.set_cell(Vector2i(x, max_y), IsoTileSetFactory.SOURCE_EXTERIOR, IsoTileSetFactory.TILE_WALL)
+	for y: int in range(min_y + 1, max_y):
+		_floor_0.walls_layer.set_cell(Vector2i(min_x, y), IsoTileSetFactory.SOURCE_EXTERIOR, IsoTileSetFactory.TILE_WALL)
+		if y != -2:
+			_floor_0.walls_layer.set_cell(Vector2i(max_x, y), IsoTileSetFactory.SOURCE_EXTERIOR, IsoTileSetFactory.TILE_WALL)
+
+	var bar_door: DoorInteractable = DOOR_SCENE.instantiate() as DoorInteractable
+	bar_door.floor_index = 0
+	bar_door.position = _floor_0.ground_layer.map_to_local(Vector2i(max_x, -2))
+	_floor_0.y_sort_root.add_child(bar_door)
+
+	var bar_zone: InteriorZone = InteriorZone.new()
+	bar_zone.floor_index = 0
+	bar_zone.roof_target = _floor_0.roof_layer
+	var poly_shape: CollisionPolygon2D = CollisionPolygon2D.new()
+	var tl: Vector2 = _floor_0.ground_layer.map_to_local(Vector2i(min_x, min_y)) + Vector2(0.0, -IsoMath.HALF_HEIGHT)
+	var tr: Vector2 = _floor_0.ground_layer.map_to_local(Vector2i(max_x, min_y)) + Vector2(IsoMath.HALF_WIDTH, 0.0)
+	var br: Vector2 = _floor_0.ground_layer.map_to_local(Vector2i(max_x, max_y)) + Vector2(0.0, IsoMath.HALF_HEIGHT)
+	var bl: Vector2 = _floor_0.ground_layer.map_to_local(Vector2i(min_x, max_y)) + Vector2(-IsoMath.HALF_WIDTH, 0.0)
+	poly_shape.polygon = PackedVector2Array([tl, tr, br, bl])
+	bar_zone.add_child(poly_shape)
+	_floor_0.add_child(bar_zone)
+
+	var bar_interior: Rect2i = Rect2i(min_x + 1, min_y + 1, (max_x - min_x) - 1, (max_y - min_y) - 1)
+	InteriorGenerator.populate_floor(_floor_0, bar_interior, InteriorGenerator.BuildingType.BAR, [Vector2i(max_x - 1, -2)])
 
 
 func get_player() -> PlayerController:

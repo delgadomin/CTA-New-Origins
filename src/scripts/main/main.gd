@@ -2,12 +2,14 @@ extends Node2D
 ## Main entry point scene. Hosts the active world and debug/status HUD.
 
 var _last_noise_radius: float = 0.0
+var _toast_timer: float = 0.0
 
 @onready var _world: Node2D = $TestWorld
 @onready var _clock_label: Label = %ClockLabel
 @onready var _status_label: Label = %StatusLabel
 @onready var _debug_label: Label = %DebugLabel
 @onready var _prompt_label: Label = %PromptLabel
+@onready var _toast_label: Label = %ToastLabel
 
 
 func _ready() -> void:
@@ -16,13 +18,18 @@ func _ready() -> void:
 	EventBus.debug_mode_toggled.connect(_on_debug_mode_toggled)
 	EventBus.noise_emitted.connect(_on_noise_emitted)
 	EventBus.player_floor_changed.connect(_on_player_floor_changed)
+	EventBus.notification_pushed.connect(_on_notification_pushed)
 
 	_update_clock()
 	_update_status()
 	_debug_label.visible = GameState.debug_mode
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	if _toast_timer > 0.0:
+		_toast_timer -= delta
+		if _toast_timer <= 0.0:
+			_toast_label.visible = false
 	var player: PlayerController = _world.get_player()
 	if player != null:
 		var prompt: String = player.get_active_prompt()
@@ -51,6 +58,12 @@ func _on_player_floor_changed(_new_floor: int) -> void:
 
 func _on_noise_emitted(_pos: Vector2, _floor_level: int, radius: float, _source_id: int) -> void:
 	_last_noise_radius = radius
+
+
+func _on_notification_pushed(message: String, _severity: StringName) -> void:
+	_toast_label.text = message
+	_toast_label.visible = true
+	_toast_timer = 3.0
 
 
 func _update_clock() -> void:
