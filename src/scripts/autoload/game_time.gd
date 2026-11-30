@@ -20,6 +20,8 @@ const DAYS_PER_MONTH: Array[int] = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 
 ## Real seconds per in-game minute (e.g., 1.0 = 1 real second equals 1 game minute).
 @export var seconds_per_game_minute: float = 1.0
 
+const TIME_SPEED_PRESETS: Array[float] = [1.0, 15.0, 90.0]
+
 var year: int = 2026
 var month: int = 5
 var day: int = 15
@@ -30,11 +32,19 @@ var is_running: bool = true
 
 var _accumulator: float = 0.0
 var _current_season: Season = Season.SPRING
+var _speed_preset_idx: int = 0
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE
 	_update_season()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"cycle_time_speed"):
+		_speed_preset_idx = (_speed_preset_idx + 1) % TIME_SPEED_PRESETS.size()
+		time_scale = TIME_SPEED_PRESETS[_speed_preset_idx]
+		get_viewport().set_input_as_handled()
 
 
 func _process(delta: float) -> void:

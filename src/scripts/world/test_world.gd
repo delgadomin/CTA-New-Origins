@@ -30,10 +30,19 @@ func _ready() -> void:
 
 	_build_ground_and_plaza(_floor_0)
 	_build_two_story_house()
+	_spawn_street_lamps()
 
 	_player = PLAYER_SCENE.instantiate() as PlayerController
 	_player.global_position = _floor_0.ground_layer.map_to_local(Vector2i(-1, 2))
 	_floor_manager.bind_player(_player, 0)
+
+
+func _spawn_street_lamps() -> void:
+	var lamp_coords: Array[Vector2i] = [Vector2i(-3, -2), Vector2i(-3, 4), Vector2i(4, 3)]
+	for coords: Vector2i in lamp_coords:
+		var lamp: StreetLamp = StreetLamp.new()
+		lamp.position = _floor_0.ground_layer.map_to_local(coords)
+		_floor_0.y_sort_root.add_child(lamp)
 
 
 func _build_ground_and_plaza(level: FloorLevel) -> void:

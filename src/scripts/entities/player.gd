@@ -1,6 +1,7 @@
 class_name PlayerController
 extends CharacterBody2D
-## Isometric 8-direction player controller with walk/sprint/sneak, interaction, and noise emission.
+## Isometric 8-direction player controller with walk/sprint/sneak, interaction,
+## vision cone, flashlight, and noise emission.
 
 enum MoveState {
 	IDLE,
@@ -20,17 +21,25 @@ enum MoveState {
 var facing_index: int = 2 # Default: South
 var current_floor: int = 0
 var move_state: MoveState = MoveState.IDLE
+var flashlight_on: bool = false
 
 var _step_timer: float = 0.0
 var _nearby_interactables: Array[Interactable] = []
 
 @onready var _sprite: Sprite2D = $Sprite2D
 @onready var _interaction_area: Area2D = $InteractionArea
+@onready var _vision: VisionComponent = $VisionComponent
+@onready var _flashlight: PointLight2D = $Flashlight
+@onready var _ambient_glow: PointLight2D = $AmbientGlow
 
 
 func _ready() -> void:
 	_interaction_area.area_entered.connect(_on_interactable_entered)
 	_interaction_area.area_exited.connect(_on_interactable_exited)
+
+	_flashlight.texture = LightTextureFactory.create_cone_light(512, 34.0)
+	_flashlight.enabled = flashlight_on
+	_ambient_glow.texture = LightTextureFactory.create_radial_light(256)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -39,9 +48,24 @@ func _unhandled_input(event: InputEvent) -> void:
 		if target != null:
 			target.interact(self)
 			get_viewport().set_input_as_handled()
+	elif event.is_action_pressed(&"interact_alt"):
+		var target: Interactable = get_closest_interactable()
+		if target != null:
+			target.interact_alt(self)
+			get_viewport().set_input_as_handled()
+	elif event.is_action_pressed(&"toggle_flashlight"):
+		flashlight_on = not flashlight_on
+		_flashlight.enabled = flashlight_on
+		get_viewport().set_input_as_handled()
 
 
 func _physics_process(delta: float) -> void:
+	var aim_dir: Vector2 = get_global_mouse_position() - global_position
+	if not aim_dir.is_zero_approx():
+		var target_angle: float = aim_dir.angle()
+		_vision.set_look_direction(aim_dir)
+		_flashlight.rotation = lerp_angle(_flashlight.rotation, target_angle, clampf(delta * 14.0, 0.0, 1.0))
+
 	var raw_input: Vector2 = Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
 	var target_dir: Vector2 = IsoMath.compensate_iso_input(raw_input)
 

@@ -30,8 +30,9 @@ static func create_placeholder_tileset() -> TileSet:
 	tileset.tile_layout = TileSet.TILE_LAYOUT_DIAMOND_DOWN
 	tileset.tile_size = Vector2i(int(IsoMath.TILE_WIDTH), int(IsoMath.TILE_HEIGHT))
 	tileset.add_physics_layer(0)
-	tileset.set_physics_layer_collision_layer(0, 1) # World_Walls
+	tileset.set_physics_layer_collision_layer(0, 1 + 32) # World_Walls + Vision_Occluders
 	tileset.set_physics_layer_collision_mask(0, 0)
+	tileset.add_occlusion_layer(0)
 
 	var iso_diamond: PackedVector2Array = PackedVector2Array([
 		Vector2(0.0, -IsoMath.HALF_HEIGHT),
@@ -44,6 +45,9 @@ static func create_placeholder_tileset() -> TileSet:
 	var wall_data: TileData = ext_atlas.get_tile_data(TILE_WALL, 0)
 	wall_data.add_collision_polygon(0)
 	wall_data.set_collision_polygon_points(0, 0, iso_diamond)
+	var occluder: OccluderPolygon2D = OccluderPolygon2D.new()
+	occluder.polygon = iso_diamond
+	wall_data.set_occluder_polygon(0, 0, occluder)
 	tileset.add_source(ext_atlas, SOURCE_EXTERIOR)
 
 	var arch_atlas: TileSetAtlasSource = _create_atlas(TILESET_ARCH_PATH, 4)

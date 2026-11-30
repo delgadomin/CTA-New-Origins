@@ -9,6 +9,7 @@ signal toggled(is_open: bool)
 
 @onready var _sprite: Sprite2D = $Sprite2D
 @onready var _blocker_shape: CollisionShape2D = $StaticBody2D/CollisionShape2D
+@onready var _occluder: LightOccluder2D = $LightOccluder2D
 
 
 func _ready() -> void:
@@ -37,6 +38,8 @@ func get_prompt_text() -> String:
 func set_floor_active(active: bool) -> void:
 	monitorable = active
 	_blocker_shape.set_deferred("disabled", not active or is_open)
+	if _occluder != null:
+		_occluder.visible = active and not is_open
 
 
 func _apply_visual_and_physics() -> void:
@@ -44,3 +47,5 @@ func _apply_visual_and_physics() -> void:
 		_sprite.frame = 1 if is_open else 0
 	if _blocker_shape != null:
 		_blocker_shape.set_deferred("disabled", is_open)
+	if _occluder != null:
+		_occluder.visible = not is_open

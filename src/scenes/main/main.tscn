@@ -31,7 +31,7 @@ theme_override_constants/separation = 8
 [node name="TitleLabel" type="Label" parent="UI/MarginContainer/VBoxContainer"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 24
-text = "CTA: New Origins — Fase 3 (Multi-Planta e Interactuables)"
+text = "CTA: New Origins — Fase 4 (Visión, Iluminación y Ciclo Día/Noche)"
 
 [node name="ClockLabel" type="Label" parent="UI/MarginContainer/VBoxContainer"]
 unique_name_in_owner = true
@@ -54,7 +54,7 @@ text = "Debug info..."
 [node name="ControlsLabel" type="Label" parent="UI/MarginContainer/VBoxContainer"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 13
-text = "WASD = Mover | E = Interactuar (Puerta/Ventana/Escaleras) | Shift = Esprintar | Ctrl = Sigilo | Rueda = Zoom | F3 = Debug"
+text = "WASD = Mover | E = Puerta/Ventana/Escaleras | C = Cortinas | F = Linterna | T = Velocidad Tiempo | F3 = Debug (Cono LoS)"
 
 [node name="PromptLabel" type="Label" parent="UI"]
 unique_name_in_owner = true

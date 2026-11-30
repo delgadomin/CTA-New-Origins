@@ -54,9 +54,10 @@ func _on_noise_emitted(_pos: Vector2, _floor_level: int, radius: float, _source_
 
 
 func _update_clock() -> void:
-	_clock_label.text = "Fecha: %s | Hora: %s | Estación: %s" % [
+	_clock_label.text = "Fecha: %s | Hora: %s (x%.0f) | Estación: %s" % [
 		GameTime.get_date_string(),
 		GameTime.get_time_string(),
+		GameTime.time_scale,
 		String(GameTime.get_season_name()),
 	]
 

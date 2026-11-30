@@ -17,6 +17,10 @@ func interact(_actor: Node2D) -> void:
 	pass
 
 
+func interact_alt(_actor: Node2D) -> void:
+	pass
+
+
 func get_prompt_text() -> String:
 	return "[E] %s" % prompt_label
 

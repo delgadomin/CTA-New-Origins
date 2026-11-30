@@ -1,12 +1,14 @@
 class_name WindowInteractable
 extends Interactable
-## Interactive window that blocks movement when closed and supports curtains.
+## Interactive window that blocks movement when closed and supports curtains for LoS.
 
 @export var is_open: bool = false
 @export var curtains_closed: bool = false
 
 @onready var _sprite: Sprite2D = $Sprite2D
 @onready var _blocker_shape: CollisionShape2D = $StaticBody2D/CollisionShape2D
+@onready var _vision_shape: CollisionShape2D = $VisionBody2D/CollisionShape2D
+@onready var _occluder: LightOccluder2D = $LightOccluder2D
 
 
 func _ready() -> void:
@@ -20,18 +22,32 @@ func interact(actor: Node2D) -> void:
 	EventBus.noise_emitted.emit(global_position, floor_index, 130.0, actor.get_instance_id())
 
 
+func interact_alt(_actor: Node2D) -> void:
+	curtains_closed = not curtains_closed
+	_apply_state()
+
+
 func get_prompt_text() -> String:
-	return "[E] Cerrar ventana" if is_open else "[E] Abrir ventana"
+	var win_text: String = "[E] Cerrar ventana" if is_open else "[E] Abrir ventana"
+	var cur_text: String = "[C] Abrir cortinas" if curtains_closed else "[C] Cerrar cortinas"
+	return "%s  |  %s" % [win_text, cur_text]
 
 
 func set_floor_active(active: bool) -> void:
 	monitorable = active
 	_blocker_shape.set_deferred("disabled", not active or is_open)
+	_vision_shape.set_deferred("disabled", not active or not curtains_closed)
+	if _occluder != null:
+		_occluder.visible = active and curtains_closed
 
 
 func _apply_state() -> void:
 	if _sprite != null:
 		_sprite.frame = 3 if is_open else 2
+		_sprite.modulate = Color(0.55, 0.52, 0.60, 1.0) if curtains_closed else Color.WHITE
 	if _blocker_shape != null:
-		# Windows block walking unless open (climbing through can be added later)
 		_blocker_shape.set_deferred("disabled", is_open)
+	if _vision_shape != null:
+		_vision_shape.set_deferred("disabled", not curtains_closed)
+	if _occluder != null:
+		_occluder.visible = curtains_closed
