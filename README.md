@@ -55,7 +55,8 @@ Fase 7 implementada (pendiente de validación): inventario por peso y huecos, co
 
 - **Controles:** `WASD` mover, `E` interactuar/abrir, `I` inventario, `G` soltar objeto seleccionado, `C` cortinas, `F` linterna, `T` velocidad del tiempo, `F3` depuración.
 - **Contenedores:** neveras, armarios, mostradores y estanterías generan contenido determinista. Los edificios procedurales asignan perfiles de loot (farmacia, bar, almacén, oficina).
-- **Pruebas:** `godot --headless --path src res://tests/test_runner.tscn` (42 comprobaciones).
+- **Pruebas:** `godot --headless --path src res://tests/test_runner.tscn` (55 comprobaciones) y `godot --headless --path src res://tests/phase8_test_runner.tscn` (60 comprobaciones).
+- **Fase 8:** necesidades (hambre, sed, fatiga, temperatura, estres, moral), salud por partes del cuerpo (cortes, contusiones, fracturas, quemaduras, sangrado, infeccion), vendajes y primeros auxilios, ropa/equipo con abrigo e impermeabilidad, habilidades con XP y niveles. El HUD muestra las necesidades en tiempo real.
 
 ## Legal and Data Notices
 

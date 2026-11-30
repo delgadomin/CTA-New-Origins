@@ -1,10 +1,14 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scripts/entities/player.gd" id="1_player"]
 [ext_resource type="Texture2D" path="res://assets/sprites/player_placeholder_8dir.png" id="2_sprite"]
 [ext_resource type="Script" path="res://scripts/core/iso_camera.gd" id="3_camera"]
 [ext_resource type="Script" path="res://scripts/systems/vision_component.gd" id="4_vision"]
 [ext_resource type="Script" path="res://scripts/systems/inventory_component.gd" id="5_inventory"]
+[ext_resource type="Script" path="res://scripts/systems/needs_component.gd" id="6_needs"]
+[ext_resource type="Script" path="res://scripts/systems/body_health_component.gd" id="7_body"]
+[ext_resource type="Script" path="res://scripts/systems/equipment_component.gd" id="8_equip"]
+[ext_resource type="Script" path="res://scripts/systems/skills_component.gd" id="9_skills"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_feet"]
 radius = 12.0
@@ -56,6 +60,18 @@ texture_scale = 1.1
 
 [node name="InventoryComponent" type="Node" parent="."]
 script = ExtResource("5_inventory")
+
+[node name="NeedsComponent" type="Node" parent="."]
+script = ExtResource("6_needs")
+
+[node name="BodyHealthComponent" type="Node" parent="."]
+script = ExtResource("7_body")
+
+[node name="EquipmentComponent" type="Node" parent="."]
+script = ExtResource("8_equip")
+
+[node name="SkillsComponent" type="Node" parent="."]
+script = ExtResource("9_skills")
 
 [node name="IsoCamera" type="Camera2D" parent="."]
 script = ExtResource("3_camera")

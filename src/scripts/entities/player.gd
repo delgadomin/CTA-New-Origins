@@ -32,6 +32,10 @@ var _nearby_interactables: Array[Interactable] = []
 @onready var _flashlight: PointLight2D = $Flashlight
 @onready var _ambient_glow: PointLight2D = $AmbientGlow
 @onready var _inventory_component: InventoryComponent = $InventoryComponent
+@onready var _needs_component: NeedsComponent = $NeedsComponent
+@onready var _body_health_component: BodyHealthComponent = $BodyHealthComponent
+@onready var _equipment_component: EquipmentComponent = $EquipmentComponent
+@onready var _skills_component: SkillsComponent = $SkillsComponent
 
 
 func _ready() -> void:
@@ -42,6 +46,9 @@ func _ready() -> void:
 	_flashlight.texture = LightTextureFactory.create_cone_light(512, 34.0)
 	_flashlight.enabled = flashlight_on
 	_ambient_glow.texture = LightTextureFactory.create_radial_light(256)
+
+	if _needs_component != null and _equipment_component != null:
+		_needs_component.equipment = _equipment_component
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -65,6 +72,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _physics_process(delta: float) -> void:
 	if GameState.ui_modal_open:
+		if _needs_component != null:
+			_needs_component.set_activity(Needs.Activity.IDLE)
 		velocity = velocity.lerp(Vector2.ZERO, clampf(delta * friction, 0.0, 1.0))
 		move_and_slide()
 		return
@@ -79,6 +88,19 @@ func _physics_process(delta: float) -> void:
 	var target_dir: Vector2 = IsoMath.compensate_iso_input(raw_input)
 
 	var speed: float = _resolve_move_state(raw_input)
+	if _needs_component != null:
+		var act: Needs.Activity = Needs.Activity.IDLE
+		match move_state:
+			MoveState.SNEAK:
+				act = Needs.Activity.SNEAK
+			MoveState.WALK:
+				act = Needs.Activity.WALK
+			MoveState.SPRINT:
+				act = Needs.Activity.SPRINT
+			_:
+				act = Needs.Activity.IDLE
+		_needs_component.set_activity(act)
+		speed *= _needs_component.get_movement_multiplier()
 	var target_velocity: Vector2 = target_dir * speed
 
 	var rate: float = acceleration if not raw_input.is_zero_approx() else friction
@@ -124,6 +146,26 @@ func get_inventory() -> Inventory:
 	if _inventory_component == null:
 		return null
 	return _inventory_component.get_inventory()
+
+
+func get_needs() -> Needs:
+	if _needs_component == null:
+		return null
+	return _needs_component.needs
+
+
+func get_body_health() -> BodyHealth:
+	if _body_health_component == null:
+		return null
+	return _body_health_component.body_health
+
+
+func get_equipment() -> EquipmentComponent:
+	return _equipment_component
+
+
+func get_skills() -> SkillsComponent:
+	return _skills_component
 
 
 func get_closest_interactable() -> Interactable:

@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "description": "Habilidades de CTA: New Origins. Contenido original bajo licencia MIT.",
+  "skills": [
+    { "id": "cooking", "name": "Cocina", "category": "crafting" },
+    { "id": "carpentry", "name": "Carpinteria", "category": "crafting" },
+    { "id": "mechanics", "name": "Mecanica", "category": "crafting" },
+    { "id": "electrical", "name": "Electricidad", "category": "crafting" },
+    { "id": "tailoring", "name": "Costura", "category": "crafting" },
+    { "id": "farming", "name": "Agricultura", "category": "survival" },
+    { "id": "fishing", "name": "Pesca", "category": "survival" },
+    { "id": "foraging", "name": "Recoleccion", "category": "survival" },
+    { "id": "first_aid", "name": "Primeros auxilios", "category": "medical" },
+    { "id": "medicine", "name": "Medicina", "category": "medical" },
+    { "id": "strength", "name": "Fuerza", "category": "physical" },
+    { "id": "fitness", "name": "Forma fisica", "category": "physical" },
+    { "id": "stealth", "name": "Sigilo", "category": "physical" }
+  ]
+}

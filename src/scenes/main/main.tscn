@@ -32,7 +32,7 @@ theme_override_constants/separation = 8
 [node name="TitleLabel" type="Label" parent="UI/MarginContainer/VBoxContainer"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 24
-text = "CTA: New Origins — Fase 7 (Inventario y Contenedores)"
+text = "CTA: New Origins — Fase 8 (Necesidades y Salud)"
 
 [node name="ClockLabel" type="Label" parent="UI/MarginContainer/VBoxContainer"]
 unique_name_in_owner = true
@@ -52,10 +52,16 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 14
 text = "Debug info..."
 
+[node name="NeedsLabel" type="Label" parent="UI/MarginContainer/VBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "Necesidades: --"
+
 [node name="ControlsLabel" type="Label" parent="UI/MarginContainer/VBoxContainer"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 13
-text = "WASD = Mover | E = Interactuar | I = Inventario | G = Soltar | C = Cortinas | F = Linterna | T = Tiempo | F3 = Debug"
+text = "WASD = Mover | E = Interactuar | I = Inventario | G = Soltar | C = Cortinas | F = Linterna | T = Tiempo | F3 = Debug | Necesidades en HUD"
 
 [node name="PromptLabel" type="Label" parent="UI"]
 unique_name_in_owner = true

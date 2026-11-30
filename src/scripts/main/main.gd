@@ -8,6 +8,7 @@ var _toast_timer: float = 0.0
 @onready var _clock_label: Label = %ClockLabel
 @onready var _status_label: Label = %StatusLabel
 @onready var _debug_label: Label = %DebugLabel
+@onready var _needs_label: Label = %NeedsLabel
 @onready var _prompt_label: Label = %PromptLabel
 @onready var _toast_label: Label = %ToastLabel
 
@@ -39,6 +40,7 @@ func _process(delta: float) -> void:
 		_prompt_label.visible = false
 	if GameState.debug_mode:
 		_update_debug_hud()
+	_update_needs_hud()
 
 
 func _on_minute_changed(_minute: int, _hour: int) -> void:
@@ -107,4 +109,31 @@ func _update_debug_hud() -> void:
 		player.get_move_state_name(),
 		_last_noise_radius,
 		weight_text,
+	]
+
+
+func _update_needs_hud() -> void:
+	var player: PlayerController = _world.get_player()
+	if player == null:
+		return
+	var needs: Needs = player.get_needs()
+	var health: BodyHealth = player.get_body_health()
+	if needs == null:
+		return
+	var flags: Array[String] = needs.get_status_flags()
+	var status_text: String = ""
+	if not flags.is_empty():
+		status_text = " | " + ", ".join(flags)
+	var health_text: String = ""
+	if health != null:
+		health_text = " | Salud: %d%%" % int(health.get_overall_health() * 100.0)
+	_needs_label.text = "Hambre: %d  Sed: %d  Fatiga: %d  Temp: %.1fC  Estres: %d  Moral: %d%s%s" % [
+		int(needs.hunger),
+		int(needs.thirst),
+		int(needs.fatigue),
+		needs.body_temperature,
+		int(needs.stress),
+		int(needs.morale),
+		status_text,
+		health_text,
 	]

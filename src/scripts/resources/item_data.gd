@@ -62,6 +62,14 @@ const CATEGORY_FROM_STRING: Dictionary = {
 @export_group("Consumibles")
 @export var nutrition: float = 0.0
 @export var hydration: float = 0.0
+## Fatigue relieved (reduces fatigue) when consumed. 0.0 means none.
+@export var fatigue_relief: float = 0.0
+## Stress relieved (reduces stress) when consumed.
+@export var stress_relief: float = 0.0
+## Morale gained when consumed.
+@export var morale_boost: float = 0.0
+## Effect on core body temperature (positive warms, negative cools).
+@export var temperature_effect: float = 0.0
 ## Days until the item spoils. 0.0 means it never spoils.
 @export var shelf_life_days: float = 0.0
 
@@ -90,6 +98,10 @@ static func from_dict(data: Dictionary) -> ItemData:
 	item.icon_color = _parse_color(str(data.get("icon_color", "#cccccc")))
 	item.nutrition = maxf(0.0, float(data.get("nutrition", 0.0)))
 	item.hydration = maxf(0.0, float(data.get("hydration", 0.0)))
+	item.fatigue_relief = float(data.get("fatigue_relief", 0.0))
+	item.stress_relief = maxf(0.0, float(data.get("stress_relief", 0.0)))
+	item.morale_boost = float(data.get("morale_boost", 0.0))
+	item.temperature_effect = float(data.get("temperature_effect", 0.0))
 	item.shelf_life_days = maxf(0.0, float(data.get("shelf_life_days", 0.0)))
 	item.container_capacity_kg = maxf(0.0, float(data.get("container_capacity_kg", 0.0)))
 	item.container_slots = maxi(0, int(data.get("container_slots", 0)))
