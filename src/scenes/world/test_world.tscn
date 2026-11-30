@@ -1,8 +1,9 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/test_world.gd" id="1_world"]
 [ext_resource type="Script" path="res://scripts/world/floor_manager.gd" id="2_fm"]
 [ext_resource type="Script" path="res://scripts/world/day_night_cycle.gd" id="3_dnc"]
+[ext_resource type="Script" path="res://scripts/world/chunk_streamer.gd" id="4_cs"]
 
 [node name="TestWorld" type="Node2D"]
 script = ExtResource("1_world")
@@ -12,3 +13,6 @@ script = ExtResource("3_dnc")
 
 [node name="FloorManager" type="Node2D" parent="."]
 script = ExtResource("2_fm")
+
+[node name="ChunkStreamer" type="Node" parent="."]
+script = ExtResource("4_cs")

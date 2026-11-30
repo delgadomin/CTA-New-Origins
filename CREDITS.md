@@ -22,10 +22,11 @@ component licenses, see THIRD_PARTY_NOTICES.md or the in-game credits screen.
   Open Data Commons Open Database License (ODbL).
   https://www.openstreetmap.org/copyright
 
-- **Spanish Cadastre (Catastro)**: Building footprint data from INSPIRE download
-  services provided by the Direccion General del Catastro, Ministerio de
-  Hacienda, Government of Spain. See DATA_SOURCES.md for the specific
-  attribution formula required by their license.
+- **Spanish Cadastre (Catastro):** Building footprint data transformed from
+  INSPIRE download services provided by the Direccion General del Catastro
+  (Ministerio de Hacienda, Spain). This game is an independent derivative
+  product and does NOT constitute official "cartografía catastral" or
+  "información catastral". See DATA_SOURCES.md for license conditions.
 
 ### Third-Party Assets
 

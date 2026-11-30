@@ -15,6 +15,7 @@ var _floor_0: FloorLevel
 var _floor_1: FloorLevel
 
 @onready var _floor_manager: FloorManager = $FloorManager
+@onready var _chunk_streamer: ChunkStreamer = $ChunkStreamer
 
 
 func _ready() -> void:
@@ -36,6 +37,14 @@ func _ready() -> void:
 	_player.global_position = _floor_0.ground_layer.map_to_local(Vector2i(-1, 2))
 	_floor_manager.bind_player(_player, 0)
 
+	_chunk_streamer.setup(_floor_0.ground_layer, _floor_0.walls_layer)
+	_chunk_streamer.update_around_world_pos(_player.global_position)
+
+
+func _process(_delta: float) -> void:
+	if _player != null:
+		_chunk_streamer.update_around_world_pos(_player.global_position)
+
 
 func _spawn_street_lamps() -> void:
 	var lamp_coords: Array[Vector2i] = [Vector2i(-3, -2), Vector2i(-3, 4), Vector2i(4, 3)]
@@ -46,8 +55,8 @@ func _spawn_street_lamps() -> void:
 
 
 func _build_ground_and_plaza(level: FloorLevel) -> void:
-	for x: int in range(-GRID_HALF_SIZE, GRID_HALF_SIZE + 1):
-		for y: int in range(-GRID_HALF_SIZE, GRID_HALF_SIZE + 1):
+	for x: int in range(-8, 9):
+		for y: int in range(-8, 9):
 			var coords: Vector2i = Vector2i(x, y)
 			var ground_tile: Vector2i = IsoTileSetFactory.TILE_SIDEWALK
 			if x >= -6 and x <= -4:
@@ -56,13 +65,9 @@ func _build_ground_and_plaza(level: FloorLevel) -> void:
 				ground_tile = IsoTileSetFactory.TILE_GRASS
 			level.ground_layer.set_cell(coords, IsoTileSetFactory.SOURCE_EXTERIOR, ground_tile)
 
-	# Perimeter walls
-	for i: int in range(-GRID_HALF_SIZE, GRID_HALF_SIZE + 1):
-		if absi(i) > 2:
-			level.walls_layer.set_cell(Vector2i(i, -GRID_HALF_SIZE), IsoTileSetFactory.SOURCE_EXTERIOR, IsoTileSetFactory.TILE_WALL)
-			level.walls_layer.set_cell(Vector2i(i, GRID_HALF_SIZE), IsoTileSetFactory.SOURCE_EXTERIOR, IsoTileSetFactory.TILE_WALL)
-			level.walls_layer.set_cell(Vector2i(-GRID_HALF_SIZE, i), IsoTileSetFactory.SOURCE_EXTERIOR, IsoTileSetFactory.TILE_WALL)
-			level.walls_layer.set_cell(Vector2i(GRID_HALF_SIZE, i), IsoTileSetFactory.SOURCE_EXTERIOR, IsoTileSetFactory.TILE_WALL)
+
+func get_loaded_chunk_count() -> int:
+	return _chunk_streamer.get_loaded_chunk_count()
 
 
 func _build_two_story_house() -> void:

@@ -78,11 +78,12 @@ func _update_debug_hud() -> void:
 		return
 	var tile_coords: Vector2i = _world.get_player_tile_coords()
 	var dir_name: String = String(IsoMath.get_direction_name(player.facing_index))
-	_debug_label.text = "Pos: (%.0f, %.0f) | Tile: %s | Planta: %d | Dir: %s | Mov: %s | Ruido: %.0f px" % [
+	_debug_label.text = "Pos: (%.0f, %.0f) | Tile: %s | Planta: %d | Chunks: %d | Dir: %s | Mov: %s | Ruido: %.0f px" % [
 		player.global_position.x,
 		player.global_position.y,
 		str(tile_coords),
 		player.current_floor,
+		_world.get_loaded_chunk_count(),
 		dir_name,
 		player.get_move_state_name(),
 		_last_noise_radius,

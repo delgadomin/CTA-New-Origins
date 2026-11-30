@@ -43,16 +43,16 @@ keep the repository lightweight.
 - **License:** See the official license document at:
   https://www.catastro.hacienda.gob.es/webinspire/documentos/Licencia.pdf
 
-### Attribution (to be confirmed before Phase 5)
+### Licencias y Condiciones Oficiales (Resumen de Licencia.pdf, Versión 1.0, Julio 2016)
 
-The exact attribution formula required by the Cadastre INSPIRE license will be
-reviewed and reproduced here before we integrate cadastral data. A summary of
-the license conditions will be provided to the project lead for review.
+Tras revisar el documento oficial (`Licencia de acceso y uso de los servicios y conjuntos de datos INSPIRE de la Dirección General del Catastro`, v1.0, julio 2016):
 
-**Preliminary understanding:** The INSPIRE data is provided for reuse under
-conditions that require attribution to the Direccion General del Catastro and
-compliance with Spanish and EU data regulations. Personal data of property
-owners is NOT accessed or used by this project.
+1. **Prohibida la difusión sin transformación:** No está permitido redistribuir ni publicar los archivos originales descargados del Catastro tal cual se obtienen. Por ello `data/raw/cadastre/` está excluido de Git.
+2. **Permitido el uso público/comercial tras transformación:** Se autoriza crear nuevos productos de valor añadido (como el mundo del videojuego) siempre que los datos hayan sido transformados en una obra diferente (art. 21 TRLPI).
+3. **Prohibición de suplantación:** El producto derivado no puede presentarse ni identificarse como *"cartografía catastral"*, *"información catastral"* ni términos equivalentes que puedan inducir a confusión con los servicios oficiales de la Dirección General del Catastro.
+4. **Sin fehaciencia ni garantía:** La información carece de validez jurídica/económica/física fehaciente y la Dirección General del Catastro no asume responsabilidad sobre el producto derivado.
+5. **Atribución recomendada:**
+   `Datos geográficos de edificios basados en información transformada de los servicios INSPIRE de la Dirección General del Catastro (España). Producto derivado independiente; no constituye cartografía ni información catastral oficial.`
 
 ### Cadastre Compliance Notes
 
