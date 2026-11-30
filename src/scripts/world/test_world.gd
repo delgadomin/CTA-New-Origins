@@ -45,6 +45,7 @@ func _ready() -> void:
 	EventBus.item_drop_requested.connect(_on_item_drop_requested)
 	_spawn_world_items()
 	_spawn_survival_props()
+	_spawn_vehicles()
 
 
 func _process(_delta: float) -> void:
@@ -271,6 +272,29 @@ func _spawn_survival_props() -> void:
 	stove.floor_index = 0
 	stove.position = _floor_0.ground_layer.map_to_local(Vector2i(4, -3))
 	_floor_0.y_sort_root.add_child(stove)
+
+
+func _spawn_vehicles() -> void:
+	# A parked player-drivable vehicle.
+	var car: Vehicle = Vehicle.new()
+	car.position = _floor_0.ground_layer.map_to_local(Vector2i(-6, 6))
+	_floor_0.y_sort_root.add_child(car)
+
+	# An AI vehicle patrolling a simple route.
+	var ai: AIVehicle = AIVehicle.new()
+	ai.waypoints = [
+		_floor_0.ground_layer.map_to_local(Vector2i(-7, 0)),
+		_floor_0.ground_layer.map_to_local(Vector2i(0, 0)),
+		_floor_0.ground_layer.map_to_local(Vector2i(0, 6)),
+		_floor_0.ground_layer.map_to_local(Vector2i(-7, 6)),
+	]
+	ai.position = ai.waypoints[0]
+	_floor_0.y_sort_root.add_child(ai)
+
+	# A traffic light.
+	var tl: TrafficLight = TrafficLight.new()
+	tl.position = _floor_0.ground_layer.map_to_local(Vector2i(-3, 0))
+	_floor_0.y_sort_root.add_child(tl)
 
 
 func _on_item_drop_requested(stack: ItemStack) -> void:

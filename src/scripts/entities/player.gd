@@ -22,6 +22,7 @@ var facing_index: int = 2 # Default: South
 var current_floor: int = 0
 var move_state: MoveState = MoveState.IDLE
 var flashlight_on: bool = false
+var current_vehicle: Vehicle = null
 
 var _step_timer: float = 0.0
 var _nearby_interactables: Array[Interactable] = []
@@ -54,11 +55,22 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if GameState.ui_modal_open:
 		return
+	if in_vehicle():
+		if event.is_action_pressed(&"interact"):
+			current_vehicle.exit()
+			get_viewport().set_input_as_handled()
+		return
 	if event.is_action_pressed(&"interact"):
 		var target: Interactable = get_closest_interactable()
 		if target != null:
 			target.interact(self)
 			get_viewport().set_input_as_handled()
+		else:
+			var v: Vehicle = _get_closest_vehicle()
+			if v != null:
+				if v.enter(self):
+					v.start_engine()
+				get_viewport().set_input_as_handled()
 	elif event.is_action_pressed(&"interact_alt"):
 		var target: Interactable = get_closest_interactable()
 		if target != null:
@@ -71,6 +83,10 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if in_vehicle():
+		velocity = Vector2.ZERO
+		move_and_slide()
+		return
 	if GameState.ui_modal_open:
 		if _needs_component != null:
 			_needs_component.set_activity(Needs.Activity.IDLE)
@@ -148,6 +164,14 @@ func get_inventory() -> Inventory:
 	return _inventory_component.get_inventory()
 
 
+func set_current_vehicle(v: Vehicle) -> void:
+	current_vehicle = v
+
+
+func in_vehicle() -> bool:
+	return current_vehicle != null
+
+
 func get_needs() -> Needs:
 	if _needs_component == null:
 		return null
@@ -166,6 +190,19 @@ func get_equipment() -> EquipmentComponent:
 
 func get_skills() -> SkillsComponent:
 	return _skills_component
+
+
+func _get_closest_vehicle() -> Vehicle:
+	var best: Vehicle = null
+	var best_dist: float = 96.0 * 96.0
+	for node: Node in get_tree().get_nodes_in_group(&"vehicle"):
+		if node is Vehicle and node != self:
+			var v: Vehicle = node as Vehicle
+			var dist: float = global_position.distance_squared_to(v.global_position)
+			if dist < best_dist:
+				best_dist = dist
+				best = v
+	return best
 
 
 func get_closest_interactable() -> Interactable:

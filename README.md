@@ -55,7 +55,8 @@ Fase 7 implementada (pendiente de validación): inventario por peso y huecos, co
 
 - **Controles:** `WASD` mover, `E` interactuar/abrir, `I` inventario, `G` soltar objeto seleccionado, `C` cortinas, `F` linterna, `T` velocidad del tiempo, `F3` depuración.
 - **Contenedores:** neveras, armarios, mostradores y estanterías generan contenido determinista. Los edificios procedurales asignan perfiles de loot (farmacia, bar, almacén, oficina).
-- **Pruebas:** `godot --headless --path src res://tests/test_runner.tscn` (55), `phase8_test_runner.tscn` (60) y `phase9_test_runner.tscn` (26 comprobaciones).
+- **Pruebas:** `test_runner.tscn` (55), `phase8_test_runner.tscn` (60), `phase9_test_runner.tscn` (26) y `phase10_test_runner.tscn` (21 comprobaciones).
+- **Fase 10:** vehículos conducibles (combustible, batería, motor, salud, maletero), entrada/salida del jugador, semáforos y vehículo IA.
 - **Fase 9:** recetas (crafteo/construccion/cocina), huerto (siembra/cosecha), pesca, recoleccion y estaciones de calor. Menu de crafteo con `K`.
 - **Fase 8:** necesidades (hambre, sed, fatiga, temperatura, estres, moral), salud por partes del cuerpo (cortes, contusiones, fracturas, quemaduras, sangrado, infeccion), vendajes y primeros auxilios, ropa/equipo con abrigo e impermeabilidad, habilidades con XP y niveles. El HUD muestra las necesidades en tiempo real.
 
