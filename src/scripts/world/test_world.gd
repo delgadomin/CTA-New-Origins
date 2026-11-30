@@ -44,6 +44,7 @@ func _ready() -> void:
 
 	EventBus.item_drop_requested.connect(_on_item_drop_requested)
 	_spawn_world_items()
+	_spawn_survival_props()
 
 
 func _process(_delta: float) -> void:
@@ -244,6 +245,32 @@ func _spawn_world_item(
 	world_item.floor_index = 0
 	world_item.position = _floor_0.ground_layer.map_to_local(tile)
 	_floor_0.y_sort_root.add_child(world_item)
+
+
+func _spawn_survival_props() -> void:
+	# Garden plot
+	var plot: GardenPlot = GardenPlot.new()
+	plot.floor_index = 0
+	plot.position = _floor_0.ground_layer.map_to_local(Vector2i(6, 2))
+	_floor_0.y_sort_root.add_child(plot)
+
+	# Fishing spot (on grass area)
+	var fish_spot: FishingSpot = FishingSpot.new()
+	fish_spot.floor_index = 0
+	fish_spot.position = _floor_0.ground_layer.map_to_local(Vector2i(7, 3))
+	_floor_0.y_sort_root.add_child(fish_spot)
+
+	# Foraging spot
+	var forage: ForagingSpot = ForagingSpot.new()
+	forage.floor_index = 0
+	forage.position = _floor_0.ground_layer.map_to_local(Vector2i(-4, 4))
+	_floor_0.y_sort_root.add_child(forage)
+
+	# Heat source (stove) inside the house area
+	var stove: HeatSource = HeatSource.new()
+	stove.floor_index = 0
+	stove.position = _floor_0.ground_layer.map_to_local(Vector2i(4, -3))
+	_floor_0.y_sort_root.add_child(stove)
 
 
 func _on_item_drop_requested(stack: ItemStack) -> void:

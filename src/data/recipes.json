@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "description": "Recetas de CTA: New Origins. Contenido original bajo licencia MIT.",
+  "recipes": [
+    {
+      "id": "craft_wooden_crate",
+      "name": "Caja de madera",
+      "description": "Construye una caja de madera con tablas y clavos.",
+      "category": "construction",
+      "skill": "carpentry",
+      "xp": 15.0,
+      "station": "hand",
+      "inputs": [
+        { "item_id": "wood_plank", "quantity": 3 },
+        { "item_id": "nails", "quantity": 4 }
+      ],
+      "outputs": [
+        { "item_id": "wooden_crate", "quantity": 1 }
+      ],
+      "time_minutes": 10
+    },
+    {
+      "id": "craft_bandage",
+      "name": "Venda improvisada",
+      "description": "Prepara una venda con tela (aproximado).",
+      "category": "medical",
+      "skill": "first_aid",
+      "xp": 5.0,
+      "station": "hand",
+      "inputs": [
+        { "item_id": "toilet_paper", "quantity": 1 }
+      ],
+      "outputs": [
+        { "item_id": "bandage", "quantity": 1 }
+      ],
+      "time_minutes": 2
+    },
+    {
+      "id": "cook_simple_meal",
+      "name": "Comida cocinada",
+      "description": "Cocina una comida caliente a partir de judías y pan.",
+      "category": "cooking",
+      "skill": "cooking",
+      "xp": 10.0,
+      "station": "cooking",
+      "requires_heat": true,
+      "inputs": [
+        { "item_id": "canned_beans", "quantity": 1 },
+        { "item_id": "bread", "quantity": 1 }
+      ],
+      "outputs": [
+        { "item_id": "cooked_meal", "quantity": 1 }
+      ],
+      "time_minutes": 15
+    },
+    {
+      "id": "cook_fish",
+      "name": "Pescado cocinado",
+      "description": "Cocina un pescado fresco.",
+      "category": "cooking",
+      "skill": "cooking",
+      "xp": 12.0,
+      "station": "cooking",
+      "requires_heat": true,
+      "inputs": [
+        { "item_id": "fish", "quantity": 1 }
+      ],
+      "outputs": [
+        { "item_id": "cooked_meal", "quantity": 1 }
+      ],
+      "time_minutes": 12
+    },
+    {
+      "id": "craft_compost",
+      "name": "Compost",
+      "description": "Mezcla restos orgánicos para hacer abono.",
+      "category": "farming",
+      "skill": "farming",
+      "xp": 6.0,
+      "station": "hand",
+      "inputs": [
+        { "item_id": "berry", "quantity": 3 },
+        { "item_id": "mushroom", "quantity": 2 }
+      ],
+      "outputs": [
+        { "item_id": "compost", "quantity": 1 }
+      ],
+      "time_minutes": 5
+    }
+  ]
+}

@@ -11,6 +11,14 @@ func _ready() -> void:
 	collision_mask = 0
 	monitoring = false
 	monitorable = true
+	# Ensure a default interaction shape exists for code-created instances.
+	if get_node_or_null("InteractShape") == null:
+		var shape: CollisionShape2D = CollisionShape2D.new()
+		shape.name = "InteractShape"
+		var circle: CircleShape2D = CircleShape2D.new()
+		circle.radius = 32.0
+		shape.shape = circle
+		add_child(shape)
 
 
 func interact(_actor: Node2D) -> void:

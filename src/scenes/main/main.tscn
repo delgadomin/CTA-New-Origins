@@ -1,8 +1,9 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/main/main.gd" id="1_main"]
 [ext_resource type="PackedScene" path="res://scenes/world/test_world.tscn" id="2_world"]
 [ext_resource type="PackedScene" path="res://scenes/ui/inventory_ui.tscn" id="3_inventory_ui"]
+[ext_resource type="PackedScene" path="res://scenes/ui/crafting_ui.tscn" id="4_crafting_ui"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("1_main")
@@ -32,7 +33,7 @@ theme_override_constants/separation = 8
 [node name="TitleLabel" type="Label" parent="UI/MarginContainer/VBoxContainer"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 24
-text = "CTA: New Origins — Fase 8 (Necesidades y Salud)"
+text = "CTA: New Origins — Fase 9 (Crafteo y Supervivencia)"
 
 [node name="ClockLabel" type="Label" parent="UI/MarginContainer/VBoxContainer"]
 unique_name_in_owner = true
@@ -61,7 +62,7 @@ text = "Necesidades: --"
 [node name="ControlsLabel" type="Label" parent="UI/MarginContainer/VBoxContainer"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 13
-text = "WASD = Mover | E = Interactuar | I = Inventario | G = Soltar | C = Cortinas | F = Linterna | T = Tiempo | F3 = Debug | Necesidades en HUD"
+text = "WASD = Mover | E = Interactuar | I = Inventario | K = Crafteo | G = Soltar | C = Cortinas | F = Linterna | T = Tiempo | F3 = Debug"
 
 [node name="PromptLabel" type="Label" parent="UI"]
 unique_name_in_owner = true
@@ -99,3 +100,5 @@ text = "Notificación"
 horizontal_alignment = 1
 
 [node name="InventoryUI" parent="." instance=ExtResource("3_inventory_ui")]
+
+[node name="CraftingUI" parent="." instance=ExtResource("4_crafting_ui")]
