@@ -1,0 +1,93 @@
+# ==============================================================================
+# Godot Engine 4.x
+# ==============================================================================
+.godot/
+*.translation
+
+# Export builds
+build/
+bin/
+export/
+*.apk
+*.aab
+*.exe
+*.pck
+*.app
+*.ipa
+
+# Export presets with sensitive signing credentials / keystores
+export_presets.cfg
+
+# Mono / .NET (in case C# tools are ever used)
+.mono/
+[Bb]in/
+[Oo]bj/
+
+# ==============================================================================
+# Python GIS Pipeline & Tooling
+# ==============================================================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+ENV/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# ==============================================================================
+# Data & GIS Cache (Crucial for ODbL and repository hygiene)
+# Raw and heavy datasets are downloaded locally via scripts, not stored in git
+# ==============================================================================
+data/raw/
+data/generated/
+data/cache/
+data/tiles/
+*.osm
+*.pbf
+*.gml
+*.shp
+*.geojson
+*.sqlite
+*.db
+
+# ==============================================================================
+# Secrets, Keys & Credentials
+# ==============================================================================
+.env
+.env.*
+*.secret
+*.key
+*.pem
+*.keystore
+
+# ==============================================================================
+# Operating System & IDEs
+# ==============================================================================
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+.idea/
+.vscode/
+*.swp
+*.swo
+*~

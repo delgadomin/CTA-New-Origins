@@ -1,0 +1,23 @@
+Godot Engine
+============
+
+The game engine used by this project.
+
+Website: https://godotengine.org/
+Repository: https://github.com/godotengine/godot
+License: MIT License
+
+Copyright (c) 2014-present Godot Engine contributors.
+Copyright (c) 2007-2014 Juan Linietsky, Ariel Manzur.
+
+The full text of the MIT License under which Godot Engine is distributed
+can be found at:
+https://github.com/godotengine/godot/blob/master/LICENSE.txt
+
+Godot Engine includes additional third-party components with their own
+licenses, documented at:
+https://github.com/godotengine/godot/blob/master/COPYRIGHT.txt
+
+These component licenses are also available at runtime via the Godot API
+(Engine.get_copyright_info() and Engine.get_license_info()) and will be
+displayed in the in-game credits screen.
