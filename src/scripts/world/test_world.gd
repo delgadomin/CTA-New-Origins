@@ -334,6 +334,22 @@ func _spawn_npcs_and_shops() -> void:
 	npc2.position = npc2.waypoints[0]
 	_floor_0.y_sort_root.add_child(npc2)
 
+	# A police officer.
+	var police: PoliceNPC = PoliceNPC.new()
+	police.position = _floor_0.ground_layer.map_to_local(Vector2i(0, 6))
+	_floor_0.y_sort_root.add_child(police)
+
+	# A restricted zone (trespass area).
+	var zone: RestrictedZone = RestrictedZone.new()
+	zone.zone_name = "Propiedad privada"
+	zone.position = _floor_0.ground_layer.map_to_local(Vector2i(6, 6))
+	var col: CollisionShape2D = CollisionShape2D.new()
+	var rect: RectangleShape2D = RectangleShape2D.new()
+	rect.size = Vector2(64.0, 64.0)
+	col.shape = rect
+	zone.add_child(col)
+	_floor_0.y_sort_root.add_child(zone)
+
 
 func _on_item_drop_requested(stack: ItemStack) -> void:
 	if _player == null or stack == null:

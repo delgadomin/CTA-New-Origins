@@ -17,6 +17,7 @@ var _selected_inv_index: int = -1
 @onready var _buy_button: Button = %BuyButton
 @onready var _sell_button: Button = %SellButton
 @onready var _close_button: Button = %CloseButton
+@onready var _steal_button: Button = %StealButton
 @onready var _status: Label = %StatusLabel
 
 
@@ -28,6 +29,7 @@ func _ready() -> void:
 	_buy_button.pressed.connect(_on_buy_pressed)
 	_sell_button.pressed.connect(_on_sell_pressed)
 	_close_button.pressed.connect(close)
+	_steal_button.pressed.connect(_on_steal_pressed)
 	_stock_list.item_selected.connect(func(i): _selected_stock_index = i; _update_status())
 	_inv_list.item_selected.connect(func(i): _selected_inv_index = i; _update_status())
 
@@ -156,4 +158,29 @@ func _on_sell_pressed() -> void:
 	_player_inventory.remove_at(idx, 1)
 	GameState.money += price
 	EventBus.notification_pushed.emit("Vendido: %s" % item.display_name, &"info")
+	_refresh()
+
+
+func _on_steal_pressed() -> void:
+	if _shop == null or _player_inventory == null or _selected_stock_index < 0:
+		return
+	if _selected_stock_index >= _stock_list.item_count:
+		return
+	var entry: Variant = _stock_list.get_item_metadata(_selected_stock_index)
+	if not entry is Dictionary:
+		return
+	var d: Dictionary = entry
+	var id: String = str(d.get("item_id", ""))
+	var qty: int = int(d.get("quantity", 0))
+	if qty <= 0:
+		EventBus.notification_pushed.emit("Sin stock.", &"warning")
+		return
+	var now: int = GameTime.get_elapsed_minutes()
+	var leftover: int = _player_inventory.add_item(id, 1, now)
+	if leftover > 0:
+		EventBus.notification_pushed.emit("No cabe en el inventario.", &"warning")
+		return
+	d["quantity"] = qty - 1
+	CrimeManager.report_crime(CrimeManager.CrimeType.THEFT, 1)
+	EventBus.notification_pushed.emit("Robado: %s" % id, &"warning")
 	_refresh()
