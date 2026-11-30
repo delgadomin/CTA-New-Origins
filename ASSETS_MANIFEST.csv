@@ -2,3 +2,5 @@ file_path,asset_name,category,author,source_url,license,download_date,modificati
 assets/textures/.gitkeep,Placeholder Texturas,Placeholder,Proyecto,local,CC0,2026-11-30,Ninguna,None,false
 assets/audio/.gitkeep,Placeholder Audio,Placeholder,Proyecto,local,CC0,2026-11-30,Ninguna,None,false
 assets/fonts/.gitkeep,Placeholder Fuentes,Placeholder,Proyecto,local,CC0,2026-11-30,Ninguna,None,false
+src/assets/tilesets/iso_placeholder_tiles.png,Isometric Placeholder Tileset,Tileset,CTA: New Origins Contributors,local,CC BY 4.0,2026-11-30,Generated procedurally via script,CTA: New Origins Contributors (CC BY 4.0),false
+src/assets/sprites/player_placeholder_8dir.png,Player 8-Dir Placeholder Spritesheet,Sprite,CTA: New Origins Contributors,local,CC BY 4.0,2026-11-30,Generated procedurally via script,CTA: New Origins Contributors (CC BY 4.0),false

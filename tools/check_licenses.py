@@ -50,13 +50,16 @@ def main() -> int:
             path_key = row["file_path"].strip().replace("\\", "/")
             registered_assets[path_key] = row
 
-    # Escanear archivos en assets/
+    # Escanear archivos en assets/ y src/assets/
     errors = []
     ignored_patterns = {".gitkeep", ".DS_Store", "Thumbs.db", "LICENSE"}
+    scan_dirs = [repo_root / "assets", repo_root / "src" / "assets"]
 
-    if assets_dir.exists():
+    for assets_dir in scan_dirs:
+        if not assets_dir.exists():
+            continue
         for asset_file in assets_dir.rglob("*"):
-            if not asset_file.is_file() or asset_file.name in ignored_patterns:
+            if not asset_file.is_file() or asset_file.name in ignored_patterns or asset_file.suffix == ".import":
                 continue
 
             rel_path = asset_file.relative_to(repo_root).as_posix()

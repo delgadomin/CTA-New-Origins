@@ -1,0 +1,18 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/test_world.gd" id="1_world"]
+[ext_resource type="PackedScene" path="res://scenes/entities/player.tscn" id="2_player"]
+
+[node name="TestWorld" type="Node2D"]
+script = ExtResource("1_world")
+
+[node name="GroundLayer" type="TileMapLayer" parent="."]
+z_index = -1
+
+[node name="YSortRoot" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="WallsLayer" type="TileMapLayer" parent="YSortRoot"]
+y_sort_enabled = true
+
+[node name="Player" parent="YSortRoot" instance=ExtResource("2_player")]

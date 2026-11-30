@@ -1,21 +1,28 @@
 extends Node2D
-## Main entry point scene for Phase 1 verification.
-##
-## Displays live GameTime, pause state, debug toggle, and engine license metadata.
+## Main entry point scene. Hosts the active world and debug/status HUD.
 
+var _last_noise_radius: float = 0.0
+
+@onready var _world: Node2D = $TestWorld
 @onready var _clock_label: Label = %ClockLabel
 @onready var _status_label: Label = %StatusLabel
-@onready var _license_label: Label = %LicenseInfoLabel
+@onready var _debug_label: Label = %DebugLabel
 
 
 func _ready() -> void:
 	EventBus.minute_changed.connect(_on_minute_changed)
 	EventBus.game_paused.connect(_on_game_paused)
 	EventBus.debug_mode_toggled.connect(_on_debug_mode_toggled)
+	EventBus.noise_emitted.connect(_on_noise_emitted)
 
 	_update_clock()
 	_update_status()
-	_update_license_info()
+	_debug_label.visible = GameState.debug_mode
+
+
+func _process(_delta: float) -> void:
+	if GameState.debug_mode:
+		_update_debug_hud()
 
 
 func _on_minute_changed(_minute: int, _hour: int) -> void:
@@ -26,8 +33,13 @@ func _on_game_paused(_is_paused: bool) -> void:
 	_update_status()
 
 
-func _on_debug_mode_toggled(_enabled: bool) -> void:
+func _on_debug_mode_toggled(enabled: bool) -> void:
+	_debug_label.visible = enabled
 	_update_status()
+
+
+func _on_noise_emitted(_pos: Vector2, _floor_level: int, radius: float, _source_id: int) -> void:
+	_last_noise_radius = radius
 
 
 func _update_clock() -> void:
@@ -44,10 +56,15 @@ func _update_status() -> void:
 	_status_label.text = "Estado: %s | Debug (F3): %s | Pausa: Esc" % [pause_text, debug_text]
 
 
-func _update_license_info() -> void:
-	var licenses: Dictionary = Engine.get_license_info()
-	var version_info: Dictionary = Engine.get_version_info()
-	_license_label.text = "Godot %s | Componentes de terceros registrados: %d (Engine.get_license_info)" % [
-		version_info.get("string", "4.x"),
-		licenses.size(),
+func _update_debug_hud() -> void:
+	var player: PlayerController = _world.get_player()
+	var tile_coords: Vector2i = _world.get_player_tile_coords()
+	var dir_name: String = String(IsoMath.get_direction_name(player.facing_index))
+	_debug_label.text = "Pos: (%.0f, %.0f) | Tile: %s | Dir: %s | Mov: %s | Último ruido: %.0f px" % [
+		player.global_position.x,
+		player.global_position.y,
+		str(tile_coords),
+		dir_name,
+		player.get_move_state_name(),
+		_last_noise_radius,
 	]
