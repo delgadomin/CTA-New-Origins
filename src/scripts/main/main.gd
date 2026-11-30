@@ -10,6 +10,7 @@ var _toast_timer: float = 0.0
 @onready var _debug_label: Label = %DebugLabel
 @onready var _needs_label: Label = %NeedsLabel
 @onready var _prompt_label: Label = %PromptLabel
+@onready var _pause_menu: PauseMenu = $PauseMenu
 @onready var _toast_label: Label = %ToastLabel
 
 
@@ -48,8 +49,13 @@ func _on_minute_changed(_minute: int, _hour: int) -> void:
 	_update_clock()
 
 
-func _on_game_paused(_is_paused: bool) -> void:
+func _on_game_paused(is_paused: bool) -> void:
 	_update_status()
+	if _pause_menu != null:
+		if is_paused:
+			_pause_menu.show_menu()
+		else:
+			_pause_menu.hide_menu()
 
 
 func _on_debug_mode_toggled(enabled: bool) -> void:

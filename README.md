@@ -55,7 +55,7 @@ Fase 7 implementada (pendiente de validación): inventario por peso y huecos, co
 
 - **Controles:** `WASD` mover, `E` interactuar/abrir, `I` inventario, `G` soltar objeto seleccionado, `C` cortinas, `F` linterna, `T` velocidad del tiempo, `F3` depuración.
 - **Contenedores:** neveras, armarios, mostradores y estanterías generan contenido determinista. Los edificios procedurales asignan perfiles de loot (farmacia, bar, almacén, oficina).
-- **Pruebas:** `test_runner.tscn` (55), `phase8` (60), `phase9` (26), `phase10` (21) y `phase11_test_runner.tscn` (9 comprobaciones).
+- **Pruebas:** `test_runner.tscn` (55), `phase8` (60), `phase9` (26), `phase10` (21), `phase11` (9), `phase12` (11), `phase13` (13), `phase14` (9) y `phase15_test_runner.tscn` (5 comprobaciones).
 - **Fase 11:** NPCs civiles con rutinas, economía (dinero), tiendas ficticias con compra/venta.
 - **Fase 10:** vehículos conducibles (combustible, batería, motor, salud, maletero), entrada/salida del jugador, semáforos y vehículo IA.
 - **Fase 9:** recetas (crafteo/construccion/cocina), huerto (siembra/cosecha), pesca, recoleccion y estaciones de calor. Menu de crafteo con `K`.

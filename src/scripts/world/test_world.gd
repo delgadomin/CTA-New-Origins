@@ -63,8 +63,8 @@ func _spawn_street_lamps() -> void:
 
 
 func _build_ground_and_plaza(level: FloorLevel) -> void:
-	for x: int in range(-8, 9):
-		for y: int in range(-8, 9):
+	for x: int in range(-GRID_HALF_SIZE, GRID_HALF_SIZE + 1):
+		for y: int in range(-GRID_HALF_SIZE, GRID_HALF_SIZE + 1):
 			var coords: Vector2i = Vector2i(x, y)
 			var ground_tile: Vector2i = IsoTileSetFactory.TILE_SIDEWALK
 			if x >= -6 and x <= -4:
