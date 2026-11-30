@@ -21,6 +21,8 @@ var active_save_slot: String = "autosave"
 ## True while a modal UI (inventory, container, menu) owns the input.
 ## Gameplay scripts must early-return instead of moving the player.
 var ui_modal_open: bool = false
+## Player money (fictional currency).
+var money: float = 50.0
 
 
 func _ready() -> void:
@@ -47,9 +49,11 @@ func serialize() -> Dictionary:
 	return {
 		"current_floor": current_floor,
 		"active_save_slot": active_save_slot,
+		"money": money,
 	}
 
 
 func deserialize(data: Dictionary) -> void:
 	current_floor = int(data.get("current_floor", 0))
 	active_save_slot = str(data.get("active_save_slot", "autosave"))
+	money = float(data.get("money", 50.0))

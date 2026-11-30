@@ -46,6 +46,7 @@ func _ready() -> void:
 	_spawn_world_items()
 	_spawn_survival_props()
 	_spawn_vehicles()
+	_spawn_npcs_and_shops()
 
 
 func _process(_delta: float) -> void:
@@ -295,6 +296,43 @@ func _spawn_vehicles() -> void:
 	var tl: TrafficLight = TrafficLight.new()
 	tl.position = _floor_0.ground_layer.map_to_local(Vector2i(-3, 0))
 	_floor_0.y_sort_root.add_child(tl)
+
+
+func _spawn_npcs_and_shops() -> void:
+	# A fictional grocery shop.
+	var shop: Shop = Shop.new()
+	shop.shop_name = "Supermercado de barrio"
+	shop.stock = [
+		{"item_id": "water_bottle", "price": 0.6, "quantity": 10},
+		{"item_id": "bread", "price": 0.8, "quantity": 6},
+		{"item_id": "canned_beans", "price": 1.1, "quantity": 8},
+		{"item_id": "bandage", "price": 0.9, "quantity": 5},
+	]
+	shop.position = _floor_0.ground_layer.map_to_local(Vector2i(-10, -2))
+	_floor_0.y_sort_root.add_child(shop)
+
+	# A few civilian NPCs patrolling.
+	var npc1: NPC = NPC.new()
+	npc1.npc_name = "María"
+	npc1.waypoints = [
+		_floor_0.ground_layer.map_to_local(Vector2i(-9, -4)),
+		_floor_0.ground_layer.map_to_local(Vector2i(-5, -4)),
+		_floor_0.ground_layer.map_to_local(Vector2i(-5, 0)),
+		_floor_0.ground_layer.map_to_local(Vector2i(-9, 0)),
+	]
+	npc1.position = npc1.waypoints[0]
+	_floor_0.y_sort_root.add_child(npc1)
+
+	var npc2: NPC = NPC.new()
+	npc2.npc_name = "Carlos"
+	npc2.waypoints = [
+		_floor_0.ground_layer.map_to_local(Vector2i(1, -4)),
+		_floor_0.ground_layer.map_to_local(Vector2i(5, -4)),
+		_floor_0.ground_layer.map_to_local(Vector2i(5, 0)),
+		_floor_0.ground_layer.map_to_local(Vector2i(1, 0)),
+	]
+	npc2.position = npc2.waypoints[0]
+	_floor_0.y_sort_root.add_child(npc2)
 
 
 func _on_item_drop_requested(stack: ItemStack) -> void:

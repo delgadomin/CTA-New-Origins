@@ -1,9 +1,10 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/main/main.gd" id="1_main"]
 [ext_resource type="PackedScene" path="res://scenes/world/test_world.tscn" id="2_world"]
 [ext_resource type="PackedScene" path="res://scenes/ui/inventory_ui.tscn" id="3_inventory_ui"]
 [ext_resource type="PackedScene" path="res://scenes/ui/crafting_ui.tscn" id="4_crafting_ui"]
+[ext_resource type="PackedScene" path="res://scenes/ui/shop_ui.tscn" id="5_shop_ui"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("1_main")
@@ -33,7 +34,7 @@ theme_override_constants/separation = 8
 [node name="TitleLabel" type="Label" parent="UI/MarginContainer/VBoxContainer"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 24
-text = "CTA: New Origins — Fase 9 (Crafteo y Supervivencia)"
+text = "CTA: New Origins — Fase 11 (NPCs, Economia y Tiendas)"
 
 [node name="ClockLabel" type="Label" parent="UI/MarginContainer/VBoxContainer"]
 unique_name_in_owner = true
@@ -102,3 +103,5 @@ horizontal_alignment = 1
 [node name="InventoryUI" parent="." instance=ExtResource("3_inventory_ui")]
 
 [node name="CraftingUI" parent="." instance=ExtResource("4_crafting_ui")]
+
+[node name="ShopUI" parent="." instance=ExtResource("5_shop_ui")]

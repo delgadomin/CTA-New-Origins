@@ -71,6 +71,11 @@ func _unhandled_input(event: InputEvent) -> void:
 				if v.enter(self):
 					v.start_engine()
 				get_viewport().set_input_as_handled()
+			else:
+				var n: NPC = _get_closest_npc()
+				if n != null:
+					n.interact(self)
+					get_viewport().set_input_as_handled()
 	elif event.is_action_pressed(&"interact_alt"):
 		var target: Interactable = get_closest_interactable()
 		if target != null:
@@ -190,6 +195,19 @@ func get_equipment() -> EquipmentComponent:
 
 func get_skills() -> SkillsComponent:
 	return _skills_component
+
+
+func _get_closest_npc() -> NPC:
+	var best: NPC = null
+	var best_dist: float = 96.0 * 96.0
+	for node: Node in get_tree().get_nodes_in_group(&"npc"):
+		if node is NPC:
+			var n: NPC = node as NPC
+			var dist: float = global_position.distance_squared_to(n.global_position)
+			if dist < best_dist:
+				best_dist = dist
+				best = n
+	return best
 
 
 func _get_closest_vehicle() -> Vehicle:
