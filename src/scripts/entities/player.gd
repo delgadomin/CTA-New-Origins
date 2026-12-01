@@ -146,6 +146,10 @@ func _resolve_move_state(raw_input: Vector2) -> float:
 		move_state = MoveState.SNEAK
 		return sneak_speed
 	if Input.is_action_pressed(&"sprint"):
+		# Block sprint when exhausted.
+		if _needs_component != null and _needs_component.needs.fatigue > 90.0:
+			move_state = MoveState.WALK
+			return walk_speed
 		move_state = MoveState.SPRINT
 		return sprint_speed
 	move_state = MoveState.WALK
