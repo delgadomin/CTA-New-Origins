@@ -1,7 +1,7 @@
 # Estado del overhaul visual (CTA: New Origins)
 
 ## Tarea actual
-K1.3-pre-fix: clave de caché completa, carga por fotogramas, tecla borrar caché, tiempos.
+T0 (completada) → K1.3a-ter (completada) → siguiente: K1.3b (PUERTA V1) tras confirmación del usuario.
 
 ## Tareas hechas
 - IsoConfig (Fase A), suelo texturizado (B), EdgeGrid + adaptador (C), RoomGrid (D), Blender/Pillow (E), CharacterViewport (F), LightGrid/FOV/DayNight (G), PostFX (H), UI (I), TimedAction (J).
