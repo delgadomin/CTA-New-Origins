@@ -28,3 +28,6 @@ T0 de cola: revisar la entrega disponible de K1.3a-ter. La copia local indicada 
 
 ## Puertas pendientes
 - V1–V6: no alcanzadas. No pedir validación visual hasta completar implementación y captura verificable.
+
+## Sincronización
+El commit documental `ad4d432` existe solo en el checkout local. El remoto observado continúa en `5dfea79`. El push falló al iniciar Git Credential Manager; el conector de GitHub respondió 403 al crear un blob. No cambiar credenciales; queda pendiente acceso de escritura para sincronizar.

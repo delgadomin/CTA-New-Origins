@@ -13,3 +13,7 @@
 ## Qué debes comprobar tú
 
 Aún no aplica: no se alcanzó ninguna puerta visual.
+
+## Sincronización pendiente
+- El commit documental local `ad4d432` sigue sin llegar a `origin/main`, cuyo último SHA observado es `5dfea79`. En esta reanudación, `git push` no pudo iniciar Git Credential Manager y la API GitHub respondió 403 «Resource not accessible by integration» al crear un blob. No se modificaron credenciales; no reintentar por otra vía sin acceso de escritura.
+- Godot sigue ausente y la copia local original sigue sin estar disponible. No se ejecutaron pruebas ni se inició K1.3b.
