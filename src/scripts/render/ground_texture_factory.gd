@@ -10,7 +10,7 @@ const P: int = 8  # tiles per block (seamless period)
 
 
 static func create_material_atlas(material: String) -> ImageTexture:
-	var key: String = "ground_" + material
+	var key: String = "ground_%s_sob=%d_cv=%d_det=%d" % [material, int(VisualDebug.sobredibujado_enabled), int(VisualDebug.color_by_variant), int(VisualDebug.details_enabled)]
 	var cached: ImageTexture = TextureCache.load_tex(key)
 	if cached != null:
 		return cached

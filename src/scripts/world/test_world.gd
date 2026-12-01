@@ -23,8 +23,20 @@ var _edge_overlay: DebugEdgeOverlay = null
 
 func _ready() -> void:
 	StartupProfiler.mark("test_world_ready_start")
+	# Loading label for first-run generation.
+	var loading_layer: CanvasLayer = CanvasLayer.new()
+	var loading_label: Label = Label.new()
+	loading_label.text = "Generando texturas (solo la primera vez)…"
+	loading_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	loading_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	loading_label.anchors_preset = Control.PRESET_FULL_RECT
+	loading_layer.add_child(loading_label)
+	add_child(loading_layer)
+	await get_tree().process_frame
 	var tileset: TileSet = IsoTileSetFactory.create_textured_placeholder_tileset()
 	StartupProfiler.mark("tileset_created")
+	await get_tree().process_frame
+	loading_layer.queue_free()
 
 	_floor_0 = FloorLevel.new(0)
 	_floor_0.setup_layers(tileset, CUTAWAY_SHADER)
@@ -66,7 +78,8 @@ func _ready() -> void:
 	_floor_0.y_sort_root.add_child(_edge_overlay)
 
 	# Dump edges for diagnosis (K1.3a-bis).
-	_dump_edges(Rect2i(-13, -6, 20, 12), "CASA_Y_ALREDEDORES")
+	_dump_edges_v2(Rect2i(0, -6, 9, 7), "CASA")
+	_dump_edges_v2(Rect2i(-13, -6, 7, 7), "BAR")
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -406,7 +419,7 @@ func _spawn_npcs_and_shops() -> void:
 	_floor_0.y_sort_root.add_child(zone)
 
 
-func _dump_edges(rect: Rect2i, label: String) -> void:
+func _dump_edges_old(rect: Rect2i, label: String) -> void:
 	print("===== EDGE DUMP: ", label, " =====")
 	print("Rect: ", rect)
 	# Before: cell types from walls_layer.
@@ -447,6 +460,55 @@ func _dump_edges(rect: Rect2i, label: String) -> void:
 				code = "VW"
 			line += code + " "
 		print(line)
+	print("===== END DUMP =====")
+
+
+func _dump_edges_v2(rect: Rect2i, label: String) -> void:
+	print("===== EDGE DUMP v2: ", label, " top-left=", rect.position, " =====")
+	print("--- ANTES (legacy): # muro, . suelo, espacio exterior; D/V = nodos puerta/ventana ---")
+	for y in range(rect.position.y, rect.position.y + rect.size.y):
+		var line: String = ""
+		for x in range(rect.position.x, rect.position.x + rect.size.x):
+			var cell: Vector2i = Vector2i(x, y)
+			var td: TileData = _floor_0.walls_layer.get_cell_tile_data(cell)
+			var ch: String = " "
+			if td != null:
+				ch = "#"
+			for child: Node in _floor_0.y_sort_root.get_children():
+				if (child is DoorInteractable or child is WindowInteractable):
+					var door_cell: Vector2i = _floor_0.ground_layer.local_to_map(_floor_0.ground_layer.to_local((child as Node2D).global_position))
+					if door_cell == cell:
+						ch = "D" if child is DoorInteractable else "V"
+			line += ch + "  "
+		print(line)
+	print("--- DESPUES (EdgeGrid): cada celda 3 chars [W-edge][cell][N-edge], W/N=pared, D/V=puerta/ventana, .=sin arista ---")
+	for y in range(rect.position.y, rect.position.y + rect.size.y):
+		var top_line: String = ""
+		var cell_line: String = ""
+		for x in range(rect.position.x, rect.position.x + rect.size.x):
+			var mask: int = _edge_grid.get_edges(x, y, 0)
+			var n_mark: String = "   "
+			if mask & EdgeGrid.WALL_N:
+				n_mark = "---"
+			if mask & EdgeGrid.DOOR_N:
+				n_mark = "=D="
+			if mask & EdgeGrid.WINDOW_N:
+				n_mark = "=V="
+			top_line += n_mark
+			var w_mark: String = " "
+			if mask & EdgeGrid.WALL_W:
+				w_mark = "|"
+			if mask & EdgeGrid.DOOR_W:
+				w_mark = "D"
+			if mask & EdgeGrid.WINDOW_W:
+				w_mark = "V"
+			var cell_ch: String = "."
+			var td: TileData = _floor_0.walls_layer.get_cell_tile_data(Vector2i(x, y))
+			if td != null:
+				cell_ch = "#"
+			cell_line += w_mark + cell_ch + " "
+		print(top_line)
+		print(cell_line)
 	print("===== END DUMP =====")
 
 

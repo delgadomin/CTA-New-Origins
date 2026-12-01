@@ -35,8 +35,26 @@ func _draw() -> void:
 			# North edge: from (origin.x, origin.y - half_h) to (origin.x + half_w, origin.y).
 			# Draw as line.
 			if mask & EdgeGrid.WALL_N:
-				var col: Color = DOOR_COLOR if (mask & EdgeGrid.DOOR_N) else (WINDOW_COLOR if (mask & EdgeGrid.WINDOW_N) else N_COLOR)
-				draw_line(origin + Vector2(0, -half_h), origin + Vector2(half_w, 0), col, 2.0)
+				var is_door: bool = (mask & EdgeGrid.DOOR_N) != 0
+				var is_win: bool = (mask & EdgeGrid.WINDOW_N) != 0
+				var col: Color = N_COLOR
+				var width: float = 2.0
+				if is_door:
+					col = DOOR_COLOR
+					width = 5.0
+				elif is_win:
+					col = WINDOW_COLOR
+					width = 4.0
+				draw_line(origin + Vector2(0, -half_h), origin + Vector2(half_w, 0), col, width)
 			if mask & EdgeGrid.WALL_W:
-				var col: Color = DOOR_COLOR if (mask & EdgeGrid.DOOR_W) else (WINDOW_COLOR if (mask & EdgeGrid.WINDOW_W) else W_COLOR)
-				draw_line(origin + Vector2(0, -half_h), origin + Vector2(-half_w, 0), col, 2.0)
+				var is_door: bool = (mask & EdgeGrid.DOOR_W) != 0
+				var is_win: bool = (mask & EdgeGrid.WINDOW_W) != 0
+				var col: Color = W_COLOR
+				var width: float = 2.0
+				if is_door:
+					col = DOOR_COLOR
+					width = 5.0
+				elif is_win:
+					col = WINDOW_COLOR
+					width = 4.0
+				draw_line(origin + Vector2(0, -half_h), origin + Vector2(-half_w, 0), col, width)

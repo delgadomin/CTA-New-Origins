@@ -38,9 +38,9 @@ func _test_is_blocked() -> void:
 	g.add_edge(0, 0, 0, EdgeGrid.WALL_N)
 	_check(g.is_blocked(0, 0, 0, -1, 0), "Pared norte bloquea movimiento norte")
 	_check(not g.is_blocked(0, 0, 0, 1, 0), "Sin pared, movimiento sur libre")
-	# Door on north wall allows passage.
+	# Door on north wall blocks passage when closed (default).
 	g.add_edge(2, 2, 0, EdgeGrid.DOOR_N)
-	_check(not g.is_blocked(2, 2, 2, 1, 0), "Puerta permite paso")
+	_check(g.is_blocked(2, 2, 2, 1, 0), "Puerta cerrada bloquea paso")
 
 
 func _test_serialization() -> void:
