@@ -27,8 +27,8 @@ func _test_watertightness() -> void:
 		return
 	var tw: Node = tw_scene.instantiate()
 	add_child(tw)
-	await get_tree().process_frame
-	await get_tree().process_frame
+	for i in range(20):
+		await get_tree().process_frame
 
 	# Access edge_grid via a property if exposed; otherwise skip.
 	var grid: EdgeGrid = null
