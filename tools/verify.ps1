@@ -10,7 +10,7 @@ $runners = @(
     "phaseB_test_runner","phaseC_test_runner","phaseD_test_runner",
     "phaseF_test_runner","phaseG_test_runner","phaseH_test_runner",
     "phaseI_test_runner","phaseJ_test_runner",
-    "phaseK1_3a_test_runner","phaseK1_3a_bis_test_runner"
+    "phaseK1_3a_test_runner","phaseK1_3a_bis_test_runner","T0_keys_test_runner"
 )
 $fail = 0
 foreach ($r in $runners) {

@@ -17,6 +17,8 @@
 - No inventar IDs de assets externos (ej. ambientCG llevan 3 dígitos). Registrar solo lo descargado.
 - Un texto largo en el HUD debe dividirse en líneas.
 - Los pasos de alto riesgo (muros, ordenación en profundidad, colisión) se hacen en subpasos con interruptor entre sistema nuevo y legacy, sin borrar el legacy sin aprobación.
+- Las funciones de depuración no recargan la escena ni dejan pantalla negra; si hay generación asíncrona, se mantiene el mundo anterior y la UI de progreso vive en un autoload.
+- Una función de depuración nunca puede dejar la pantalla en negro ni congelar el juego. Si hay espera, se muestra el juego anterior con etiqueta de progreso visible. No se recarga la escena para aplicar un interruptor de depuración.
 
 ## Rendimiento
 - Generación por píxel en GDScript (set_pixel) es lenta: usar caché en disco (TextureCache) con clave por hash de todos los parámetros.
