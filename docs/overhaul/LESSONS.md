@@ -23,3 +23,6 @@
 ## Rendimiento
 - Generación por píxel en GDScript (set_pixel) es lenta: usar caché en disco (TextureCache) con clave por hash de todos los parámetros.
 - Primer arranque sin caché: etiqueta de progreso y generación por fotograma (await process_frame).
+## Checkout y procedencia
+- Antes de auditar cambios atribuidos a un agente, comprobar la copia de trabajo y su rama: un informe o una lista de archivos indicada en otra máquina no demuestra que esos cambios estén en el remoto actual.
+- Si el checkout local indicado no existe y el entorno de ejecución obligatorio no está instalado, no simular la verificación ni completar la tarea con supuestos; dejar evidencia concreta, actualizar el estado de reanudación y parar por la acción que requiere el usuario.
