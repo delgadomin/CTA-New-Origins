@@ -107,7 +107,9 @@ func _update_debug_hud() -> void:
 	var inventory: Inventory = player.get_inventory()
 	if inventory != null:
 		weight_text = "%.1f/%.1f kg" % [inventory.get_total_weight(), inventory.max_weight_kg]
-	_debug_label.text = "Pos: (%.0f, %.0f) | Tile: %s | Planta: %d | Chunks: %d | Dir: %s | Mov: %s | Ruido: %.0f px | Peso: %s" % [
+	# Active visual systems overlay (K1 integration status).
+	var systems: String = "GroundTextures: ON | EdgeGrid walls: OFF | RoomGrid: OFF | LightGrid: OFF | FOV: OFF | CharacterViewport: OFF | PostFX: OFF | New HUD: OFF"
+	_debug_label.text = "Pos: (%.0f, %.0f) | Tile: %s | Planta: %d | Chunks: %d | Dir: %s | Mov: %s | Ruido: %.0f px | Peso: %s\n[Sistemas] %s" % [
 		player.global_position.x,
 		player.global_position.y,
 		str(tile_coords),
@@ -117,6 +119,7 @@ func _update_debug_hud() -> void:
 		player.get_move_state_name(),
 		_last_noise_radius,
 		weight_text,
+		systems,
 	]
 
 
