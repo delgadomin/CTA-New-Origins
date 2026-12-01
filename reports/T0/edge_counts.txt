@@ -1,0 +1,67 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[StartupProfiler] engine_ready                                 0.00 ms (delta     0.00 ms)
+[StartupProfiler] test_world_ready_start                     520.60 ms (delta   520.59 ms)
+[StartupProfiler] tileset_created                            581.01 ms (delta    60.41 ms)
+[StartupProfiler] floor_0_setup_start                        585.59 ms (delta     4.58 ms)
+[StartupProfiler] floor0_setup                               586.95 ms (delta     1.36 ms)
+[StartupProfiler] floor_1_setup_start                        587.14 ms (delta     0.19 ms)
+[StartupProfiler] floor1_setup                               587.20 ms (delta     0.05 ms)
+[StartupProfiler] floor_0_setup_done                         656.13 ms (delta    68.93 ms)
+[StartupProfiler] floor_1_setup_done                         656.26 ms (delta     0.13 ms)
+[StartupProfiler] test_world_ready_done                      678.61 ms (delta    22.34 ms)
+===== EDGE DUMP v2: CASA top-left=(0, -6) =====
+--- ANTES (legacy): # muro, . suelo, espacio exterior; D/V = nodos puerta/ventana ---
+                           
+   #  #  #  #  #  #        
+   #              #        
+   #              #        
+   #              #        
+   #  #  D  #  V  #        
+                           
+--- DESPUES (EdgeGrid): cada celda 3 chars [W-edge][cell][N-edge], W/N=pared, D/V=puerta/ventana, .=sin arista ---
+                           
+ .  .  .  .  .  .  .  .  . 
+   ------------------      
+ . |#  #  #  #  #  # |.  . 
+      ------------         
+ . |# |.  .  .  . |# |.  . 
+                           
+ . |# |.  .  .  . |# |.  . 
+                           
+ . |# |.  .  .  . |# |.  . 
+      ---   ---            
+ . |#  # |. |# |. |# |.  . 
+   ------=D=---=V=---      
+ .  .  .  .  .  .  .  .  . 
+===== END DUMP =====
+===== EDGE DUMP v2: BAR top-left=(-13, -6) =====
+--- ANTES (legacy): # muro, . suelo, espacio exterior; D/V = nodos puerta/ventana ---
+                     
+   #  #  #  #  #  #  
+   #              #  
+   #              #  
+   #              D  
+   #              #  
+   #  #  #  #  #  #  
+--- DESPUES (EdgeGrid): cada celda 3 chars [W-edge][cell][N-edge], W/N=pared, D/V=puerta/ventana, .=sin arista ---
+                     
+ .  .  .  .  .  .  . 
+   ------------------
+ . |#  #  #  #  #  # 
+      ------------   
+ . |# |.  .  .  . |# 
+                     
+ . |# |.  .  .  . |# 
+                  ---
+ . |# |.  .  .  .  . 
+                  =D=
+ . |# |.  .  .  . |# 
+      ------------   
+ . |#  #  #  #  #  # 
+===== END DUMP =====
+[K1.3a-bis] Edge counts (house area): { "N": 16, "W": 20, "doorN": 1, "doorW": 0, "winN": 1, "winW": 0 }
+[TESTS K1.3a-bis] 3 passed, 0 failed
+
+--- STDERR ---
+

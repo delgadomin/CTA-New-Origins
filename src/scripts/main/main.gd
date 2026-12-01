@@ -37,8 +37,9 @@ func _unhandled_input(event: InputEvent) -> void:
 							DirAccess.remove_absolute("user://cache/" + f)
 						f = dir.get_next()
 					dir.list_dir_end()
-				SceneManager.reload_current_scene()
 				get_viewport().set_input_as_handled()
+				SceneManager.reload_current_scene()
+				return
 
 
 func _ready() -> void:

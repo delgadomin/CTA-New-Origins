@@ -1,19 +1,38 @@
 # Último informe
 
-## T0 — Revisión de K1.3a-ter (2026-12-01)
+## K1.3a-ter — Auditoría de EdgeGrid y T0 (2026-12-01)
 
-**Veredicto: no verificado; bloqueado por entorno y procedencia.** La copia local indicada (`C:\Users\cerbe\.gemini\antigravity\scratch\CTA-New-Origins`) no existe aquí. El `main` remoto disponible termina en `5dfea79`; `git status` no muestra cambios de trabajo versionables. Los artefactos K1.3a-ter descritos como pendientes no están en esa revisión. La lectura directa de tests y adaptador confirma que esta revisión no contiene la cobertura solicitada.
+**Veredicto: aceptado para avanzar a K1.3b.** Ejecutado con Godot 4.7.2 estable, assets LFS restaurados a sus objetos declarados y almacenamiento de usuario redirigido dentro de `src/.godot` para evitar escribir en AppData. La captura real se generó en `work/capture_k13a.png` fuera del repositorio y se inspeccionó: muestra el mundo y el HUD, no una pantalla negra. Se ven juntas tenues en el suelo; el problema sigue abierto.
 
-**Hallazgos comprobables:** el test K1.3a solo prueba cargas y nulos; el test T0 todavía envía teclas 1, 2, 3, 4 y 0 y no comprueba las condiciones visuales descritas; `FloorLevel.FLOOR_HEIGHT_PX=64` y `IsoConfig.LEVEL_HEIGHT_PX=192`. No se puede resolver el tamaño de la casa, W=20, geometría de puerta/ventana, pruebas de mutación ni tiempos sin los artefactos locales y el motor.
+### Resultados observados
 
-**Ejecución:** no se ejecutaron tests ni smoke test. No se encontró `C:\Godot\Godot_v4.7.2-stable_win64_console.exe`; por ello no se midieron arranque, caché, render ni captura. Todos los números de informes anteriores siguen no verificados en esta ejecución. K1.3b no comenzó.
+- Casa: huella real 6×5 = 30 tiles; contorno N=10, W=10. El W=20 anterior era duplicación. El oráculo independiente coincide con el conjunto de aristas derivado de los tiles legacy.
+- Bar: huella 6×6 = 36; N=12, W=11 por la puerta este. La puerta está en celda (-7,-2), cara este, y EdgeGrid la registra como DOOR_W en (-6,-2).
+- Tejado rojo de prueba: huella 8×7 = 56; N=16, W=14.
+- InteriorGenerator: semillas 104729, 13007 y 65537; cada una produce 32 tiles legacy de pared, un tabique de una arista por tile y un hueco distinto. El oráculo coincide en las tres.
+- La puerta de casa y ventana están en (3,-1) y (5,-1), cara sur; EdgeGrid las ubica en N de (3,0) y (5,0). Casa cerrada estanca; activar DOOR_OPEN con `set_edge` abre el paso simétricamente.
+- `is_blocked` es simétrico en casa y bar. Ventana bloquea movimiento, no visión; la cortina bloquea visión sin alterar la colisión de movimiento.
+- Mutaciones de aristas en cada oráculo, etiqueta de puerta, estanqueidad y paso direccional son detectadas. K1.3a-ter: **50 aprobadas, 0 fallidas**.
+- T0: **17 aprobadas, 0 fallidas**, incluyendo KEY_1, reinicio único por KEY_0, persistencia del macro shader, cámara activa y suelo con tiles antes/después.
+- `tools/verify.ps1`: **22 runners y smoke de menú de 300 fotogramas, todos pasan**. Los test runners descargan el log de cada suite; salida agregada en `reports/T0/verify.txt`.
 
-**Siguiente paso requerido:** aportar la copia que contiene los cambios sin commit, o hacer disponible/instalar Godot 4.7.2 en la ruta indicada. Al reanudar, comenzar de nuevo por el oráculo independiente K1.3a-ter y la prueba T0; no saltar a V1 con estos resultados.
+### Tiempo y ejecución visual
 
-## Qué debes comprobar tú
+- En T0, `TestWorld` quedó listo en 0.87 s con caché. Tras KEY_0, que borra `user://cache`, quedó listo en 8.82 s (generación del tileset: 7.77 s). Medición con `StartupProfiler`; evidencia en `reports/T0/keys_test.txt`. El arranque frío supera 5 s si se mide como “jugable”; es una deuda de rendimiento que debe reducirse antes de considerar K1.3b visualmente aceptado.
+- Godot GUI real renderizó 120 fotogramas y guardó la captura descrita. La imagen muestra suelo no negro y edificio, jugador, HUD e interactuables. Las líneas/juntas tenues entre tiles se aprecian; sigue abierta su causa.
+- En este entorno el filtro Git LFS no puede iniciar su proceso auxiliar. Los cinco PNG se recuperaron desde los objetos LFS y coinciden con sus OID/tamaños declarados, pero aparecen como modificados localmente y **no se incluyeron en el commit**. No añadirlos al stage.
 
-Aún no aplica: no se alcanzó ninguna puerta visual.
+### Cambios
 
-## Sincronización pendiente
-- El commit documental local `ad4d432` sigue sin llegar a `origin/main`, cuyo último SHA observado es `5dfea79`. En esta reanudación, `git push` no pudo iniciar Git Credential Manager y la API GitHub respondió 403 «Resource not accessible by integration» al crear un blob. No se modificaron credenciales; no reintentar por otra vía sin acceso de escritura.
-- Godot sigue ausente y la copia local original sigue sin estar disponible. No se ejecutaron pruebas ni se inició K1.3b.
+- El adaptador solo emite bordes de contorno exterior y asigna una sola arista por tile de tabique; recibe máscaras de huella para que las aperturas no falseen el flood fill.
+- Las aperturas permiten declarar la cara de pared; la puerta del bar queda explícita al este. `InteriorGenerator` acepta semillas para repetibilidad.
+- `EdgeGrid` incluye estado DOOR_OPEN y `set_edge`; KEY_0 marca el evento como atendido antes de recargar la escena, evitando acceso al viewport nulo.
+- Se incorporaron oráculo, mutaciones, T0 reforzado y runner K1.3a-ter a `tools/verify.ps1`.
+
+### Siguiente
+
+K1.3b: fábrica de texturas de muros finos y sort test; unificar altura de planta a 192 px; conservar el modo legacy con interruptor. Puerta V1 tras captura y 3–5 preguntas sí/no.
+
+### Sincronización
+
+Los cambios están pendientes de commit local. Un push anterior falló porque Git Credential Manager no inicia en este entorno y la integración GitHub devolvió 403; no se modificaron credenciales. Reintentar tras el commit. Si persiste, hará falta acceso de escritura del usuario para publicar.

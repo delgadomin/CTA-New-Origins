@@ -69,7 +69,12 @@ func _ready() -> void:
 
 	# EdgeGrid debug: convert legacy walls to edges (no visible change yet).
 	_edge_grid = EdgeGrid.new()
-	LegacyWallAdapter.convert(_floor_0.walls_layer, _edge_grid, 0)
+	LegacyWallAdapter.convert(
+		_floor_0.walls_layer,
+		_edge_grid,
+		0,
+		[_floor_0.roof_layer, _floor_1.roof_layer]
+	)
 	LegacyWallAdapter.convert_doors_and_windows(_floor_0.y_sort_root, _edge_grid, _floor_0, 0)
 	_edge_overlay = DebugEdgeOverlay.new()
 	_edge_overlay.edge_grid = _edge_grid
@@ -155,17 +160,20 @@ func _build_two_story_house() -> void:
 	# Door at Floor 0 (3, -1)
 	var door: DoorInteractable = DOOR_SCENE.instantiate() as DoorInteractable
 	door.floor_index = 0
+	door.wall_side = Interactable.WallSide.SOUTH
 	door.position = _floor_0.ground_layer.map_to_local(Vector2i(3, max_y))
 	_floor_0.y_sort_root.add_child(door)
 
 	# Window at Floor 0 (5, -1) and Floor 1 (4, -1)
 	var win0: WindowInteractable = WINDOW_SCENE.instantiate() as WindowInteractable
 	win0.floor_index = 0
+	win0.wall_side = Interactable.WallSide.SOUTH
 	win0.position = _floor_0.ground_layer.map_to_local(Vector2i(5, max_y))
 	_floor_0.y_sort_root.add_child(win0)
 
 	var win1: WindowInteractable = WINDOW_SCENE.instantiate() as WindowInteractable
 	win1.floor_index = 1
+	win1.wall_side = Interactable.WallSide.SOUTH
 	win1.position = _floor_1.ground_layer.map_to_local(Vector2i(4, max_y))
 	_floor_1.y_sort_root.add_child(win1)
 
@@ -227,6 +235,7 @@ func _build_fictional_bar() -> void:
 
 	var bar_door: DoorInteractable = DOOR_SCENE.instantiate() as DoorInteractable
 	bar_door.floor_index = 0
+	bar_door.wall_side = Interactable.WallSide.EAST
 	bar_door.position = _floor_0.ground_layer.map_to_local(Vector2i(max_x, -2))
 	_floor_0.y_sort_root.add_child(bar_door)
 

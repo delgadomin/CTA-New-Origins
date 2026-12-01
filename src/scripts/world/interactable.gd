@@ -2,8 +2,11 @@ class_name Interactable
 extends Area2D
 ## Base class for world objects the player or NPCs can interact with.
 
+enum WallSide { AUTO, NORTH, SOUTH, EAST, WEST }
+
 @export var floor_index: int = 0
 @export var prompt_label: String = "Interactuar"
+@export var wall_side: WallSide = WallSide.AUTO
 
 
 func _ready() -> void:
