@@ -119,9 +119,17 @@ func _test_main_world_integration() -> void:
 	var collisions: Array = world.get("_edge_collision_layers")
 	_check(grid != null and pathfinder != null and floor_zero != null, "TestWorld conecta EdgeGrid y AStar2D")
 	_check(collisions.size() == 2 and int(collisions[0].call("get_collider_count")) > 0, "TestWorld genera colisiones finas por arista")
+	var door: DoorInteractable = _find_interactable(floor_zero.y_sort_root, true) as DoorInteractable
+	var window: WindowInteractable = _find_interactable(floor_zero.y_sort_root, false) as WindowInteractable
 	world.set_edge_walls_enabled(true)
 	await get_tree().physics_frame
 	_check(not floor_zero.walls_layer.collision_enabled and collisions[0].call("is_enabled"), "Modo aristas desactiva colisión legacy y activa aristas")
+	_check(door != null and door._blocker_shape.disabled, "Modo aristas delega la puerta en su collider alineado a la arista")
+	_check(window != null and window._blocker_shape.disabled, "Modo aristas delega la ventana en su collider alineado a la arista")
+	_check(_has_named_edge_collision_at(world, floor_zero, Vector2i(3, 0), "N"), "La puerta cerrada bloquea físicamente sobre su arista")
+	_check(_has_named_edge_collision_at(world, floor_zero, Vector2i(5, 0), "N"), "La ventana cerrada bloquea físicamente sobre su arista")
+	var player: PlayerController = world.get("_player") as PlayerController
+	_check(_player_blocked_crossing(player, floor_zero, Vector2i(0, -3), Vector2i(1, -3)), "El jugador no atraviesa una pared sólida en modo aristas")
 	var collision_result: bool = _has_edge_collision_at_house_corner(world, floor_zero)
 	_check(collision_result, "Una arista activa responde a consulta física en su posición")
 	collisions[0].call("set_enabled", false)
@@ -130,11 +138,6 @@ func _test_main_world_integration() -> void:
 	_check(_mutation_rejected(collision_result, mutated_collision, true), "Mutación de colisión desactivada detectada por la consulta física")
 	collisions[0].call("set_enabled", true)
 	await get_tree().physics_frame
-	world.set_edge_walls_enabled(false)
-	await get_tree().physics_frame
-	_check(floor_zero.walls_layer.collision_enabled and not collisions[0].call("is_enabled"), "Modo legacy restaura colisión de casillas")
-	var door: DoorInteractable = _find_interactable(floor_zero.y_sort_root, true) as DoorInteractable
-	var window: WindowInteractable = _find_interactable(floor_zero.y_sort_root, false) as WindowInteractable
 	var vision: VisionComponent = (world.get("_player") as Node).get_node("VisionComponent") as VisionComponent
 	_check(door != null and door.edge_grid == grid and door.edge_cell == Vector2i(3, 0) and door.edge_opening_flag == EdgeGrid.DOOR_N, "Puerta de casa conserva celda y cara norte de arista")
 	_check(window != null and window.edge_grid == grid and window.edge_cell == Vector2i(5, 0) and window.edge_opening_flag == EdgeGrid.WINDOW_N, "Ventana de casa conserva celda y cara norte de arista")
@@ -145,34 +148,56 @@ func _test_main_world_integration() -> void:
 		var rebuild_before: int = pathfinder.chunk_rebuild_count
 		var closed_route: Array[Vector2i] = pathfinder.find_path(Vector2i(3, -1), Vector2i(3, 0))
 		_check(closed_route.is_empty(), "El perímetro del edificio impide el paso mientras la puerta está cerrada")
-		var player: PlayerController = world.get("_player") as PlayerController
 		player.global_position = door.global_position
 		await get_tree().physics_frame
 		_check(player.get_closest_interactable() == door, "El jugador reconoce la puerta al alcance de interacción")
+		_check(_player_blocked_crossing(player, floor_zero, Vector2i(3, -1), Vector2i(3, 0)), "El jugador no atraviesa la puerta cerrada en modo aristas")
 		await _send_key(KEY_E)
+		await get_tree().physics_frame
 		_check(grid.is_door_open(3, 0) and not grid.is_blocked(3, -1, 3, 0), "E actualiza EdgeGrid y abre el paso de la puerta")
+		_check(not _player_blocked_crossing(player, floor_zero, Vector2i(3, -1), Vector2i(3, 0)), "El jugador puede cruzar la puerta abierta en modo aristas")
+		_check(not _has_named_edge_collision_at(world, floor_zero, Vector2i(3, 0), "N"), "Abrir la puerta desactiva solo su collider de arista")
 		door_piece = floor_zero.y_sort_root.get_node("WallsN/WallsN_3_0") as Polygon2D
 		_check(door_piece != null and int(door_piece.get_meta("piece_kind")) == WALL_TEXTURE_FACTORY.PieceKind.DOOR_OPEN, "El renderer actualiza la pieza de puerta al abrirla")
 		_check(vision.has_edge_line_of_sight(Vector2i(3, -1), Vector2i(3, 0)), "VisionComponent ve a través de la puerta abierta")
 		_check(pathfinder.chunk_rebuild_count > rebuild_before, "AStar recibe el cambio de la puerta del mundo")
 		_check(not pathfinder.find_path(Vector2i(3, -1), Vector2i(3, 0)).is_empty(), "AStar encuentra paso por la puerta abierta del edificio")
 		await _send_key(KEY_E)
+		await get_tree().physics_frame
+		_check(_player_blocked_crossing(player, floor_zero, Vector2i(3, -1), Vector2i(3, 0)), "El jugador vuelve a quedar bloqueado al cerrar la puerta")
+		player.global_position = Vector2(-1000.0, -1000.0)
+		await get_tree().physics_frame
+		_check(_has_named_edge_collision_at(world, floor_zero, Vector2i(3, 0), "N"), "Cerrar la puerta reactiva su collider de arista")
 		door_piece = floor_zero.y_sort_root.get_node("WallsN/WallsN_3_0") as Polygon2D
 		_check(door_piece != null and int(door_piece.get_meta("piece_kind")) == WALL_TEXTURE_FACTORY.PieceKind.DOOR_CLOSED, "El renderer actualiza la pieza de puerta al cerrarla")
 	if window != null:
-		var player: PlayerController = world.get("_player") as PlayerController
 		player.global_position = window.global_position
 		player._on_interactable_entered(window)
 		await get_tree().physics_frame
 		_check(player.get_closest_interactable() == window, "El manejador de entrada registra la ventana para E/C")
+		_check(_has_named_edge_collision_at(world, floor_zero, Vector2i(5, 0), "N"), "La ventana cerrada bloquea sobre la arista")
+		_check(_player_blocked_crossing(player, floor_zero, Vector2i(5, -1), Vector2i(5, 0)), "El jugador no atraviesa la ventana cerrada en modo aristas")
 		await _send_key(KEY_C)
 		_check((grid.get_edges(5, 0) & EdgeGrid.CURTAIN_CLOSED_N) != 0, "C actualiza estado de cortina en EdgeGrid")
 		_check(not vision.has_edge_line_of_sight(Vector2i(5, -1), Vector2i(5, 0)), "VisionComponent oculta línea de visión tras cortina cerrada")
 		await _send_key(KEY_C)
 		_check(vision.has_edge_line_of_sight(Vector2i(5, -1), Vector2i(5, 0)), "Ventana sin cortina deja pasar línea de visión")
 		await _send_key(KEY_E)
+		await get_tree().physics_frame
 		_check((grid.get_edges(5, 0) & EdgeGrid.WINDOW_OPEN_N) != 0, "E actualiza estado de ventana en EdgeGrid")
+		_check(not _player_blocked_crossing(player, floor_zero, Vector2i(5, -1), Vector2i(5, 0)), "El jugador puede cruzar la ventana abierta en modo aristas")
+		_check(not _has_named_edge_collision_at(world, floor_zero, Vector2i(5, 0), "N"), "Abrir la ventana libera su collider de arista")
 		await _send_key(KEY_E)
+		await get_tree().physics_frame
+		_check(_player_blocked_crossing(player, floor_zero, Vector2i(5, -1), Vector2i(5, 0)), "El jugador vuelve a quedar bloqueado al cerrar la ventana")
+		player.global_position = Vector2(-1000.0, -1000.0)
+		await get_tree().physics_frame
+		_check(_has_named_edge_collision_at(world, floor_zero, Vector2i(5, 0), "N"), "Cerrar la ventana reactiva su collider de arista")
+	world.set_edge_walls_enabled(false)
+	await get_tree().physics_frame
+	_check(floor_zero.walls_layer.collision_enabled and not collisions[0].call("is_enabled"), "Modo legacy restaura colisión de casillas")
+	_check(door != null and not door._blocker_shape.disabled, "Legacy conserva el collider original de la puerta cerrada")
+	_check(window != null and not window._blocker_shape.disabled, "Legacy conserva el collider original de la ventana cerrada")
 	world.queue_free()
 	await get_tree().process_frame
 
@@ -206,6 +231,29 @@ func _has_edge_collision_at_house_corner(world: Node2D, floor_level: FloorLevel)
 	return false
 
 
+func _has_named_edge_collision_at(world: Node2D, floor_level: FloorLevel, cell: Vector2i, side: String) -> bool:
+	var center: Vector2 = floor_level.ground_layer.map_to_local(cell)
+	var edge_midpoint: Vector2 = center + (Vector2(32.0, -16.0) if side == "N" else Vector2(-32.0, -16.0))
+	var query := PhysicsPointQueryParameters2D.new()
+	query.position = floor_level.to_global(edge_midpoint)
+	query.collision_mask = 1
+	query.collide_with_bodies = true
+	var expected_name: String = "EdgeCollision_%s_%d_%d" % [side, cell.x, cell.y]
+	for hit: Dictionary in world.get_world_2d().direct_space_state.intersect_point(query, 32):
+		var collider: Object = hit.get("collider")
+		if collider is StaticBody2D and (collider as Node).name == expected_name:
+			return true
+	return false
+
+
+func _player_blocked_crossing(player: PlayerController, floor_level: FloorLevel, from_cell: Vector2i, to_cell: Vector2i) -> bool:
+	var from_local: Vector2 = floor_level.ground_layer.map_to_local(from_cell)
+	var to_local: Vector2 = floor_level.ground_layer.map_to_local(to_cell)
+	player.global_position = floor_level.to_global(from_local)
+	var motion: Vector2 = floor_level.to_global(to_local) - floor_level.to_global(from_local)
+	return player.test_move(player.global_transform, motion * 1.5)
+
+
 func _send_key(key: Key) -> void:
 	var pressed := InputEventKey.new()
 	pressed.physical_keycode = key
@@ -230,3 +278,4 @@ func _check(condition: bool, message: String) -> void:
 	else:
 		_failures += 1
 		push_error("FAIL: " + message)
+

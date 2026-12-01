@@ -32,6 +32,8 @@ var _last_active_floor: int = -1
 func _exit_tree() -> void:
 	for renderer: RefCounted in _wall_edge_renderers:
 		renderer.call("dispose")
+	for collision_layer: RefCounted in _edge_collision_layers:
+		collision_layer.call("dispose")
 	for pathfinder: RefCounted in _edge_pathfinders:
 		pathfinder.call("dispose")
 
@@ -610,3 +612,4 @@ func _on_item_drop_requested(stack: ItemStack) -> void:
 	world_item.floor_index = _player.current_floor
 	parent.add_child(world_item)
 	world_item.position = _player.position + Vector2(34.0, 18.0)
+

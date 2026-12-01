@@ -1,0 +1,138 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[StartupProfiler] engine_ready                                 0.01 ms (delta     0.00 ms)
+PASS: Pared N bloquea movimiento simétrico
+PASS: Puerta cerrada bloquea movimiento
+PASS: Puerta abierta permite movimiento
+PASS: Mutación de estado de puerta detectada
+PASS: Estado abierto se limita a la cara N de su celda
+PASS: Ventana cerrada bloquea movimiento
+PASS: Ventana abierta permite movimiento
+PASS: Mutación de estado de ventana detectada
+PASS: AStar respeta la puerta cerrada en la arista
+PASS: AStar usa la puerta abierta tras reconstruir el bloque
+PASS: Cambio de apertura reconstruye exactamente su bloque
+PASS: Las rutas AStar no contienen diagonales
+PASS: Mutación de conexión abierta detectada por la ruta
+PASS: Muro bloquea visión por arista
+PASS: Puerta cerrada bloquea visión
+PASS: Puerta abierta permite visión
+PASS: Ventana sin cortina permite visión
+PASS: Cortina cerrada bloquea visión
+PASS: Mutación de cortina detectada por la línea de visión
+PASS: La cortina no altera el bloqueo de paso
+PASS: FOV incluye la celda de origen
+PASS: FOV aplica blocks_sight en la arista del muro
+PASS: FOV no ve a través del muro
+PASS: FOV admite coordenadas negativas y ve la cortina cerrada
+PASS: Mutación de blocks_sight cambia el resultado del FOV
+[StartupProfiler] test_world_ready_start                       3.17 ms (delta     3.16 ms)
+[StartupProfiler] tileset_created                             80.58 ms (delta    77.41 ms)
+[StartupProfiler] floor_0_setup_start                         80.71 ms (delta     0.13 ms)
+[StartupProfiler] floor0_setup                                82.82 ms (delta     2.11 ms)
+[StartupProfiler] floor_1_setup_start                         83.29 ms (delta     0.47 ms)
+[StartupProfiler] floor1_setup                                83.44 ms (delta     0.16 ms)
+[StartupProfiler] floor_0_setup_done                         161.76 ms (delta    78.31 ms)
+[StartupProfiler] floor_1_setup_done                         161.91 ms (delta     0.15 ms)
+[StartupProfiler] test_world_ready_done                      193.35 ms (delta    31.45 ms)
+[StartupProfiler] wall_texture_cache_hit                     197.27 ms (delta     3.92 ms)
+[StartupProfiler] wall_texture_cache_hit                     198.27 ms (delta     1.00 ms)
+[StartupProfiler] wall_texture_cache_hit                     200.93 ms (delta     2.66 ms)
+[StartupProfiler] wall_texture_cache_hit                     203.03 ms (delta     2.09 ms)
+[StartupProfiler] wall_texture_cache_hit                     205.25 ms (delta     2.22 ms)
+===== EDGE DUMP v2: CASA top-left=(0, -6) =====
+--- ANTES (legacy): # muro, . suelo, espacio exterior; D/V = nodos puerta/ventana ---
+                           
+   #  #  #  #  #  #        
+   #              #        
+   #              #        
+   #              #        
+   #  #  D  #  V  #        
+                           
+--- DESPUES (EdgeGrid): cada celda 3 chars [W-edge][cell][N-edge], W/N=pared, D/V=puerta/ventana, .=sin arista ---
+                           
+ .  .  .  .  .  .  .  .  . 
+   ------------------      
+ . |#  #  #  #  #  # |.  . 
+                           
+ . |#  .  .  .  .  # |.  . 
+                           
+ . |#  .  .  .  .  # |.  . 
+                           
+ . |#  .  .  .  .  # |.  . 
+                           
+ . |#  #  .  #  .  # |.  . 
+   ------=D=---=V=---      
+ .  .  .  .  .  .  .  .  . 
+===== END DUMP =====
+===== EDGE DUMP v2: BAR top-left=(-13, -6) =====
+--- ANTES (legacy): # muro, . suelo, espacio exterior; D/V = nodos puerta/ventana ---
+                     
+   #  #  #  #  #  #  
+   #              #  
+   #              #  
+   #              D  
+   #              #  
+   #  #  #  #  #  #  
+--- DESPUES (EdgeGrid): cada celda 3 chars [W-edge][cell][N-edge], W/N=pared, D/V=puerta/ventana, .=sin arista ---
+                     
+ .  .  .  .  .  .  . 
+   ------------------
+ . |#  #  #  #  #  # 
+                     
+ . |#  .  .  .  .  # 
+                     
+ . |#  .  .  .  .  # 
+                     
+ . |#  .  .  .  .  . 
+                     
+ . |#  .  .  .  .  # 
+                     
+ . |#  #  #  #  #  # 
+===== END DUMP =====
+PASS: TestWorld conecta EdgeGrid y AStar2D
+PASS: TestWorld genera colisiones finas por arista
+[WallMode] aristas pieces=68
+PASS: Modo aristas desactiva colisión legacy y activa aristas
+PASS: Modo aristas delega la puerta en su collider alineado a la arista
+PASS: Modo aristas delega la ventana en su collider alineado a la arista
+PASS: La puerta cerrada bloquea físicamente sobre su arista
+PASS: La ventana cerrada bloquea físicamente sobre su arista
+PASS: El jugador no atraviesa una pared sólida en modo aristas
+PASS: Una arista activa responde a consulta física en su posición
+PASS: Mutación de colisión desactivada detectada por la consulta física
+PASS: Puerta de casa conserva celda y cara norte de arista
+PASS: Ventana de casa conserva celda y cara norte de arista
+PASS: La escena dibuja la puerta EdgeGrid cerrada
+PASS: VisionComponent principal consulta EdgeGrid ante una puerta cerrada
+PASS: El perímetro del edificio impide el paso mientras la puerta está cerrada
+PASS: El jugador reconoce la puerta al alcance de interacción
+PASS: El jugador no atraviesa la puerta cerrada en modo aristas
+[StartupProfiler] wall_texture_cache_hit                     358.75 ms (delta   153.50 ms)
+PASS: E actualiza EdgeGrid y abre el paso de la puerta
+PASS: El jugador puede cruzar la puerta abierta en modo aristas
+PASS: Abrir la puerta desactiva solo su collider de arista
+PASS: El renderer actualiza la pieza de puerta al abrirla
+PASS: VisionComponent ve a través de la puerta abierta
+PASS: AStar recibe el cambio de la puerta del mundo
+PASS: AStar encuentra paso por la puerta abierta del edificio
+PASS: El jugador vuelve a quedar bloqueado al cerrar la puerta
+PASS: Cerrar la puerta reactiva su collider de arista
+PASS: El renderer actualiza la pieza de puerta al cerrarla
+PASS: El manejador de entrada registra la ventana para E/C
+PASS: La ventana cerrada bloquea sobre la arista
+PASS: El jugador no atraviesa la ventana cerrada en modo aristas
+PASS: C actualiza estado de cortina en EdgeGrid
+PASS: VisionComponent oculta línea de visión tras cortina cerrada
+PASS: Ventana sin cortina deja pasar línea de visión
+PASS: E actualiza estado de ventana en EdgeGrid
+PASS: El jugador puede cruzar la ventana abierta en modo aristas
+PASS: Abrir la ventana libera su collider de arista
+PASS: El jugador vuelve a quedar bloqueado al cerrar la ventana
+PASS: Cerrar la ventana reactiva su collider de arista
+[WallMode] legacy pieces=68
+PASS: Modo legacy restaura colisión de casillas
+PASS: Legacy conserva el collider original de la puerta cerrada
+PASS: Legacy conserva el collider original de la ventana cerrada
+[TESTS K1.3c] 66 passed, 0 failed
+

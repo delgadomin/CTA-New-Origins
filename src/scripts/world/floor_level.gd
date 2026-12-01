@@ -93,6 +93,10 @@ func set_edge_collision_mode(enabled: bool) -> void:
 	edge_collision_mode = enabled
 	if walls_layer != null:
 		walls_layer.collision_enabled = _is_active_floor and not enabled
+	if y_sort_root != null:
+		for child: Node in y_sort_root.get_children():
+			if child is Interactable and child.has_method("set_edge_collision_mode"):
+				child.call("set_edge_collision_mode", enabled)
 
 
 func update_player_cutaway(player_world_pos: Vector2) -> void:
@@ -121,3 +125,4 @@ func set_macro_enabled(enabled: bool) -> void:
 			ground_layer.material = mat
 	else:
 		ground_layer.material = null
+
