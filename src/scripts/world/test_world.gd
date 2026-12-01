@@ -10,12 +10,15 @@ const STAIRS_SCENE: PackedScene = preload("res://scenes/world/stairs.tscn")
 const PLAYER_SCENE: PackedScene = preload("res://scenes/entities/player.tscn")
 const WORLD_ITEM_SCENE: PackedScene = preload("res://scenes/world/world_item.tscn")
 const CUTAWAY_SHADER: Shader = preload("res://shaders/wall_cutaway.gdshader")
+const WALL_EDGE_RENDERER_SCRIPT: Script = preload("res://scripts/render/wall_edge_renderer.gd")
 
 var _player: PlayerController
 var _floor_0: FloorLevel
 var _floor_1: FloorLevel
 var _edge_grid: EdgeGrid = null
 var _edge_overlay: DebugEdgeOverlay = null
+var _wall_edge_renderers: Array[RefCounted] = []
+var _edge_walls_enabled: bool = false
 
 @onready var _floor_manager: FloorManager = $FloorManager
 @onready var _chunk_streamer: ChunkStreamer = $ChunkStreamer
@@ -76,6 +79,13 @@ func _ready() -> void:
 		[_floor_0.roof_layer, _floor_1.roof_layer]
 	)
 	LegacyWallAdapter.convert_doors_and_windows(_floor_0.y_sort_root, _edge_grid, _floor_0, 0)
+	LegacyWallAdapter.convert(_floor_1.walls_layer, _edge_grid, 1, [_floor_1.roof_layer])
+	LegacyWallAdapter.convert_doors_and_windows(_floor_1.y_sort_root, _edge_grid, _floor_1, 1)
+	for level: FloorLevel in [_floor_0, _floor_1]:
+		var renderer: RefCounted = WALL_EDGE_RENDERER_SCRIPT.new() as RefCounted
+		renderer.configure(_edge_grid, level.ground_layer, level.floor_index, level.y_sort_root)
+		renderer.call("set_edge_walls_visible", false)
+		_wall_edge_renderers.append(renderer)
 	_edge_overlay = DebugEdgeOverlay.new()
 	_edge_overlay.edge_grid = _edge_grid
 	_edge_overlay.reference_layer = _floor_0.ground_layer
@@ -93,6 +103,29 @@ func _unhandled_input(event: InputEvent) -> void:
 			if _edge_overlay != null:
 				_edge_overlay.enabled = not _edge_overlay.enabled
 			get_viewport().set_input_as_handled()
+		elif event.physical_keycode == KEY_7:
+			set_edge_walls_enabled(not _edge_walls_enabled)
+			get_viewport().set_input_as_handled()
+
+
+func set_edge_walls_enabled(enabled: bool) -> void:
+	_edge_walls_enabled = enabled
+	for renderer: RefCounted in _wall_edge_renderers:
+		renderer.call("set_edge_walls_visible", enabled)
+	_floor_0.walls_layer.visible = not enabled
+	_floor_1.walls_layer.visible = not enabled
+	print("[WallMode] ", "aristas" if enabled else "legacy", " pieces=", _get_wall_edge_piece_count())
+
+
+func get_wall_rendering_mode() -> String:
+	return "aristas" if _edge_walls_enabled else "legacy"
+
+
+func _get_wall_edge_piece_count() -> int:
+	var count: int = 0
+	for renderer: RefCounted in _wall_edge_renderers:
+		count += int(renderer.call("get_edge_piece_count"))
+	return count
 
 
 func _process(_delta: float) -> void:

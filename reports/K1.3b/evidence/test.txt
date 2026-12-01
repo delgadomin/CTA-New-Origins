@@ -1,0 +1,25 @@
+[K1.3b] PASS: Pieza de muro mide 128×256
+[K1.3b] PASS: Medio muro deja libre la mitad superior
+[K1.3b] PASS: Puertas abierta y cerrada tienen texturas distintas
+[K1.3b] PASS: Ventana y esquina salen de la fábrica
+[K1.3b] PASS: La segunda solicitud reutiliza la caché
+[K1.3b] PASS: La semilla cambia el arte y su clave de caché
+[K1.3b] PASS: Se prepara un renderizador por planta
+[K1.3b] PASS: Capas WallsN y WallsW ordenan cada pieza por Y
+[K1.3b] PASS: WallsN conserva orígenes de textura y orden por tile
+[K1.3b] PASS: WallsW conserva orígenes de textura y orden por tile
+[K1.3b] PASS: Capas WallsN y WallsW ordenan cada pieza por Y
+[K1.3b] PASS: WallsN conserva orígenes de textura y orden por tile
+[K1.3b] PASS: WallsW conserva orígenes de textura y orden por tile
+[K1.3b] PASS: EdgeGrid produce piezas visibles de arista
+[K1.3b] PASS: El modo legacy sigue activo por defecto
+[K1.3b] PASS: El modo de aristas se puede activar
+[K1.3b] PASS: El modo aristas oculta las losetas legacy
+[K1.3b] PASS: KEY_7 mantiene cámara y suelo activos
+[K1.3b] PASS: La planta superior usa LEVEL_HEIGHT_PX=192
+[K1.3b] PASS: FloorLevel e IsoConfig comparten la misma altura
+[K1.3b] PASS: Subir escaleras aplica una altura completa
+[K1.3b] PASS: Bajar escaleras revierte la altura
+[K1.3b] PASS: KEY_7 restaura el modo legacy
+[K1.3b] PASS: Volver a legacy no deja la escena en negro
+[TESTS K1.3b] 24 passed, 0 failed
