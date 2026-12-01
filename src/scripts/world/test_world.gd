@@ -33,7 +33,7 @@ func _ready() -> void:
 	loading_layer.add_child(loading_label)
 	add_child(loading_layer)
 	await get_tree().process_frame
-	var tileset: TileSet = IsoTileSetFactory.create_textured_placeholder_tileset()
+	var tileset: TileSet = await IsoTileSetFactory.create_textured_placeholder_tileset_async(get_tree())
 	StartupProfiler.mark("tileset_created")
 	await get_tree().process_frame
 	loading_layer.queue_free()

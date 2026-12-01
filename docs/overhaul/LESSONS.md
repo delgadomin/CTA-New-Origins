@@ -1,0 +1,23 @@
+# Lecciones aprendidas (CTA: New Origins)
+
+## Reglas de "terminado"
+- "Tests en verde" ≠ "visible en el juego". Una tarea no está terminada hasta estar conectada a la escena principal y ser comprobable.
+- No usar "completo", "verificado" o "arreglado" sin evidencia de ejecución real.
+
+## Render / proyección
+- El ruido en espacio de pantalla (FRAGCOORD) "nada" al mover la cámara: los efectos del suelo van en espacio mundo (world_pos = (MODEL_MATRIX * vec4(VERTEX,0,1)).xy).
+- Ruido independiente por loseta crea rejilla por discontinuidad: usar bloques seamless muestreados con continuidad.
+- use_texture_padding es propiedad de TileSetAtlasSource (no de TileSet) y es true por defecto. Verificar API antes de afirmar que "no existe".
+- Las aristas S/E de un edificio son la arista N de la celda (x,y+1) y la arista W de la celda (x+1,y) del exterior. Un contorno doble indica fallo. Los tabiques reciben UNA arista.
+- Las cachés deben invalidarse con cualquier parámetro que cambie los píxeles, incluidos los interruptores de depuración.
+
+## Escena y flujo
+- La escena principal es main_menu.tscn: una captura debe abrir main.tscn directamente.
+- Los volcados ASCII los genera código. Los conteos, los volcados y el HUD deben coincidir; cualquier discrepancia es un fallo.
+- No inventar IDs de assets externos (ej. ambientCG llevan 3 dígitos). Registrar solo lo descargado.
+- Un texto largo en el HUD debe dividirse en líneas.
+- Los pasos de alto riesgo (muros, ordenación en profundidad, colisión) se hacen en subpasos con interruptor entre sistema nuevo y legacy, sin borrar el legacy sin aprobación.
+
+## Rendimiento
+- Generación por píxel en GDScript (set_pixel) es lenta: usar caché en disco (TextureCache) con clave por hash de todos los parámetros.
+- Primer arranque sin caché: etiqueta de progreso y generación por fotograma (await process_frame).

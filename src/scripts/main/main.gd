@@ -30,6 +30,19 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_4:
 				VisualDebug.toggle_details()
 				get_viewport().set_input_as_handled()
+			KEY_0:
+				# Borrar caché y regenerar.
+				var dir: DirAccess = DirAccess.open("user://cache")
+				if dir != null:
+					dir.list_dir_begin()
+					var f: String = dir.get_next()
+					while f != "":
+						if not dir.current_is_dir():
+							DirAccess.remove_absolute("user://cache/" + f)
+						f = dir.get_next()
+					dir.list_dir_end()
+				SceneManager.reload_current_scene()
+				get_viewport().set_input_as_handled()
 
 
 func _ready() -> void:
@@ -142,7 +155,8 @@ func _update_debug_hud() -> void:
 			ec.get("winN", 0), ec.get("winW", 0),
 		]
 	# Wrap systems line to avoid overflow.
-	var systems_lines: String = systems + "\n  [1]macro [2]sobredib [3]colorvar [4]details | " + dbg
+	var cache_status: String = "cache" if TextureCache.last_load_from_cache else "REGEN"
+	var systems_lines: String = systems + "\n  [1]macro [2]sobredib [3]colorvar [4]details [0]borrar cache | " + dbg + " | tex=" + cache_status
 	if edge_info != "":
 		systems_lines += "\n  " + edge_info
 	_debug_label.text = "Pos: (%.0f, %.0f) | Tile: %s | Planta: %d | Chunks: %d | Dir: %s | Mov: %s | Ruido: %.0f px | Peso: %s\n[Sistemas]\n%s" % [
