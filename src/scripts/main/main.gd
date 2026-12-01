@@ -126,7 +126,7 @@ func _update_debug_hud() -> void:
 	if inventory != null:
 		weight_text = "%.1f/%.1f kg" % [inventory.get_total_weight(), inventory.max_weight_kg]
 	# Active visual systems overlay (K1 integration status).
-	var systems: String = "GroundTextures: ON | EdgeGrid walls: OFF | RoomGrid: OFF | LightGrid: OFF | FOV: OFF | CharacterViewport: OFF | PostFX: OFF | New HUD: OFF"
+	var systems: String = "GroundTextures: ON | EdgeGrid adapter: ON (debug F3+6) | RoomGrid: OFF | LightGrid: OFF | FOV: OFF | CharacterViewport: OFF | PostFX: OFF | New HUD: OFF"
 	var dbg: String = "macro=%s sobredib=%s details=%s colorvar=%s" % [
 		"ON" if VisualDebug.macro_enabled else "OFF",
 		"ON" if VisualDebug.sobredibujado_enabled else "OFF",

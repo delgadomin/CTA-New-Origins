@@ -14,6 +14,8 @@ const CUTAWAY_SHADER: Shader = preload("res://shaders/wall_cutaway.gdshader")
 var _player: PlayerController
 var _floor_0: FloorLevel
 var _floor_1: FloorLevel
+var _edge_grid: EdgeGrid = null
+var _edge_overlay: DebugEdgeOverlay = null
 
 @onready var _floor_manager: FloorManager = $FloorManager
 @onready var _chunk_streamer: ChunkStreamer = $ChunkStreamer
@@ -47,6 +49,23 @@ func _ready() -> void:
 	_spawn_survival_props()
 	_spawn_vehicles()
 	_spawn_npcs_and_shops()
+
+	# EdgeGrid debug: convert legacy walls to edges (no visible change yet).
+	_edge_grid = EdgeGrid.new()
+	LegacyWallAdapter.convert(_floor_0.walls_layer, _edge_grid, 0)
+	_edge_overlay = DebugEdgeOverlay.new()
+	_edge_overlay.edge_grid = _edge_grid
+	_edge_overlay.reference_layer = _floor_0.ground_layer
+	_edge_overlay.enabled = false
+	_floor_0.y_sort_root.add_child(_edge_overlay)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.physical_keycode == KEY_6:
+			if _edge_overlay != null:
+				_edge_overlay.enabled = not _edge_overlay.enabled
+			get_viewport().set_input_as_handled()
 
 
 func _process(_delta: float) -> void:
