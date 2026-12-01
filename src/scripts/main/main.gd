@@ -19,19 +19,15 @@ func _unhandled_input(event: InputEvent) -> void:
 		var key: int = event.physical_keycode
 		match key:
 			KEY_1:
-				VisualDebug.toggle_macro()
-				get_viewport().set_input_as_handled()
-			KEY_2:
-				VisualDebug.toggle_sobredibujado()
-				get_viewport().set_input_as_handled()
-			KEY_3:
-				VisualDebug.toggle_color_by_variant()
-				get_viewport().set_input_as_handled()
-			KEY_4:
-				VisualDebug.toggle_details()
+				# Macro shader toggle (instant, no reload).
+				VisualDebug.macro_enabled = not VisualDebug.macro_enabled
+				if _world != null:
+					var fl: Node = _world.get("_floor_0")
+					if fl != null and fl.has_method("set_macro_enabled"):
+						fl.set_macro_enabled(VisualDebug.macro_enabled)
 				get_viewport().set_input_as_handled()
 			KEY_0:
-				# Borrar caché y regenerar.
+				# Borrar caché y reiniciar el juego completo.
 				var dir: DirAccess = DirAccess.open("user://cache")
 				if dir != null:
 					dir.list_dir_begin()
@@ -156,7 +152,7 @@ func _update_debug_hud() -> void:
 		]
 	# Wrap systems line to avoid overflow.
 	var cache_status: String = "cache" if TextureCache.last_load_from_cache else "REGEN"
-	var systems_lines: String = systems + "\n  [1]macro [2]sobredib [3]colorvar [4]details [0]borrar cache | " + dbg + " | tex=" + cache_status
+	var systems_lines: String = systems + "\n  [1]macro ON/OFF  [0]borrar cache | macro=" + ("ON" if VisualDebug.macro_enabled else "OFF") + " | tex=" + cache_status
 	if edge_info != "":
 		systems_lines += "\n  " + edge_info
 	_debug_label.text = "Pos: (%.0f, %.0f) | Tile: %s | Planta: %d | Chunks: %d | Dir: %s | Mov: %s | Ruido: %.0f px | Peso: %s\n[Sistemas]\n%s" % [

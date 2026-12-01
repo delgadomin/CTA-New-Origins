@@ -89,3 +89,26 @@ func set_active_floor(active_floor: int) -> void:
 func update_player_cutaway(player_world_pos: Vector2) -> void:
 	if _wall_shader_mat != null:
 		_wall_shader_mat.set_shader_parameter("player_world_pos", player_world_pos)
+
+
+func set_macro_enabled(enabled: bool) -> void:
+	if ground_layer == null:
+		return
+	if enabled:
+		var macro_shader: Shader = load("res://shaders/ground_macro.gdshader") as Shader
+		if macro_shader != null:
+			var mat: ShaderMaterial = ShaderMaterial.new()
+			mat.shader = macro_shader
+			var noise: FastNoiseLite = FastNoiseLite.new()
+			noise.noise_type = FastNoiseLite.TYPE_SIMPLEX
+			noise.frequency = 0.02
+			var noise_tex: NoiseTexture2D = NoiseTexture2D.new()
+			noise_tex.noise = noise
+			noise_tex.seamless = true
+			noise_tex.width = 256
+			noise_tex.height = 256
+			mat.set_shader_parameter("macro_noise", noise_tex)
+			mat.set_shader_parameter("macro_strength", 0.08)
+			ground_layer.material = mat
+	else:
+		ground_layer.material = null
