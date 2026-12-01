@@ -75,7 +75,6 @@ static func create_placeholder_tileset() -> TileSet:
 
 static func create_textured_placeholder_tileset() -> TileSet:
 	var tileset: TileSet = create_placeholder_tileset()
-	tileset.use_texture_padding = true
 	var materials: Array[String] = ["asphalt", "sidewalk", "grass", "dirt", "gravel", "stone", "wood", "tile"]
 	var source_id: int = 2
 	for mat: String in materials:

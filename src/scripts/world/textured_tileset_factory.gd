@@ -8,7 +8,6 @@ const SOURCE_OFFSET: int = 100
 static func create_textured_tileset() -> TileSet:
 	var ts: TileSet = TileSet.new()
 	ts.tile_shape = TileSet.TILE_SHAPE_ISOMETRIC
-	ts.use_texture_padding = true
 	ts.tile_layout = TileSet.TILE_LAYOUT_DIAMOND_DOWN
 	ts.tile_size = Vector2i(128, 64)
 
