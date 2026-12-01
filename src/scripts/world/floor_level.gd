@@ -29,6 +29,11 @@ func setup_layers(tileset: TileSet, cutaway_shader: Shader) -> void:
 	ground_layer.name = "GroundLayer"
 	ground_layer.tile_set = tileset
 	ground_layer.z_index = -1
+	var macro_shader: Shader = load("res://shaders/ground_macro.gdshader") as Shader
+	if macro_shader != null:
+		var mat: ShaderMaterial = ShaderMaterial.new()
+		mat.shader = macro_shader
+		ground_layer.material = mat
 	add_child(ground_layer)
 
 	y_sort_root = Node2D.new()

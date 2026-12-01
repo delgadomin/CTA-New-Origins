@@ -75,18 +75,20 @@ static func create_placeholder_tileset() -> TileSet:
 
 static func create_textured_placeholder_tileset() -> TileSet:
 	var tileset: TileSet = create_placeholder_tileset()
+	tileset.use_texture_padding = true
 	var materials: Array[String] = ["asphalt", "sidewalk", "grass", "dirt", "gravel", "stone", "wood", "tile"]
 	var source_id: int = 2
 	for mat: String in materials:
-		var tex: ImageTexture = GroundTextureFactory.create_diamond_texture(GroundTextureFactory.material_color(mat), 0.12, hash(mat))
+		var tex: ImageTexture = GroundTextureFactory.create_material_atlas(mat, GroundTextureFactory.VARIANTS)
 		var source: TileSetAtlasSource = TileSetAtlasSource.new()
 		source.texture = tex
 		source.texture_region_size = Vector2i(128, 64)
-		source.create_tile(GROUND_TILE_COORD)
-		var td: TileData = source.get_tile_data(GROUND_TILE_COORD, 0)
-		if td != null:
-			td.y_sort_origin = 0
-			td.texture_origin = Vector2i(0, 0)
+		for v in range(GroundTextureFactory.VARIANTS):
+			source.create_tile(Vector2i(v, 0))
+			var td: TileData = source.get_tile_data(Vector2i(v, 0), 0)
+			if td != null:
+				td.y_sort_origin = 0
+				td.texture_origin = Vector2i(0, 0)
 		tileset.add_source(source, source_id)
 		source_id += 1
 	return tileset

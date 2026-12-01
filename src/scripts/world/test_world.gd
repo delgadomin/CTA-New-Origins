@@ -66,12 +66,12 @@ func _build_ground_and_plaza(level: FloorLevel) -> void:
 	for x: int in range(-GRID_HALF_SIZE, GRID_HALF_SIZE + 1):
 		for y: int in range(-GRID_HALF_SIZE, GRID_HALF_SIZE + 1):
 			var coords: Vector2i = Vector2i(x, y)
-			var source_id: int = IsoTileSetFactory.SOURCE_GROUND_SIDEWALK
+			var material: String = "sidewalk"
 			if x >= -6 and x <= -4:
-				source_id = IsoTileSetFactory.SOURCE_GROUND_ASPHALT
+				material = "asphalt"
 			elif x >= 5 and y >= -4 and y <= 4:
-				source_id = IsoTileSetFactory.SOURCE_GROUND_GRASS
-			level.ground_layer.set_cell(coords, source_id, IsoTileSetFactory.GROUND_TILE_COORD)
+				material = "grass"
+			GroundPainter.paint(level.ground_layer, coords, material)
 
 
 func get_loaded_chunk_count() -> int:
