@@ -15,7 +15,7 @@ static func create_material_atlas(material: String) -> ImageTexture:
 	var noise: FastNoiseLite = FastNoiseLite.new()
 	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX
 	noise.seed = hash(material)
-	noise.frequency = 0.04
+	noise.frequency = 0.12
 	var big_w: int = P * TILE_W
 	var big_h: int = P * TILE_H
 	var noise_img: Image = noise.get_seamless_image(big_w, big_h, 0.0, 0.0, 0.1)
@@ -26,9 +26,9 @@ static func create_material_atlas(material: String) -> ImageTexture:
 		for x in range(big_w):
 			var n: float = noise_img.get_pixel(x, y).r
 			var c: Color = base
-			c.r = clampf(base.r * (0.7 + 0.6 * n), 0.0, 1.0)
-			c.g = clampf(base.g * (0.7 + 0.6 * n), 0.0, 1.0)
-			c.b = clampf(base.b * (0.7 + 0.6 * n), 0.0, 1.0)
+			c.r = clampf(base.r * (0.9 + 0.2 * n), 0.0, 1.0)
+			c.g = clampf(base.g * (0.9 + 0.2 * n), 0.0, 1.0)
+			c.b = clampf(base.b * (0.9 + 0.2 * n), 0.0, 1.0)
 			tinted.set_pixel(x, y, c)
 
 	# Build atlas: P x P tiles, each a 128x64 diamond sampled from tinted.
@@ -97,9 +97,9 @@ static func create_material_atlas(material: String) -> ImageTexture:
 static func material_color(material: String) -> Color:
 	match material:
 		"asphalt":
-			return Color(0.15, 0.15, 0.17)
+			return Color(0.2, 0.2, 0.22)
 		"sidewalk":
-			return Color(0.6, 0.58, 0.53)
+			return Color(0.62, 0.6, 0.56)
 		"grass":
 			return Color(0.25, 0.42, 0.2)
 		"dirt":
