@@ -1,6 +1,8 @@
 extends Node2D
 ## Main entry point scene. Hosts the active world and debug/status HUD.
 
+const WallTextureFactory = preload("res://scripts/render/wall_texture_factory.gd")
+
 var _last_noise_radius: float = 0.0
 var _toast_timer: float = 0.0
 
@@ -37,8 +39,10 @@ func _unhandled_input(event: InputEvent) -> void:
 							DirAccess.remove_absolute("user://cache/" + f)
 						f = dir.get_next()
 					dir.list_dir_end()
-				SceneManager.reload_current_scene()
+				WallTextureFactory.clear_memory_cache()
 				get_viewport().set_input_as_handled()
+				SceneManager.reload_current_scene()
+				return
 
 
 func _ready() -> void:
@@ -135,7 +139,10 @@ func _update_debug_hud() -> void:
 	if inventory != null:
 		weight_text = "%.1f/%.1f kg" % [inventory.get_total_weight(), inventory.max_weight_kg]
 	# Active visual systems overlay (K1 integration status).
-	var systems: String = "GroundTextures: ON | EdgeGrid adapter: ON (debug F3+6) | RoomGrid: OFF | LightGrid: OFF | FOV: OFF | CharacterViewport: OFF | PostFX: OFF | New HUD: OFF"
+	var wall_mode: String = "legacy"
+	if _world != null and _world.has_method("get_wall_rendering_mode"):
+		wall_mode = _world.get_wall_rendering_mode()
+	var systems: String = "GroundTextures: ON | EdgeGrid adapter: ON (F3+6) | Walls: %s (7) | RoomGrid: OFF | LightGrid: OFF | FOV: OFF | CharacterViewport: OFF | PostFX: OFF | New HUD: OFF" % wall_mode
 	var dbg: String = "macro=%s sobredib=%s details=%s colorvar=%s" % [
 		"ON" if VisualDebug.macro_enabled else "OFF",
 		"ON" if VisualDebug.sobredibujado_enabled else "OFF",

@@ -57,9 +57,10 @@ func switch_player_to_floor(target_floor: int, world_pos: Vector2) -> void:
 		if _player.get_parent() != target_level.y_sort_root:
 			target_level.y_sort_root.add_child(_player)
 
-		# Adjust Y for visual floor elevation difference when stepping onto stairs
+		# Target stair coordinates originate on the source floor; shift them by the
+		# full configured floor height after reparenting to the destination level.
 		var floor_delta: int = target_floor - prev_floor
-		_player.global_position = Vector2(world_pos.x, world_pos.y - float(floor_delta) * FloorLevel.FLOOR_HEIGHT_PX * 0.15)
+		_player.global_position = Vector2(world_pos.x, world_pos.y - float(floor_delta) * IsoConfig.LEVEL_HEIGHT_PX)
 		_player.current_floor = target_floor
 
 	for idx: int in _floors.keys():

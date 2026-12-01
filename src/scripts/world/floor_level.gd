@@ -5,7 +5,7 @@ extends Node2D
 ## Isolates TileMapLayer collisions, Y-sorting, wall cutaway shader, and
 ## interactables per floor, while hiding floors above the player.
 
-const FLOOR_HEIGHT_PX: float = 64.0
+const FLOOR_HEIGHT_PX: float = IsoConfig.LEVEL_HEIGHT_PX
 
 @export var floor_index: int = 0
 

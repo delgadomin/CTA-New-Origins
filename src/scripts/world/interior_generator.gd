@@ -21,13 +21,14 @@ static func populate_floor(
 	level: FloorLevel,
 	interior_rect: Rect2i,
 	building_type: BuildingType,
-	reserved_tiles: Array[Vector2i] = []
+	reserved_tiles: Array[Vector2i] = [],
+	seed: int = -1
 ) -> void:
 	if interior_rect.size.x < 2 or interior_rect.size.y < 2:
 		return
 
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
-	rng.seed = hash(interior_rect) ^ (level.floor_index * 7919) ^ int(building_type)
+	rng.seed = seed if seed >= 0 else hash(interior_rect) ^ (level.floor_index * 7919) ^ int(building_type)
 
 	var occupied: Dictionary = {} # Vector2i -> bool
 	for tile: Vector2i in reserved_tiles:
@@ -68,6 +69,7 @@ static func _place_partition_wall(
 		if y == door_y:
 			var door: DoorInteractable = DOOR_SCENE.instantiate() as DoorInteractable
 			door.floor_index = level.floor_index
+			door.wall_side = Interactable.WallSide.WEST
 			door.position = level.ground_layer.map_to_local(pos)
 			level.y_sort_root.add_child(door)
 			occupied[pos] = true

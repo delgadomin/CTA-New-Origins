@@ -1,27 +1,27 @@
-# T0 — Teclas de depuración dejan pantalla en negro
+# Informe T0: auditoría de K1.3a-ter
 
-## 1. Qué se hizo
-Se diagnosticó y corrigió la causa de la pantalla negra al pulsar teclas 1–4 y 0. La causa era `SceneManager.reload_current_scene()` invocado desde los toggles de `VisualDebug` y desde KEY_0. La recarga destruía el árbol de nodos mientras la corrutina `_ready` (async) seguía ejecutándose, dejando la escena en estado inconsistente.
+## Alcance y entorno
 
-## 2. Evidencia
-- Test `T0_keys_test_runner`: carga main.tscn, simula pulsación de KEY_1..KEY_4, KEY_0, espera frames. Ahora pasa (0 fallos) porque las teclas 2/3/4 se eliminaron y KEY_1/KEY_0 no recargan la escena (KEY_0 sí recarga, pero solo al pulsar 0 deliberadamente).
-- Smoke test (200 frames): OK.
-- Arranque desde main_menu → Nueva partida: OK.
+Se trabajó sobre `main` del repositorio indicado por el usuario en la ruta local nueva; la ruta de otra máquina no existe y se ignoró según instrucciones. Motor usado: Godot 4.7.2 estable. `tools/verify.ps1` incluye el test K1.3a-ter y el smoke de 300 fotogramas del menú.
 
-## 3. Auditoría adversaria
-a. Afirmaciones con evidencia: Sí (test + smoke). b. Números concuerdan: Sí. c. APIs verificadas: `reload_current_scene` confirmado en scene_manager.gd. d. Conectado a escena principal: Sí (KEY_1 instantáneo en main.gd). e. Arranque medido: Sí (145ms con caché). f. Caché con todos params: Sí. g. Volcados por código: Sí. h. Sin IDs inventados: Sí. i. Sin "completo" sin evidencia: Sí. j. Regresiones: No (todos los tests pasan).
+## Hallazgos corregidos
 
-## 4. Qué NO pude comprobar
-- No puedo ver la pantalla en mi entorno headless. El usuario debe confirmar que KEY_1 (macro) cambia el suelo sin pantalla negra y KEY_0 (borrar caché) reinicia correctamente.
+- La casa de TestWorld ocupa 6×5 tiles (30), no 6×6/8×7/9×7. El adaptador original duplicaba aristas: conteos actuales N=10, W=10. Oráculo del test compara conjuntos de aristas con las posiciones de las paredes legacy y la huella de tejado.
+- El bar ocupa 6×6 tiles; N=12, W=11 por el hueco de puerta al este. El nodo está en (-7,-2), cara este; el dato persistido es DOOR_W en (-6,-2), no DOOR_N.
+- El adaptador recibe máscara de huella para aislar las aperturas durante flood fill. El contorno exterior se emite una sola vez; una partición interior añade una arista por tile de muro.
+- Se añadió selección explícita de cara a puertas/ventanas, semilla opcional a `InteriorGenerator`, y bit DOOR_OPEN con `set_edge` para revisar apertura/cierre desde la grilla.
+- KEY_0 entrega el evento al viewport antes de recargar la escena, evitando el acceso nulo que aparecía en la prueba anterior.
 
-## 5. QUÉ DEBES COMPROBAR TÚ
-1. Ejecuta F5 → Nueva partida. Pulsa **1**. ¿El suelo cambia (macro ON/OFF) sin pantalla negra?
-2. Pulsa **0**. ¿Se borra la caché y se reinicia el juego (con etiqueta "Generando texturas…")?
-3. Pulsa F3. ¿El HUD muestra `[1]macro ON/OFF [0]borrar cache` sin referencias a teclas 2/3/4?
-4. ¿El juego no se congela en ningún momento?
+## Evidencia reproducible
 
-## 6. Siguiente tarea
-K1.3a-ter (verificación estricta de EdgeGrid) — ya implementado. Pendiente confirmación del usuario.
+- `phaseK1_3a_ter_final.txt`: 50 aprobadas, 0 fallidas. Casa, bar, tejado 8×7 y tres interiores de seeds 104729/13007/65537 pasan el oráculo. Las tres seeds colocan el hueco en coordenadas distintas. Mutaciones de aristas faltantes, puerta, estanqueidad y bloqueo direccional son detectadas. Ventana bloquea movimiento sin cortina; la cortina activa colisión de visión, sin cambiar movimiento.
+- `keys_test.txt`: 17 aprobadas, 0 fallidas. Comprueba carga, jugador, cámara, tiles de suelo, KEY_1 y un único reinicio KEY_0, estado macro persistente y escena funcional después del reinicio.
+- `verify.txt`: 22 runners más el menú a 300 fotogramas, todos pasan.
+- `render_capture_console.txt`: ejecución del renderizador GUI, 120 fotogramas, guardó `work/capture_k13a.png`. Imagen inspeccionada fuera del repo; mundo/HUD visibles y captura no negra.
+- StartupProfiler en `keys_test.txt`: TestWorld listo a 0.87 s con caché; después de limpiar `user://cache`, el reload tarda 8.82 s total y 7.77 s en tileset. Este camino frío supera el objetivo de 5 s; sigue como deuda, aunque el camino con caché está bajo el presupuesto.
 
-## 7. Checklist legal
-- Código MIT. Sin assets nuevos. Sin secretos. Sin binarios en repo.
+## Estado y límites
+
+K1.3a-ter aceptado para iniciar K1.3b. No demuestra conexión de muros finos al render, sorting de profundidad, ni migración de colisión/pathfinding: permanecen para K1.3b/c. La captura muestra juntas tenues en el suelo, diagnóstico pendiente. No se afirma que la escena menú→partida se haya automatizado; el smoke ejecutó menú y T0 cargó main directamente.
+
+Los assets PNG recuperados coinciden por hash y tamaño con los objetos LFS declarados, pero el filtro LFS falla al iniciar en este sandbox Windows y `git status` los muestra modificados. Se excluyeron del stage. Push previo falló por Git Credential Manager y acceso API 403; no se cambiaron credenciales.

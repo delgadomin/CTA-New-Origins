@@ -1,0 +1,127 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[StartupProfiler] engine_ready                                 0.00 ms (delta     0.00 ms)
+[K1.3a-ter] PASS: TestWorld se carga
+[StartupProfiler] test_world_ready_start                     476.75 ms (delta   476.74 ms)
+[StartupProfiler] tileset_created                            535.13 ms (delta    58.38 ms)
+[StartupProfiler] floor_0_setup_start                        538.58 ms (delta     3.45 ms)
+[StartupProfiler] floor0_setup                               540.60 ms (delta     2.02 ms)
+[StartupProfiler] floor_1_setup_start                        540.86 ms (delta     0.26 ms)
+[StartupProfiler] floor1_setup                               541.00 ms (delta     0.14 ms)
+[StartupProfiler] floor_0_setup_done                         608.64 ms (delta    67.63 ms)
+[StartupProfiler] floor_1_setup_done                         608.79 ms (delta     0.15 ms)
+[StartupProfiler] test_world_ready_done                      630.01 ms (delta    21.22 ms)
+===== EDGE DUMP v2: CASA top-left=(0, -6) =====
+--- ANTES (legacy): # muro, . suelo, espacio exterior; D/V = nodos puerta/ventana ---
+                           
+   #  #  #  #  #  #        
+   #              #        
+   #              #        
+   #              #        
+   #  #  D  #  V  #        
+                           
+--- DESPUES (EdgeGrid): cada celda 3 chars [W-edge][cell][N-edge], W/N=pared, D/V=puerta/ventana, .=sin arista ---
+                           
+ .  .  .  .  .  .  .  .  . 
+   ------------------      
+ . |#  #  #  #  #  # |.  . 
+                           
+ . |#  .  .  .  .  # |.  . 
+                           
+ . |#  .  .  .  .  # |.  . 
+                           
+ . |#  .  .  .  .  # |.  . 
+                           
+ . |#  #  .  #  .  # |.  . 
+   ------=D=---=V=---      
+ .  .  .  .  .  .  .  .  . 
+===== END DUMP =====
+===== EDGE DUMP v2: BAR top-left=(-13, -6) =====
+--- ANTES (legacy): # muro, . suelo, espacio exterior; D/V = nodos puerta/ventana ---
+                     
+   #  #  #  #  #  #  
+   #              #  
+   #              #  
+   #              D  
+   #              #  
+   #  #  #  #  #  #  
+--- DESPUES (EdgeGrid): cada celda 3 chars [W-edge][cell][N-edge], W/N=pared, D/V=puerta/ventana, .=sin arista ---
+                     
+ .  .  .  .  .  .  . 
+   ------------------
+ . |#  #  #  #  #  # 
+                     
+ . |#  .  .  .  .  # 
+                     
+ . |#  .  .  .  .  # 
+                     
+ . |#  .  .  .  .  . 
+                     
+ . |#  .  .  .  .  # 
+                     
+ . |#  #  #  #  #  # 
+===== END DUMP =====
+[K1.3a-ter] PASS: Niveles y EdgeGrid disponibles
+[K1.3a-ter] HOUSE rect=[P: (1, -5), S: (6, 5)] footprint_cells=30 edges={ "N": 10, "W": 10 }
+[K1.3a-ter] PASS: La casa real ocupa 6x5=30 celdas, no 6x6/8x7/9x7
+[K1.3a-ter] PASS: La casa tiene un contorno; W=10, no W=20
+[K1.3a-ter] PASS: Oráculo independiente coincide con la huella legacy de la casa
+[K1.3a-ter] PASS: Mutación de una arista detectada por el oráculo de la casa
+[K1.3a-ter] RED_ROOF cells=30 atlas=(1, 0)
+[K1.3a-ter] PASS: El tejado terracota de la casa usa la loseta de tejado en toda la huella
+[K1.3a-ter] BAR rect=[P: (-12, -5), S: (6, 6)] footprint_cells=36 edges={ "N": 12, "W": 11 }
+[K1.3a-ter] PASS: El bar real ocupa 6x6=36 celdas
+[K1.3a-ter] PASS: El bar tiene un contorno y una puerta este: N=12, W=11
+[K1.3a-ter] PASS: Oráculo independiente coincide con la huella legacy del bar
+[K1.3a-ter] PASS: Mutación de una arista detectada por el oráculo del bar
+[K1.3a-ter] WORLD_EDGE_COUNTS={ "N": 22, "W": 21, "doorN": 1, "doorW": 1, "winN": 1, "winW": 0 }
+[StartupProfiler] floor_0_setup_start                        633.30 ms (delta     3.28 ms)
+[K1.3a-ter] RED_ROOF_FIXTURE rect=[P: (20, 20), S: (8, 7)] footprint_cells=56 edges={ "N": 16, "W": 14 }
+[K1.3a-ter] PASS: Edificio de tejado rojo de prueba ocupa 8x7=56 celdas
+[K1.3a-ter] PASS: El tejado rojo genera un solo contorno 8x7
+[K1.3a-ter] PASS: Oráculo independiente coincide con la huella legacy del tejado rojo
+[K1.3a-ter] PASS: Mutación de una arista detectada por el oráculo del tejado rojo
+[K1.3a-ter] PASS: Puerta de la casa: celda (3,-1), cara sur
+[K1.3a-ter] PASS: Ventana de la casa: celda (5,-1), cara sur
+[K1.3a-ter] PASS: Puerta del bar: celda (-7,-2), cara este
+[K1.3a-ter] PASS: Puerta de casa se guarda como DOOR_N en (3,0)
+[K1.3a-ter] PASS: Ventana de casa se guarda como WINDOW_N en (5,0)
+[K1.3a-ter] PASS: Puerta del bar se guarda como DOOR_W en (-6,-2)
+[K1.3a-ter] PASS: La puerta del bar no se clasifica al norte
+[K1.3a-ter] PASS: Mutación de la etiqueta de puerta detectada en el bar
+[K1.3a-ter] OPENINGS house_door=(3,0,N) house_window=(5,0,N) bar_door=(-6,-2,W)
+[K1.3a-ter] PASS: Casa estanca con puerta cerrada y ventana bloqueante
+[K1.3a-ter] PASS: set_edge activa DOOR_OPEN en la arista de la puerta
+[K1.3a-ter] PASS: La puerta abierta permite cruzar en ambos sentidos
+[K1.3a-ter] PASS: La puerta abierta mantiene la simetría de paso
+[K1.3a-ter] PASS: Con DOOR_OPEN solo se abre el paso por la puerta
+[K1.3a-ter] PASS: Mutación: quitar una arista exterior hace fallar la estanqueidad
+[K1.3a-ter] PASS: is_blocked es simétrico en la casa
+[K1.3a-ter] PASS: is_blocked es simétrico en el bar
+[K1.3a-ter] PASS: Mutación direccional de is_blocked detectada por la prueba de simetría
+[K1.3a-ter] PASS: Mutación de adaptador con una arista ausente rompe el oráculo
+[K1.3a-ter] PASS: Ventana cerrada bloquea el paso
+[K1.3a-ter] PASS: Ventana sin cortina cerrada no bloquea la visión
+[K1.3a-ter] PASS: Cerrar la cortina no cambia el bloqueo de paso
+[K1.3a-ter] PASS: La cortina cerrada bloquea la visión
+[K1.3a-ter] WINDOW movement_disabled=false vision_disabled_after_curtain=false
+[StartupProfiler] floor_0_setup_start                        703.32 ms (delta    70.02 ms)
+[K1.3a-ter] INTERIOR seed=104729 footprint=[P: (1, 1), S: (9, 7)] wall_tiles=32 door=(5, 2) edges={ "N": 18, "W": 18 }
+[K1.3a-ter] PASS: InteriorGenerator seed 104729 crea perímetro y un tabique con un hueco
+[K1.3a-ter] PASS: Oráculo independiente coincide con InteriorGenerator seed 104729
+[K1.3a-ter] PASS: Mutación de una arista detectada por oráculo de seed 104729
+[K1.3a-ter] PASS: La puerta del tabique usa una arista W en seed 104729
+[StartupProfiler] floor_0_setup_start                        704.68 ms (delta     1.36 ms)
+[K1.3a-ter] INTERIOR seed=13007 footprint=[P: (1, 1), S: (9, 7)] wall_tiles=32 door=(5, 6) edges={ "N": 18, "W": 18 }
+[K1.3a-ter] PASS: InteriorGenerator seed 13007 crea perímetro y un tabique con un hueco
+[K1.3a-ter] PASS: Oráculo independiente coincide con InteriorGenerator seed 13007
+[K1.3a-ter] PASS: Mutación de una arista detectada por oráculo de seed 13007
+[K1.3a-ter] PASS: La puerta del tabique usa una arista W en seed 13007
+[StartupProfiler] floor_0_setup_start                        705.81 ms (delta     1.13 ms)
+[K1.3a-ter] INTERIOR seed=65537 footprint=[P: (1, 1), S: (9, 7)] wall_tiles=32 door=(5, 4) edges={ "N": 18, "W": 18 }
+[K1.3a-ter] PASS: InteriorGenerator seed 65537 crea perímetro y un tabique con un hueco
+[K1.3a-ter] PASS: Oráculo independiente coincide con InteriorGenerator seed 65537
+[K1.3a-ter] PASS: Mutación de una arista detectada por oráculo de seed 65537
+[K1.3a-ter] PASS: La puerta del tabique usa una arista W en seed 65537
+[K1.3a-ter] PASS: Las tres semillas distintas producen huecos de tabique distintos
+[TESTS K1.3a-ter] 50 passed, 0 failed
