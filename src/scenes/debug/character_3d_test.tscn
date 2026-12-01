@@ -1,0 +1,15 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/render/character_viewport.gd" id="1_cv"]
+
+[sub_resource type="ViewportTexture" id="ViewportTexture_1"]
+viewport_path = NodePath("CharacterViewport")
+
+[node name="Character3DTest" type="Node2D"]
+
+[node name="CharacterViewport" type="SubViewport" parent="."]
+script = ExtResource("1_cv")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = SubResource("ViewportTexture_1")
+position = Vector2(0, 0)
