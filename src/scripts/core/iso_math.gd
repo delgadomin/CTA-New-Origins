@@ -4,10 +4,11 @@ extends RefCounted
 ##
 ## Tile dimensions: 128x64 px (approx. 1m x 1m in world coordinates).
 
-const TILE_WIDTH: float = 128.0
-const TILE_HEIGHT: float = 64.0
-const HALF_WIDTH: float = TILE_WIDTH * 0.5
-const HALF_HEIGHT: float = TILE_HEIGHT * 0.5
+# Delegate to IsoConfig (single source of truth). Aliases kept for backward compat.
+static var TILE_WIDTH: float = IsoConfig.TILE_W
+static var TILE_HEIGHT: float = IsoConfig.TILE_H
+static var HALF_WIDTH: float = IsoConfig.HALF_W
+static var HALF_HEIGHT: float = IsoConfig.HALF_H
 
 ## Direction order matching spritesheet columns:
 ## 0=E, 1=SE, 2=S, 3=SW, 4=W, 5=NW, 6=N, 7=NE
