@@ -20,7 +20,7 @@ var _floor_1: FloorLevel
 
 
 func _ready() -> void:
-	var tileset: TileSet = IsoTileSetFactory.create_placeholder_tileset()
+	var tileset: TileSet = IsoTileSetFactory.create_textured_placeholder_tileset()
 
 	_floor_0 = FloorLevel.new(0)
 	_floor_0.setup_layers(tileset, CUTAWAY_SHADER)
@@ -66,12 +66,12 @@ func _build_ground_and_plaza(level: FloorLevel) -> void:
 	for x: int in range(-GRID_HALF_SIZE, GRID_HALF_SIZE + 1):
 		for y: int in range(-GRID_HALF_SIZE, GRID_HALF_SIZE + 1):
 			var coords: Vector2i = Vector2i(x, y)
-			var ground_tile: Vector2i = IsoTileSetFactory.TILE_SIDEWALK
+			var source_id: int = IsoTileSetFactory.SOURCE_GROUND_SIDEWALK
 			if x >= -6 and x <= -4:
-				ground_tile = IsoTileSetFactory.TILE_ASPHALT
+				source_id = IsoTileSetFactory.SOURCE_GROUND_ASPHALT
 			elif x >= 5 and y >= -4 and y <= 4:
-				ground_tile = IsoTileSetFactory.TILE_GRASS
-			level.ground_layer.set_cell(coords, IsoTileSetFactory.SOURCE_EXTERIOR, ground_tile)
+				source_id = IsoTileSetFactory.SOURCE_GROUND_GRASS
+			level.ground_layer.set_cell(coords, source_id, IsoTileSetFactory.GROUND_TILE_COORD)
 
 
 func get_loaded_chunk_count() -> int:

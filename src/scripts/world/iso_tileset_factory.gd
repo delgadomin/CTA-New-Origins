@@ -23,6 +23,17 @@ const TILE_ROOF: Vector2i = Vector2i(1, 0)
 const TILE_STAIRS_UP: Vector2i = Vector2i(2, 0)
 const TILE_STAIRS_DOWN: Vector2i = Vector2i(3, 0)
 
+# Textured ground sources (added to placeholder tileset).
+const SOURCE_GROUND_ASPHALT: int = 2
+const SOURCE_GROUND_SIDEWALK: int = 3
+const SOURCE_GROUND_GRASS: int = 4
+const SOURCE_GROUND_DIRT: int = 5
+const SOURCE_GROUND_GRAVEL: int = 6
+const SOURCE_GROUND_STONE: int = 7
+const SOURCE_GROUND_WOOD: int = 8
+const SOURCE_GROUND_TILE: int = 9
+const GROUND_TILE_COORD: Vector2i = Vector2i(0, 0)
+
 
 static func create_placeholder_tileset() -> TileSet:
 	var tileset: TileSet = TileSet.new()
@@ -59,6 +70,25 @@ static func create_placeholder_tileset() -> TileSet:
 	var arch_atlas: TileSetAtlasSource = _create_atlas(TILESET_ARCH_PATH, 4)
 	tileset.add_source(arch_atlas, SOURCE_ARCH)
 
+	return tileset
+
+
+static func create_textured_placeholder_tileset() -> TileSet:
+	var tileset: TileSet = create_placeholder_tileset()
+	var materials: Array[String] = ["asphalt", "sidewalk", "grass", "dirt", "gravel", "stone", "wood", "tile"]
+	var source_id: int = 2
+	for mat: String in materials:
+		var tex: ImageTexture = GroundTextureFactory.create_diamond_texture(GroundTextureFactory.material_color(mat), 0.12, hash(mat))
+		var source: TileSetAtlasSource = TileSetAtlasSource.new()
+		source.texture = tex
+		source.texture_region_size = Vector2i(128, 64)
+		source.create_tile(GROUND_TILE_COORD)
+		var td: TileData = source.get_tile_data(GROUND_TILE_COORD, 0)
+		if td != null:
+			td.y_sort_origin = 0
+			td.texture_origin = Vector2i(0, 0)
+		tileset.add_source(source, source_id)
+		source_id += 1
 	return tileset
 
 
