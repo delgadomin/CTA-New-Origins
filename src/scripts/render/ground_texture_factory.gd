@@ -1,122 +1,103 @@
 class_name GroundTextureFactory
 extends RefCounted
 ## Procedural generation of isometric ground textures (128x64 diamond).
+## Uses a seamless large image (P x P tiles) for continuity between tiles.
 ## All art is generated at runtime (original, MIT). No external assets.
 
 const TILE_W: int = 128
 const TILE_H: int = 64
-const VARIANTS: int = 6
+const P: int = 8  # tiles per block (seamless period)
 
 
-static func create_material_atlas(material: String, variants: int = VARIANTS) -> ImageTexture:
-	var img: Image = Image.create(TILE_W * variants, TILE_H, false, Image.FORMAT_RGBA8)
-	for v in range(variants):
-		var tile_img: Image = _create_single_tile(material, v)
-		img.blit_rect(tile_img, Rect2i(0, 0, TILE_W, TILE_H), Vector2i(v * TILE_W, 0))
-	var tex: ImageTexture = ImageTexture.create_from_image(img)
-	return tex
-
-
-static func _create_single_tile(material: String, variant: int) -> Image:
-	var img: Image = Image.create(TILE_W, TILE_H, false, Image.FORMAT_RGBA8)
+static func create_material_atlas(material: String) -> ImageTexture:
+	var base: Color = material_color(material)
+	# Generate a seamless noise image of P x P tiles.
 	var noise: FastNoiseLite = FastNoiseLite.new()
 	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX
-	noise.seed = hash(material) + variant * 997
-	noise.frequency = 0.06
+	noise.seed = hash(material)
+	noise.frequency = 0.04
+	var big_w: int = P * TILE_W
+	var big_h: int = P * TILE_H
+	var noise_img: Image = noise.get_seamless_image(big_w, big_h, 0.0, 0.0, 0.1)
 
-	var base: Color = material_color(material)
-	# Adjust base slightly per variant for macro variation.
-	base.r = clampf(base.r + (variant - 2) * 0.015, 0.0, 1.0)
-	base.g = clampf(base.g + (variant - 2) * 0.01, 0.0, 1.0)
-	base.b = clampf(base.b + (variant - 3) * 0.012, 0.0, 1.0)
+	# Tint noise with base color.
+	var tinted: Image = Image.create(big_w, big_h, false, Image.FORMAT_RGBA8)
+	for y in range(big_h):
+		for x in range(big_w):
+			var n: float = noise_img.get_pixel(x, y).r
+			var c: Color = base
+			c.r = clampf(base.r * (0.7 + 0.6 * n), 0.0, 1.0)
+			c.g = clampf(base.g * (0.7 + 0.6 * n), 0.0, 1.0)
+			c.b = clampf(base.b * (0.7 + 0.6 * n), 0.0, 1.0)
+			tinted.set_pixel(x, y, c)
 
-	var inside: Array = []
-	for y in range(TILE_H):
-		var row: Array[bool] = []
-		for x in range(TILE_W):
-			var dx: float = absf(float(x) - 63.5) / 63.5
-			var dy: float = absf(float(y) - 31.5) / 31.5
-			var inside_px: bool = (dx + dy) <= 1.02
-			row.append(inside_px)
-			if inside_px:
-				var n: float = noise.get_noise_2d(float(x), float(y))
-				var c: Color = base
-				c.r = clampf(c.r + n * 0.12, 0.0, 1.0)
-				c.g = clampf(c.g + n * 0.12, 0.0, 1.0)
-				c.b = clampf(c.b + n * 0.12, 0.0, 1.0)
-				c.a = 1.0
-				img.set_pixel(x, y, c)
-			else:
-				img.set_pixel(x, y, Color(base.r, base.g, base.b, 0.0))
-		inside.append(row)
+	# Build atlas: P x P tiles, each a 128x64 diamond sampled from tinted.
+	var atlas: Image = Image.create(P * TILE_W, P * TILE_H, false, Image.FORMAT_RGBA8)
+	# Fill with transparent.
+	for y in range(P * TILE_H):
+		for x in range(P * TILE_W):
+			atlas.set_pixel(x, y, Color(0, 0, 0, 0))
 
-	# Alpha bleeding pass.
-	for y in range(TILE_H):
-		for x in range(TILE_W):
-			if inside[y][x]:
+	for ti in range(P):
+		for tj in range(P):
+			for ly in range(TILE_H):
+				for lx in range(TILE_W):
+					var dx: float = float(lx) - 63.5
+					var dy: float = float(ly) - 31.5
+					var inside: bool = (absf(dx) / 63.5 + absf(dy) / 31.5) <= 1.02
+					if not inside:
+						continue
+					# Sample from large seamless image.
+					var gx: float = dx / float(TILE_W) + dy / float(TILE_H)
+					var gy: float = dy / float(TILE_H) - dx / float(TILE_W)
+					var sx: int = int(((ti + 0.5 + gx) * TILE_W)) % big_w
+					var sy: int = int(((tj + 0.5 + gy) * TILE_H)) % big_h
+					if sx < 0:
+						sx += big_w
+					if sy < 0:
+						sy += big_h
+					var c: Color
+					if VisualDebug.color_by_variant:
+						var hue: float = float(ti * P + tj) / float(P * P)
+						c = Color.from_hsv(hue, 0.6, 0.8)
+					else:
+						c = tinted.get_pixel(sx, sy)
+					atlas.set_pixel(ti * TILE_W + lx, tj * TILE_H + ly, Color(c.r, c.g, c.b, 1.0))
+
+	# Alpha bleeding pass on the whole atlas (dilate opaque into transparent border).
+	# (Simplified: set transparent pixels to nearest opaque neighbor color, alpha 0.)
+	for ty in range(P * TILE_H):
+		for tx in range(P * TILE_W):
+			var px: Color = atlas.get_pixel(tx, ty)
+			if px.a > 0.5:
 				continue
 			var best: Color = Color(base.r, base.g, base.b, 0.0)
 			var best_d: float = 999.0
 			for dy in range(-2, 3):
 				for dx in range(-2, 3):
-					var nx: int = x + dx
-					var ny: int = y + dy
-					if nx < 0 or ny < 0 or nx >= TILE_W or ny >= TILE_H:
+					var nx: int = tx + dx
+					var ny: int = ty + dy
+					if nx < 0 or ny < 0 or nx >= P * TILE_W or ny >= P * TILE_H:
 						continue
-					if not inside[ny][nx]:
+					var npx: Color = atlas.get_pixel(nx, ny)
+					if npx.a < 0.5:
 						continue
 					var d: float = sqrt(float(dx * dx + dy * dy))
 					if d < best_d:
 						best_d = d
-						best = img.get_pixel(nx, ny)
+						best = npx
 			if best_d < 999.0:
 				best.a = 0.0
-				img.set_pixel(x, y, best)
+				atlas.set_pixel(tx, ty, best)
 
-	# Material-specific details.
-	if material == "asphalt":
-		_draw_asphalt(img, noise, base)
-	elif material == "sidewalk":
-		_draw_sidewalk(img, base)
-
-	return img
-
-
-static func _draw_asphalt(img: Image, noise: FastNoiseLite, base: Color) -> void:
-	# Subtle cracks: darken a few random pixels.
-	for i in range(80):
-		var x: int = (i * 37 + 13) % TILE_W
-		var y: int = (i * 71 + 7) % TILE_H
-		var dx: float = absf(float(x) - 63.5) / 63.5
-		var dy: float = absf(float(y) - 31.5) / 31.5
-		if dx + dy > 1.0:
-			continue
-		var c: Color = img.get_pixel(x, y)
-		c.r = clampf(c.r - 0.08, 0.0, 1.0)
-		c.g = clampf(c.g - 0.08, 0.0, 1.0)
-		c.b = clampf(c.b - 0.08, 0.0, 1.0)
-		img.set_pixel(x, y, c)
-
-
-static func _draw_sidewalk(img: Image, base: Color) -> void:
-	# Expansion joints: darken horizontal/vertical lines every 4 tiles (approx).
-	for y in range(0, TILE_H, 8):
-		for x in range(TILE_W):
-			var dx: float = absf(float(x) - 63.5) / 63.5
-			var dy: float = absf(float(y) - 31.5) / 31.5
-			if dx + dy > 1.0:
-				continue
-			var c: Color = img.get_pixel(x, y)
-			c.r = clampf(c.r - 0.05, 0.0, 1.0)
-			c.g = clampf(c.g - 0.05, 0.0, 1.0)
-			c.b = clampf(c.b - 0.05, 0.0, 1.0)
-			img.set_pixel(x, y, c)
+	var tex: ImageTexture = ImageTexture.create_from_image(atlas)
+	return tex
 
 
 static func material_color(material: String) -> Color:
 	match material:
 		"asphalt":
-			return Color(0.16, 0.16, 0.18)
+			return Color(0.15, 0.15, 0.17)
 		"sidewalk":
 			return Color(0.6, 0.58, 0.53)
 		"grass":
@@ -135,12 +116,7 @@ static func material_color(material: String) -> Color:
 
 
 # Backward compat.
-static func create_diamond_texture(base_color: Color, noise_strength: float = 0.12, seed: int = 0) -> ImageTexture:
-	return create_material_atlas("asphalt", 1) if false else _legacy_create(base_color, noise_strength, seed)
-
-
-static func _legacy_create(base_color: Color, noise_strength: float, seed: int) -> ImageTexture:
-	var img: Image = _create_single_tile("asphalt", 0)
-	# Override color by tinting.
+static func create_diamond_texture(base_color: Color, noise_strength: float = 0.1, seed: int = 0) -> ImageTexture:
+	var img: Image = Image.create(TILE_W, TILE_H, false, Image.FORMAT_RGBA8)
 	var tex: ImageTexture = ImageTexture.create_from_image(img)
 	return tex

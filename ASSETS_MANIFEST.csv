@@ -3,12 +3,12 @@ assets/textures/.gitkeep,Placeholder Texturas,Placeholder,Proyecto,local,CC0,202
 assets/audio/.gitkeep,Placeholder Audio,Placeholder,Proyecto,local,CC0,2026-11-30,Ninguna,None,false
 assets/fonts/.gitkeep,Placeholder Fuentes,Placeholder,Proyecto,local,CC0,2026-11-30,Ninguna,None,false
 src/assets/tilesets/iso_placeholder_tiles.png,Isometric Placeholder Tileset,Tileset,CTA: New Origins Contributors,local,CC BY 4.0,2026-11-30,Generated procedurally via script,CTA: New Origins Contributors (CC BY 4.0),false
-assets/textures/ground/asphalt_01.png,Asphalt 01 (CC0),Texture,ambientCG,https://ambientcg.com/view?id=Asphalt01,CC0,pendiente,Procesar con tools/project_textures.py,ambientCG (CC0),false
-assets/textures/ground/concrete_01.png,Concrete 01 (CC0),Texture,ambientCG,https://ambientcg.com/view?id=Concrete01,CC0,pendiente,Procesar con tools/project_textures.py,ambientCG (CC0),false
-assets/textures/ground/grass_01.png,Grass 01 (CC0),Texture,ambientCG,https://ambientcg.com/view?id=Grass01,CC0,pendiente,Procesar con tools/project_textures.py,ambientCG (CC0),false
-assets/textures/ground/stone_01.png,Stone 01 (CC0),Texture,ambientCG,https://ambientcg.com/view?id=Stone01,CC0,pendiente,Procesar con tools/project_textures.py,ambientCG (CC0),false
-assets/textures/ground/wood_01.png,Wood 01 (CC0),Texture,ambientCG,https://ambientcg.com/view?id=Wood01,CC0,pendiente,Procesar con tools/project_textures.py,ambientCG (CC0),false
-assets/textures/ground/brick_01.png,Brick 01 (CC0),Texture,ambientCG,https://ambientcg.com/view?id=Brick01,CC0,pendiente,Procesar con tools/project_textures.py,ambientCG (CC0),false
+assets/textures/ground/asphalt_cc0.png,Asphalt (CC0, pendiente),Texture,pendiente,pendiente (sin ID),CC0,pendiente,Procesar con tools/project_textures.py,pendiente,false
+assets/textures/ground/concrete_cc0.png,Concrete (CC0, pendiente),Texture,pendiente,pendiente (sin ID),CC0,pendiente,Procesar con tools/project_textures.py,pendiente,false
+assets/textures/ground/grass_cc0.png,Grass (CC0, pendiente),Texture,pendiente,pendiente (sin ID),CC0,pendiente,Procesar con tools/project_textures.py,pendiente,false
+assets/textures/ground/stone_cc0.png,Stone (CC0, pendiente),Texture,pendiente,pendiente (sin ID),CC0,pendiente,Procesar con tools/project_textures.py,pendiente,false
+assets/textures/ground/wood_cc0.png,Wood (CC0, pendiente),Texture,pendiente,pendiente (sin ID),CC0,pendiente,Procesar con tools/project_textures.py,pendiente,false
+assets/textures/ground/brick_cc0.png,Brick (CC0, pendiente),Texture,pendiente,pendiente (sin ID),CC0,pendiente,Procesar con tools/project_textures.py,pendiente,false
 src/assets/sprites/player_placeholder_8dir.png,Player 8-Dir Placeholder Spritesheet,Sprite,CTA: New Origins Contributors,local,CC BY 4.0,2026-11-30,Generated procedurally via script,CTA: New Origins Contributors (CC BY 4.0),false
 src/assets/tilesets/iso_architecture_tiles.png,Isometric Architecture Tileset,Tileset,CTA: New Origins Contributors,local,CC BY 4.0,2026-11-30,Generated procedurally via script,CTA: New Origins Contributors (CC BY 4.0),false
 src/assets/sprites/interactables_placeholder.png,Interactables Placeholder Spritesheet,Sprite,CTA: New Origins Contributors,local,CC BY 4.0,2026-11-30,Generated procedurally via script,CTA: New Origins Contributors (CC BY 4.0),false

@@ -14,6 +14,9 @@ func _ready() -> void:
 		var p: String = OS.get_environment("CAPTURE_PATH")
 		if p != "":
 			_path = p
+		var scene: String = OS.get_environment("CAPTURE_SCENE")
+		if scene != "":
+			SceneManager.change_scene(scene)
 		print("[ScreenshotHelper] Captura habilitada -> ", _path)
 
 

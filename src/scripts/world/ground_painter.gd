@@ -25,8 +25,9 @@ static func material_to_source(material: String) -> int:
 static func paint(layer: TileMapLayer, coords: Vector2i, material: String) -> void:
 	if layer == null:
 		return
-	var variant: int = absi(hash(Vector2i(coords.x * 7919, coords.y * 104729))) % GroundTextureFactory.VARIANTS
-	layer.set_cell(coords, material_to_source(material), Vector2i(variant, 0))
+	var vx: int = posmod(coords.x, GroundTextureFactory.P)
+	var vy: int = posmod(coords.y, GroundTextureFactory.P)
+	layer.set_cell(coords, material_to_source(material), Vector2i(vx, vy))
 
 
 static func kind_to_material(kind: String) -> String:

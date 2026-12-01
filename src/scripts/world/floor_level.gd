@@ -30,9 +30,19 @@ func setup_layers(tileset: TileSet, cutaway_shader: Shader) -> void:
 	ground_layer.tile_set = tileset
 	ground_layer.z_index = -1
 	var macro_shader: Shader = load("res://shaders/ground_macro.gdshader") as Shader
-	if macro_shader != null:
+	if macro_shader != null and VisualDebug.macro_enabled:
 		var mat: ShaderMaterial = ShaderMaterial.new()
 		mat.shader = macro_shader
+		var noise: FastNoiseLite = FastNoiseLite.new()
+		noise.noise_type = FastNoiseLite.TYPE_SIMPLEX
+		noise.frequency = 0.02
+		var noise_tex: NoiseTexture2D = NoiseTexture2D.new()
+		noise_tex.noise = noise
+		noise_tex.seamless = true
+		noise_tex.width = 256
+		noise_tex.height = 256
+		mat.set_shader_parameter("macro_noise", noise_tex)
+		mat.set_shader_parameter("macro_strength", 0.08)
 		ground_layer.material = mat
 	add_child(ground_layer)
 

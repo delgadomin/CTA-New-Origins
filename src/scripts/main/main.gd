@@ -14,6 +14,24 @@ var _toast_timer: float = 0.0
 @onready var _toast_label: Label = %ToastLabel
 
 
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo:
+		var key: int = event.physical_keycode
+		match key:
+			KEY_1:
+				VisualDebug.toggle_macro()
+				get_viewport().set_input_as_handled()
+			KEY_2:
+				VisualDebug.toggle_sobredibujado()
+				get_viewport().set_input_as_handled()
+			KEY_3:
+				VisualDebug.toggle_color_by_variant()
+				get_viewport().set_input_as_handled()
+			KEY_4:
+				VisualDebug.toggle_details()
+				get_viewport().set_input_as_handled()
+
+
 func _ready() -> void:
 	EventBus.minute_changed.connect(_on_minute_changed)
 	WeatherManager.weather_changed.connect(func(_w): _update_clock())
@@ -109,6 +127,13 @@ func _update_debug_hud() -> void:
 		weight_text = "%.1f/%.1f kg" % [inventory.get_total_weight(), inventory.max_weight_kg]
 	# Active visual systems overlay (K1 integration status).
 	var systems: String = "GroundTextures: ON | EdgeGrid walls: OFF | RoomGrid: OFF | LightGrid: OFF | FOV: OFF | CharacterViewport: OFF | PostFX: OFF | New HUD: OFF"
+	var dbg: String = "macro=%s sobredib=%s details=%s colorvar=%s" % [
+		"ON" if VisualDebug.macro_enabled else "OFF",
+		"ON" if VisualDebug.sobredibujado_enabled else "OFF",
+		"ON" if VisualDebug.details_enabled else "OFF",
+		"ON" if VisualDebug.color_by_variant else "OFF",
+	]
+	systems = systems + " | [1]macro [2]sobredib [3]colorvar [4]details | " + dbg
 	_debug_label.text = "Pos: (%.0f, %.0f) | Tile: %s | Planta: %d | Chunks: %d | Dir: %s | Mov: %s | Ruido: %.0f px | Peso: %s\n[Sistemas] %s" % [
 		player.global_position.x,
 		player.global_position.y,

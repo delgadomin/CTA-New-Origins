@@ -28,6 +28,7 @@ EventManager="*res://scripts/autoload/event_manager.gd"
 SaveManager="*res://scripts/autoload/save_manager.gd"
 IsoConfig="*res://scripts/autoload/iso_config.gd"
 ScreenshotHelper="*res://scripts/autoload/screenshot_helper.gd"
+VisualDebug="*res://scripts/autoload/visual_debug.gd"
 
 [display]
 
