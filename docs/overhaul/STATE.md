@@ -22,7 +22,7 @@ K1.3b implementado; puerta visual V1 pendiente de validación del usuario. Check
 - Oclusión/ordenación del jugador ante paredes pendiente de confirmación en V1.
 - Colisión fina, pathfinding, visión e interacción quedan para K1.3c.
 - Filtro `git-lfs` no puede iniciar su proceso auxiliar en este entorno. Cinco PNG restaurados localmente no deben entrar en commits.
-- Push bloqueado: Git Credential Manager no inicia y la API GitHub devuelve 403. No modificar credenciales. Los commits permanecen locales hasta tener acceso de escritura.
+- Publicación: Git Credential Manager falló desde la consola, pero GitHub Desktop publicó los cuatro commits en el fork `delgadomin/CTA-New-Origins`. Confirmado: `HEAD` y `origin/main` coinciden en `1474268`. El remoto original se conserva como `upstream`.
 
 ## Puertas pendientes
 - V1: instrucciones y 4 preguntas sí/no en `reports/LATEST.md`; esperar respuesta del usuario.

@@ -30,7 +30,7 @@ En la prueba T0, `TestWorld` quedó listo en 0,94 s con caché. Tras KEY_0 limpi
 - El dibujo de pared y las piezas de apertura usan arte procedural placeholder. No es arte final.
 - K1.3b no implementa cutaway, colisión fina, pathfinding ni visión; quedan en etapas posteriores.
 - Los cinco PNG LFS aparecen modificados por el error local del filtro `git-lfs`; no se añaden al commit.
-- El push previo no se pudo autenticar (Git Credential Manager no inicia y la API GitHub devuelve 403). No se alteraron credenciales; este commit será local hasta que haya acceso de escritura.
+- El push por consola falló al iniciar Git Credential Manager. Tras crear el fork `delgadomin/CTA-New-Origins`, GitHub Desktop publicó los cuatro commits pendientes. Confirmado con `HEAD` = `origin/main` = `1474268`; `upstream` sigue apuntando al repositorio original. No se modificaron credenciales.
 
 ## QUÉ DEBES COMPROBAR TÚ
 
