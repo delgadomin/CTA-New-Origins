@@ -24,6 +24,14 @@ func configure(grid: EdgeGrid, reference_layer: TileMapLayer, floor_index: int, 
 	_walls_n.z_index = floor_index * 10
 	_walls_w.z_index = floor_index * 10
 	_rebuild()
+	if not _grid.edge_changed.is_connected(_on_grid_edge_changed):
+		_grid.edge_changed.connect(_on_grid_edge_changed)
+
+
+func dispose() -> void:
+	if _grid != null and _grid.edge_changed.is_connected(_on_grid_edge_changed):
+		_grid.edge_changed.disconnect(_on_grid_edge_changed)
+	_grid = null
 
 
 func set_edge_walls_visible(enabled: bool) -> void:
@@ -71,7 +79,8 @@ func _add_edge_if_present(cell: Vector2i, mask: int, side: int) -> void:
 		return
 	var kind: int = WallTextureFactory.PieceKind.STRAIGHT
 	if (mask & door_flag) != 0:
-		kind = WallTextureFactory.PieceKind.DOOR_OPEN if (mask & EdgeGrid.DOOR_OPEN) != 0 else WallTextureFactory.PieceKind.DOOR_CLOSED
+		var open_flag: int = EdgeGrid.DOOR_OPEN_N if side == WallTextureFactory.Side.NORTH else EdgeGrid.DOOR_OPEN_W
+		kind = WallTextureFactory.PieceKind.DOOR_OPEN if (mask & (EdgeGrid.DOOR_OPEN | open_flag)) != 0 else WallTextureFactory.PieceKind.DOOR_CLOSED
 	elif (mask & window_flag) != 0:
 		kind = WallTextureFactory.PieceKind.WINDOW
 	_add_piece(cell, side, kind)
@@ -103,6 +112,7 @@ func _add_piece(cell: Vector2i, side: int, kind: int) -> void:
 	piece.add_to_group(side_name)
 	piece.set_meta("tile_texture_origin", Vector2i(64, -96) if side == WallTextureFactory.Side.NORTH else Vector2i(0, -96))
 	piece.set_meta("tile_y_sort_origin", -16)
+	piece.set_meta("piece_kind", kind)
 	if side == WallTextureFactory.Side.NORTH:
 		piece.polygon = PackedVector2Array([Vector2(-32.0, -208.0), Vector2(32.0, -176.0), Vector2(32.0, 16.0), Vector2(-32.0, -16.0)])
 	else:
@@ -110,3 +120,24 @@ func _add_piece(cell: Vector2i, side: int, kind: int) -> void:
 	piece.uv = PackedVector2Array([Vector2(0.0, 0.0), Vector2(128.0, 0.0), Vector2(128.0, 256.0), Vector2(0.0, 256.0)])
 	layer.add_child(piece)
 	collection.append(piece)
+
+
+func _on_grid_edge_changed(cell: Vector2i, changed_floor: int, _mask: int) -> void:
+	if changed_floor != _floor_index:
+		return
+	_refresh_edge_piece(cell, WallTextureFactory.Side.NORTH)
+	_refresh_edge_piece(cell, WallTextureFactory.Side.WEST)
+
+
+func _refresh_edge_piece(cell: Vector2i, side: int) -> void:
+	var collection: Array[Polygon2D] = _pieces_n if side == WallTextureFactory.Side.NORTH else _pieces_w
+	var prefix: String = "WallsN_" if side == WallTextureFactory.Side.NORTH else "WallsW_"
+	var target_name: String = "%s%d_%d" % [prefix, cell.x, cell.y]
+	for i in range(collection.size() - 1, -1, -1):
+		var existing: Polygon2D = collection[i]
+		if existing.name == target_name:
+			existing.get_parent().remove_child(existing)
+			existing.queue_free()
+			collection.remove_at(i)
+	var mask: int = _grid.get_edges(cell.x, cell.y, _floor_index)
+	_add_edge_if_present(cell, mask, side)

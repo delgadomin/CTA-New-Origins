@@ -11,6 +11,8 @@ const PLAYER_SCENE: PackedScene = preload("res://scenes/entities/player.tscn")
 const WORLD_ITEM_SCENE: PackedScene = preload("res://scenes/world/world_item.tscn")
 const CUTAWAY_SHADER: Shader = preload("res://shaders/wall_cutaway.gdshader")
 const WALL_EDGE_RENDERER_SCRIPT: Script = preload("res://scripts/render/wall_edge_renderer.gd")
+const EDGE_COLLISION_SCRIPT: Script = preload("res://scripts/systems/edge_collision_layer.gd")
+const EDGE_PATHFINDER_SCRIPT: Script = preload("res://scripts/systems/edge_pathfinder.gd")
 
 var _player: PlayerController
 var _floor_0: FloorLevel
@@ -18,10 +20,20 @@ var _floor_1: FloorLevel
 var _edge_grid: EdgeGrid = null
 var _edge_overlay: DebugEdgeOverlay = null
 var _wall_edge_renderers: Array[RefCounted] = []
+var _edge_collision_layers: Array[RefCounted] = []
+var _edge_pathfinders: Array[RefCounted] = []
 var _edge_walls_enabled: bool = false
+var _last_active_floor: int = -1
 
 @onready var _floor_manager: FloorManager = $FloorManager
 @onready var _chunk_streamer: ChunkStreamer = $ChunkStreamer
+
+
+func _exit_tree() -> void:
+	for renderer: RefCounted in _wall_edge_renderers:
+		renderer.call("dispose")
+	for pathfinder: RefCounted in _edge_pathfinders:
+		pathfinder.call("dispose")
 
 
 func _ready() -> void:
@@ -86,11 +98,23 @@ func _ready() -> void:
 		renderer.configure(_edge_grid, level.ground_layer, level.floor_index, level.y_sort_root)
 		renderer.call("set_edge_walls_visible", false)
 		_wall_edge_renderers.append(renderer)
+		var edge_collision: RefCounted = EDGE_COLLISION_SCRIPT.new() as RefCounted
+		edge_collision.configure(_edge_grid, level.ground_layer, level.floor_index, level)
+		_edge_collision_layers.append(edge_collision)
+		var pathfinder: RefCounted = EDGE_PATHFINDER_SCRIPT.new() as RefCounted
+		pathfinder.configure(_edge_grid, level.floor_index, level.ground_layer.get_used_rect().grow(1))
+		_edge_pathfinders.append(pathfinder)
+	_player.get_node("VisionComponent").configure_edge_grid(_edge_grid, _floor_0.ground_layer, 0)
+	_floor_0.set_edge_collision_mode(false)
+	_floor_1.set_edge_collision_mode(false)
 	_edge_overlay = DebugEdgeOverlay.new()
 	_edge_overlay.edge_grid = _edge_grid
 	_edge_overlay.reference_layer = _floor_0.ground_layer
 	_edge_overlay.enabled = false
 	_floor_0.y_sort_root.add_child(_edge_overlay)
+	if OS.get_environment("CAPTURE_EDGE_MODE") == "1":
+		GameState.debug_mode = true
+		set_edge_walls_enabled(true)
 
 	# Dump edges for diagnosis (K1.3a-bis).
 	_dump_edges_v2(Rect2i(0, -6, 9, 7), "CASA")
@@ -110,10 +134,13 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func set_edge_walls_enabled(enabled: bool) -> void:
 	_edge_walls_enabled = enabled
-	for renderer: RefCounted in _wall_edge_renderers:
-		renderer.call("set_edge_walls_visible", enabled)
-	_floor_0.walls_layer.visible = not enabled
-	_floor_1.walls_layer.visible = not enabled
+	var active_floor: int = _floor_manager.get_active_floor_index()
+	for i in range(_wall_edge_renderers.size()):
+		_wall_edge_renderers[i].call("set_edge_walls_visible", enabled)
+		_edge_collision_layers[i].call("set_enabled", enabled and i == active_floor)
+	for level: FloorLevel in [_floor_0, _floor_1]:
+		level.walls_layer.visible = not enabled
+		level.set_edge_collision_mode(enabled)
 	print("[WallMode] ", "aristas" if enabled else "legacy", " pieces=", _get_wall_edge_piece_count())
 
 
@@ -131,6 +158,14 @@ func _get_wall_edge_piece_count() -> int:
 func _process(_delta: float) -> void:
 	if _player != null:
 		_chunk_streamer.update_around_world_pos(_player.global_position)
+		var active_floor: int = _floor_manager.get_active_floor_index()
+		if active_floor != _last_active_floor:
+			_last_active_floor = active_floor
+			for i in range(_edge_collision_layers.size()):
+				_edge_collision_layers[i].call("set_enabled", _edge_walls_enabled and i == active_floor)
+			if active_floor == 0 or active_floor == 1:
+				var level: FloorLevel = _floor_0 if active_floor == 0 else _floor_1
+				_player.get_node("VisionComponent").configure_edge_grid(_edge_grid, level.ground_layer, active_floor)
 
 
 func _spawn_street_lamps() -> void:
@@ -294,6 +329,12 @@ func get_player() -> PlayerController:
 
 func get_edge_grid() -> EdgeGrid:
 	return _edge_grid
+
+
+func get_edge_pathfinder(floor_index: int = 0) -> RefCounted:
+	if floor_index < 0 or floor_index >= _edge_pathfinders.size():
+		return null
+	return _edge_pathfinders[floor_index]
 
 
 func get_edge_counts() -> Dictionary:

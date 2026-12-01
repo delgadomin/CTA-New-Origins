@@ -13,6 +13,8 @@ var ground_layer: TileMapLayer
 var y_sort_root: Node2D
 var walls_layer: TileMapLayer
 var roof_layer: TileMapLayer
+var edge_collision_mode: bool = false
+var _is_active_floor: bool = false
 
 var _wall_shader_mat: ShaderMaterial
 
@@ -71,11 +73,12 @@ func setup_layers(tileset: TileSet, cutaway_shader: Shader) -> void:
 
 func set_active_floor(active_floor: int) -> void:
 	var is_current: bool = (floor_index == active_floor)
+	_is_active_floor = is_current
 	visible = (floor_index <= active_floor)
 	modulate = Color.WHITE if is_current else Color(0.55, 0.58, 0.65, 1.0)
 
 	if walls_layer != null:
-		walls_layer.collision_enabled = is_current
+		walls_layer.collision_enabled = is_current and not edge_collision_mode
 	if _wall_shader_mat != null:
 		_wall_shader_mat.set_shader_parameter("cutaway_enabled", is_current)
 
@@ -84,6 +87,12 @@ func set_active_floor(active_floor: int) -> void:
 			if child is Interactable:
 				child.set_floor_active(is_current)
 	StartupProfiler.mark("floor_%d_setup_done" % floor_index)
+
+
+func set_edge_collision_mode(enabled: bool) -> void:
+	edge_collision_mode = enabled
+	if walls_layer != null:
+		walls_layer.collision_enabled = _is_active_floor and not enabled
 
 
 func update_player_cutaway(player_world_pos: Vector2) -> void:

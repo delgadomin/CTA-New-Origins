@@ -25,6 +25,7 @@ func interact(actor: Node2D) -> void:
 
 	is_open = not is_open
 	_apply_visual_and_physics()
+	_sync_edge_state()
 	EventBus.noise_emitted.emit(global_position, floor_index, 150.0, actor.get_instance_id())
 	toggled.emit(is_open)
 
@@ -49,3 +50,11 @@ func _apply_visual_and_physics() -> void:
 		_blocker_shape.set_deferred("disabled", is_open)
 	if _occluder != null:
 		_occluder.visible = not is_open
+
+
+func _sync_edge_state() -> void:
+	if edge_grid == null or edge_opening_flag == 0:
+		return
+	edge_grid.set_edge(edge_cell.x, edge_cell.y, floor_index, edge_opening_flag, true)
+	var open_flag: int = EdgeGrid.DOOR_OPEN_N if edge_opening_flag == EdgeGrid.DOOR_N else EdgeGrid.DOOR_OPEN_W
+	edge_grid.set_edge(edge_cell.x, edge_cell.y, floor_index, open_flag, is_open)

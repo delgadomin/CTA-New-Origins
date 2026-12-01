@@ -141,51 +141,24 @@ static func convert_doors_and_windows(parent: Node, grid: EdgeGrid, floor_level:
 		var pos: Vector2 = (child as Node2D).global_position
 		var cell: Vector2i = floor_level.ground_layer.local_to_map(floor_level.ground_layer.to_local(pos))
 		var wall_side: int = int((child as Interactable).wall_side)
-		if wall_side != Interactable.WallSide.AUTO:
-			var opening_flag: int
-			match wall_side:
-				Interactable.WallSide.NORTH:
-					opening_flag = EdgeGrid.DOOR_N if is_door else EdgeGrid.WINDOW_N
-					grid.add_edge(cell.x, cell.y, z, opening_flag)
-				Interactable.WallSide.SOUTH:
-					opening_flag = EdgeGrid.DOOR_N if is_door else EdgeGrid.WINDOW_N
-					grid.add_edge(cell.x, cell.y + 1, z, opening_flag)
-				Interactable.WallSide.WEST:
-					opening_flag = EdgeGrid.DOOR_W if is_door else EdgeGrid.WINDOW_W
-					grid.add_edge(cell.x, cell.y, z, opening_flag)
-				Interactable.WallSide.EAST:
-					opening_flag = EdgeGrid.DOOR_W if is_door else EdgeGrid.WINDOW_W
-					grid.add_edge(cell.x + 1, cell.y, z, opening_flag)
-			continue
-		var cell_center: Vector2 = floor_level.ground_layer.map_to_local(cell)
-		var offset: Vector2 = pos - cell_center
-		var half_w: float = IsoMath.HALF_WIDTH
-		var half_h: float = IsoMath.HALF_HEIGHT
-		# Normalize offset to diamond space.
-		# If offset.y > 0 (south), the door is on the south wall -> mark N of cell below.
-		# If offset.y < 0 (north), mark N of this cell.
-		# If offset.x > 0 (east), mark W of cell to the right.
-		# If offset.x < 0 (west), mark W of this cell.
-		if absf(offset.y) >= absf(offset.x):
-			if offset.y >= 0:
-				# South wall -> N edge of cell below.
-				if is_door:
-					grid.add_edge(cell.x, cell.y + 1, z, EdgeGrid.DOOR_N)
-				else:
-					grid.add_edge(cell.x, cell.y + 1, z, EdgeGrid.WINDOW_N)
+		var edge_cell := cell
+		var edge_flag: int
+		if wall_side == Interactable.WallSide.AUTO:
+			var offset: Vector2 = pos - floor_level.ground_layer.map_to_local(cell)
+			if absf(offset.y) >= absf(offset.x):
+				wall_side = Interactable.WallSide.SOUTH if offset.y >= 0.0 else Interactable.WallSide.NORTH
 			else:
-				if is_door:
-					grid.add_edge(cell.x, cell.y, z, EdgeGrid.DOOR_N)
-				else:
-					grid.add_edge(cell.x, cell.y, z, EdgeGrid.WINDOW_N)
-		else:
-			if offset.x >= 0:
-				if is_door:
-					grid.add_edge(cell.x + 1, cell.y, z, EdgeGrid.DOOR_W)
-				else:
-					grid.add_edge(cell.x + 1, cell.y, z, EdgeGrid.WINDOW_W)
-			else:
-				if is_door:
-					grid.add_edge(cell.x, cell.y, z, EdgeGrid.DOOR_W)
-				else:
-					grid.add_edge(cell.x, cell.y, z, EdgeGrid.WINDOW_W)
+				wall_side = Interactable.WallSide.EAST if offset.x >= 0.0 else Interactable.WallSide.WEST
+		match wall_side:
+			Interactable.WallSide.NORTH:
+				edge_flag = EdgeGrid.DOOR_N if is_door else EdgeGrid.WINDOW_N
+			Interactable.WallSide.SOUTH:
+				edge_cell.y += 1
+				edge_flag = EdgeGrid.DOOR_N if is_door else EdgeGrid.WINDOW_N
+			Interactable.WallSide.WEST:
+				edge_flag = EdgeGrid.DOOR_W if is_door else EdgeGrid.WINDOW_W
+			Interactable.WallSide.EAST:
+				edge_cell.x += 1
+				edge_flag = EdgeGrid.DOOR_W if is_door else EdgeGrid.WINDOW_W
+		(child as Interactable).floor_index = z
+		(child as Interactable).configure_edge_state(grid, edge_cell, edge_flag)

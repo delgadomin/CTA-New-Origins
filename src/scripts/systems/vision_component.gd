@@ -9,6 +9,27 @@ extends Node2D
 
 var look_angle: float = 0.0
 var _cone_points: PackedVector2Array = PackedVector2Array()
+var _edge_grid: EdgeGrid
+var _grid_layer: TileMapLayer
+var _edge_floor_index: int = 0
+var _field_of_view: FieldOfView = FieldOfView.new()
+var _last_fov_cell: Vector2i = Vector2i(2147483647, 2147483647)
+
+
+func configure_edge_grid(grid: EdgeGrid, reference_layer: TileMapLayer, floor_index: int) -> void:
+	if _edge_grid != null and _edge_grid.edge_changed.is_connected(_on_edge_grid_changed):
+		_edge_grid.edge_changed.disconnect(_on_edge_grid_changed)
+	_edge_grid = grid
+	_grid_layer = reference_layer
+	_edge_floor_index = floor_index
+	_last_fov_cell = Vector2i(2147483647, 2147483647)
+	if _edge_grid != null:
+		_edge_grid.edge_changed.connect(_on_edge_grid_changed)
+
+
+func _exit_tree() -> void:
+	if _edge_grid != null and _edge_grid.edge_changed.is_connected(_on_edge_grid_changed):
+		_edge_grid.edge_changed.disconnect(_on_edge_grid_changed)
 
 
 func _physics_process(_delta: float) -> void:
@@ -35,6 +56,14 @@ func can_see_point(target_world_pos: Vector2, exclude_rids: Array[RID] = []) -> 
 		var angle_diff: float = absf(wrapf(delta.angle() - look_angle, -PI, PI))
 		if angle_diff > deg_to_rad(fov_degrees * 0.5):
 			return false
+	if _edge_grid != null and _grid_layer != null:
+		var from_cell: Vector2i = _grid_layer.local_to_map(_grid_layer.to_local(global_position))
+		var to_cell: Vector2i = _grid_layer.local_to_map(_grid_layer.to_local(target_world_pos))
+		_update_field_of_view(from_cell)
+		if not _field_of_view.is_visible(to_cell.x, to_cell.y):
+			return false
+		if not has_edge_line_of_sight(from_cell, to_cell):
+			return false
 
 	var space: PhysicsDirectSpaceState2D = get_world_2d().direct_space_state
 	var query: PhysicsRayQueryParameters2D = PhysicsRayQueryParameters2D.create(
@@ -45,6 +74,54 @@ func can_see_point(target_world_pos: Vector2, exclude_rids: Array[RID] = []) -> 
 	)
 	var hit: Dictionary = space.intersect_ray(query)
 	return hit.is_empty()
+
+
+func is_cell_visible(cell: Vector2i) -> bool:
+	if _edge_grid == null or _grid_layer == null:
+		return false
+	var origin: Vector2i = _grid_layer.local_to_map(_grid_layer.to_local(global_position))
+	_update_field_of_view(origin)
+	return _field_of_view.is_visible(cell.x, cell.y)
+
+
+func _update_field_of_view(origin: Vector2i) -> void:
+	if origin == _last_fov_cell or _edge_grid == null:
+		return
+	var radius: int = maxi(1, ceili(vision_range / IsoConfig.TILE_H))
+	_field_of_view.compute(_edge_grid, origin.x, origin.y, radius, _edge_floor_index)
+	_last_fov_cell = origin
+
+
+func _on_edge_grid_changed(cell: Vector2i, changed_floor: int, _mask: int) -> void:
+	if changed_floor == _edge_floor_index:
+		_last_fov_cell = Vector2i(2147483647, 2147483647)
+
+
+func has_edge_line_of_sight(from_cell: Vector2i, to_cell: Vector2i) -> bool:
+	if _edge_grid == null:
+		return true
+	var x: int = from_cell.x
+	var y: int = from_cell.y
+	var dx: int = absi(to_cell.x - from_cell.x)
+	var dy: int = absi(to_cell.y - from_cell.y)
+	var sx: int = 1 if from_cell.x < to_cell.x else -1
+	var sy: int = 1 if from_cell.y < to_cell.y else -1
+	var error: int = dx - dy
+	while x != to_cell.x or y != to_cell.y:
+		var doubled_error: int = error * 2
+		var next_x: int = x
+		var next_y: int = y
+		if doubled_error > -dy:
+			error -= dy
+			next_x += sx
+		if doubled_error < dx:
+			error += dx
+			next_y += sy
+		if _edge_grid.blocks_sight(x, y, next_x, next_y, _edge_floor_index):
+			return false
+		x = next_x
+		y = next_y
+	return true
 
 
 func _update_cone_polygon() -> void:
