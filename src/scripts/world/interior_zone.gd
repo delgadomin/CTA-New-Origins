@@ -4,6 +4,8 @@ extends Area2D
 
 @export var floor_index: int = 0
 @export var roof_target: CanvasItem
+var room_grid: RoomGrid
+var ground_layer: TileMapLayer
 @export var fade_duration: float = 0.2
 
 var _tween: Tween
@@ -20,11 +22,15 @@ func _ready() -> void:
 
 func _on_body_entered(body: Node2D) -> void:
 	if body is PlayerController and body.current_floor == floor_index:
+		if room_grid != null and ground_layer != null:
+			var cell: Vector2i = ground_layer.local_to_map(ground_layer.to_local(body.global_position))
+			if not room_grid.is_interior_world_cell(cell):
+				return
 		_fade_roof(0.0)
 
 
 func _on_body_exited(body: Node2D) -> void:
-	if body is PlayerController:
+	if body is PlayerController and body.current_floor == floor_index:
 		_fade_roof(1.0)
 
 

@@ -12,6 +12,7 @@ var _walls_n: Node2D
 var _walls_w: Node2D
 var _pieces_n: Array[Polygon2D] = []
 var _pieces_w: Array[Polygon2D] = []
+var _cutaway_material: Material
 
 
 func configure(grid: EdgeGrid, reference_layer: TileMapLayer, floor_index: int, sort_parent: Node2D) -> void:
@@ -26,6 +27,9 @@ func configure(grid: EdgeGrid, reference_layer: TileMapLayer, floor_index: int, 
 	_rebuild()
 	if not _grid.edge_changed.is_connected(_on_grid_edge_changed):
 		_grid.edge_changed.connect(_on_grid_edge_changed)
+	if sort_parent.get_parent() is FloorLevel:
+		var level: FloorLevel = sort_parent.get_parent() as FloorLevel
+		set_cutaway_material(level.get_wall_cutaway_material())
 
 
 func dispose() -> void:
@@ -37,6 +41,14 @@ func dispose() -> void:
 func set_edge_walls_visible(enabled: bool) -> void:
 	_walls_n.visible = enabled
 	_walls_w.visible = enabled
+
+
+func set_cutaway_material(material: Material) -> void:
+	_cutaway_material = material
+	_walls_n.material = material
+	_walls_w.material = material
+	for piece: Polygon2D in _pieces_n + _pieces_w:
+		piece.material = material
 
 
 func get_edge_piece_count() -> int:
@@ -107,6 +119,7 @@ func _add_piece(cell: Vector2i, side: int, kind: int) -> void:
 	piece.name = "%s_%d_%d" % [side_name, cell.x, cell.y]
 	piece.texture = texture
 	piece.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	piece.material = _cutaway_material
 	piece.position = sort_anchor
 	piece.z_index = _floor_index * 10
 	piece.add_to_group(side_name)

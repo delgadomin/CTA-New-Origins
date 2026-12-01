@@ -1,0 +1,102 @@
+extends Node
+## K1.4 edge-room classification, roof fading, floor hiding, and wall cutaway integration.
+
+const WORLD_SCENE: PackedScene = preload("res://scenes/world/test_world.tscn")
+
+var _passes: int = 0
+var _failures: int = 0
+
+
+func _ready() -> void:
+	_test_edge_room_flood_fill()
+	await _test_world_integration()
+	print("[TESTS K1.4] %d passed, %d failed" % [_passes, _failures])
+	get_tree().quit(0 if _failures == 0 else 1)
+
+
+func _test_edge_room_flood_fill() -> void:
+	var grid := EdgeGrid.new()
+	for x in range(2, 5):
+		grid.add_edge(x, 2, 0, EdgeGrid.WALL_N)
+		grid.add_edge(x, 5, 0, EdgeGrid.WALL_N)
+	for y in range(2, 5):
+		grid.add_edge(2, y, 0, EdgeGrid.WALL_W)
+		grid.add_edge(5, y, 0, EdgeGrid.WALL_W)
+	grid.remove_edge(3, 5, 0, EdgeGrid.WALL_N)
+	grid.add_edge(3, 5, 0, EdgeGrid.DOOR_N)
+	var structural_changes: Array[int] = [0]
+	grid.edge_structure_changed.connect(func(_cell: Vector2i, _floor: int): structural_changes[0] += 1)
+	var rooms := RoomGrid.new()
+	var bounds := Rect2i(0, 0, 8, 8)
+	rooms.compute_from_edge_grid(grid, bounds, 0)
+	_check(rooms.is_interior_world_cell(Vector2i(3, 3)), "EdgeGrid cerrado clasifica la celda central como interior")
+	_check(not rooms.is_interior_world_cell(Vector2i(3, 1)), "El exterior conectado al borde conserva room_id exterior")
+	grid.set_edge(3, 5, 0, EdgeGrid.DOOR_OPEN_N, true)
+	_check(structural_changes[0] == 0, "Abrir la puerta no solicita reconstruir RoomGrid")
+	rooms.compute_from_edge_grid(grid, bounds, 0)
+	_check(rooms.is_interior_world_cell(Vector2i(3, 3)), "Una puerta abierta mantiene la clasificación estructural de habitación")
+	grid.remove_edge(3, 5, 0, EdgeGrid.DOOR_N)
+	rooms.compute_from_edge_grid(grid, bounds, 0)
+	_check(not rooms.is_interior_world_cell(Vector2i(3, 3)), "Mutación: quitar la arista de puerta conecta la habitación con el exterior")
+
+
+func _test_world_integration() -> void:
+	var world := WORLD_SCENE.instantiate() as Node2D
+	add_child(world)
+	var floor_zero: FloorLevel
+	var floor_one: FloorLevel
+	for _frame in range(900):
+		floor_zero = world.get("_floor_0") as FloorLevel
+		floor_one = world.get("_floor_1") as FloorLevel
+		if floor_zero != null and floor_one != null and floor_zero.room_grid != null and floor_one.room_grid != null:
+			break
+		await get_tree().process_frame
+	_check(floor_zero != null and floor_one != null and floor_zero.room_grid != null, "TestWorld conecta RoomGrid a las dos plantas")
+	if floor_zero == null or floor_one == null or floor_zero.room_grid == null:
+		world.queue_free()
+		return
+	var house_inside := Vector2i(3, -3)
+	_check(floor_zero.room_grid.is_interior_world_cell(house_inside), "RoomGrid reconoce el interior de la casa real")
+	_check(not floor_zero.room_grid.is_interior_world_cell(Vector2i(0, 0)), "RoomGrid reconoce el exterior de la plaza")
+
+	var player: PlayerController = world.get_player()
+	var roof: TileMapLayer = floor_one.roof_layer
+	player.current_floor = 0
+	player.global_position = floor_zero.ground_layer.to_global(floor_zero.ground_layer.map_to_local(house_inside))
+	player.velocity = Vector2.ZERO
+	await get_tree().physics_frame
+	for _frame in range(18):
+		await get_tree().process_frame
+	_check(roof.modulate.a < 0.05, "Entrar en una habitación de planta baja desvanece el tejado superior")
+	player.global_position = floor_zero.ground_layer.to_global(floor_zero.ground_layer.map_to_local(Vector2i(0, 0)))
+	await get_tree().physics_frame
+	for _frame in range(18):
+		await get_tree().process_frame
+	await get_tree().create_timer(0.3).timeout
+	_check(roof.modulate.a > 0.95, "Salir de la habitación restaura la opacidad del tejado (alpha=%.3f)" % roof.modulate.a)
+
+	var manager: FloorManager = world.get_node("FloorManager") as FloorManager
+	_check(not floor_one.ground_layer.visible and not floor_one.y_sort_root.visible, "El contenido de la planta superior queda oculto en planta baja")
+	_check(floor_one.roof_layer.visible, "El tejado superior permanece visible para poder fundirse al entrar")
+	manager.switch_player_to_floor(1, player.global_position)
+	_check(floor_one.ground_layer.visible and floor_one.y_sort_root.visible, "El contenido de la planta superior se muestra al subir")
+	manager.switch_player_to_floor(0, player.global_position)
+
+	world.call("set_edge_walls_enabled", true)
+	await get_tree().process_frame
+	var walls_n := floor_zero.y_sort_root.get_node("WallsN") as CanvasItem
+	var walls_w := floor_zero.y_sort_root.get_node("WallsW") as CanvasItem
+	_check(walls_n.material is ShaderMaterial and walls_w.material is ShaderMaterial, "WallsN/W reciben el shader cutaway en modo aristas")
+	var edge_sprite := walls_w.get_child(0) as CanvasItem if walls_w.get_child_count() > 0 else null
+	_check(edge_sprite != null and edge_sprite.material == floor_zero.walls_layer.material, "Cada sprite de arista comparte el cutaway de los muros legacy")
+	world.queue_free()
+	await get_tree().process_frame
+
+
+func _check(condition: bool, message: String) -> void:
+	if condition:
+		_passes += 1
+		print("PASS: ", message)
+	else:
+		_failures += 1
+		push_error("FAIL: " + message)

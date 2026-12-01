@@ -1,6 +1,7 @@
 class_name EdgeGrid
 extends RefCounted
 signal edge_changed(cell: Vector2i, floor_index: int, mask: int)
+signal edge_structure_changed(cell: Vector2i, floor_index: int)
 ## Stores wall edges per cell/plant as a bitmask.
 ##
 ## Bitmask layout (per cell, per floor):
@@ -34,6 +35,7 @@ const DOOR_OPEN_N: int = 1 << 12
 const DOOR_OPEN_W: int = 1 << 13
 const WINDOW_OPEN_N: int = 1 << 14
 const WINDOW_OPEN_W: int = 1 << 15
+const STRUCTURAL_EDGE_MASK: int = WALL_N | WALL_W | DOOR_N | WINDOW_N | DOOR_W | WINDOW_W
 
 var _cells: Dictionary = {}  # Vector3i (x,y,z) -> int bitmask
 var _manual_cells: Dictionary = {} # Edges not owned by a replaceable source.
@@ -97,6 +99,8 @@ func _recompute_cell(key: Vector3i) -> void:
 	else:
 		_cells[key] = combined
 	edge_changed.emit(Vector2i(key.x, key.y), key.z, combined)
+	if (previous_mask & STRUCTURAL_EDGE_MASK) != (combined & STRUCTURAL_EDGE_MASK):
+		edge_structure_changed.emit(Vector2i(key.x, key.y), key.z)
 
 
 func set_edge(x: int, y: int, z: int, flag: int, enabled: bool = true) -> void:
@@ -240,14 +244,14 @@ func has_window_west(x: int, y: int, z: int = 0) -> bool:
 
 
 func clear() -> void:
-	var affected: Array[Vector3i] = []
-	for key: Vector3i in _cells:
-		affected.append(key)
+	var affected: Dictionary = _cells.duplicate()
 	_cells.clear()
 	_manual_cells.clear()
 	_edge_sources.clear()
 	for key: Vector3i in affected:
 		edge_changed.emit(Vector2i(key.x, key.y), key.z, 0)
+		if (int(affected[key]) & STRUCTURAL_EDGE_MASK) != 0:
+			edge_structure_changed.emit(Vector2i(key.x, key.y), key.z)
 
 
 func serialize() -> Dictionary:

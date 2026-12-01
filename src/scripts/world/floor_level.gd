@@ -13,8 +13,10 @@ var ground_layer: TileMapLayer
 var y_sort_root: Node2D
 var walls_layer: TileMapLayer
 var roof_layer: TileMapLayer
+var room_grid: RoomGrid
 var edge_collision_mode: bool = false
 var _is_active_floor: bool = false
+var room_grid_bounds: Rect2i = Rect2i()
 
 var _wall_shader_mat: ShaderMaterial
 
@@ -74,8 +76,19 @@ func setup_layers(tileset: TileSet, cutaway_shader: Shader) -> void:
 func set_active_floor(active_floor: int) -> void:
 	var is_current: bool = (floor_index == active_floor)
 	_is_active_floor = is_current
-	visible = (floor_index <= active_floor)
-	modulate = Color.WHITE if is_current else Color(0.55, 0.58, 0.65, 1.0)
+	visible = true
+	var floor_contents_visible: bool = floor_index <= active_floor
+	var show_roof: bool = floor_index >= active_floor
+	var floor_tint: Color = Color.WHITE if is_current else Color(0.55, 0.58, 0.65, 1.0)
+	if ground_layer != null:
+		ground_layer.visible = floor_contents_visible
+		ground_layer.modulate = floor_tint
+	if y_sort_root != null:
+		y_sort_root.visible = floor_contents_visible
+		y_sort_root.modulate = floor_tint
+	if roof_layer != null:
+		roof_layer.visible = show_roof
+		roof_layer.modulate = Color.WHITE
 
 	if walls_layer != null:
 		walls_layer.collision_enabled = is_current and not edge_collision_mode
@@ -104,6 +117,27 @@ func update_player_cutaway(player_world_pos: Vector2) -> void:
 		_wall_shader_mat.set_shader_parameter("player_world_pos", player_world_pos)
 
 
+func rebuild_room_grid(edge_grid: EdgeGrid, bounds: Rect2i = Rect2i()) -> void:
+	if ground_layer == null:
+		return
+	StartupProfiler.mark("room_grid_floor_%d_start" % floor_index)
+	room_grid_bounds = bounds if bounds.size != Vector2i.ZERO else ground_layer.get_used_rect().grow(2)
+	room_grid = RoomGrid.new()
+	room_grid.compute_from_edge_grid(edge_grid, room_grid_bounds, floor_index)
+	StartupProfiler.mark("room_grid_floor_%d_ready" % floor_index)
+
+
+func is_interior_world_pos(world_pos: Vector2) -> bool:
+	if room_grid == null or ground_layer == null:
+		return false
+	var local_cell: Vector2i = ground_layer.local_to_map(ground_layer.to_local(world_pos))
+	return room_grid.is_interior_world_cell(local_cell)
+
+
+func get_wall_cutaway_material() -> ShaderMaterial:
+	return _wall_shader_mat
+
+
 func set_macro_enabled(enabled: bool) -> void:
 	if ground_layer == null:
 		return
@@ -125,4 +159,3 @@ func set_macro_enabled(enabled: bool) -> void:
 			ground_layer.material = mat
 	else:
 		ground_layer.material = null
-

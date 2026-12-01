@@ -24,6 +24,7 @@ var _edge_collision_layers: Array[RefCounted] = []
 var _edge_pathfinders: Array[RefCounted] = []
 var _edge_walls_enabled: bool = false
 var _last_active_floor: int = -1
+var _room_grid_refresh_queued: bool = false
 
 @onready var _floor_manager: FloorManager = $FloorManager
 @onready var _chunk_streamer: ChunkStreamer = $ChunkStreamer
@@ -98,6 +99,8 @@ func _ready() -> void:
 	LegacyWallAdapter.convert_doors_and_windows(_floor_0.y_sort_root, _edge_grid, _floor_0, 0)
 	LegacyWallAdapter.convert(_floor_1.walls_layer, _edge_grid, 1, [_floor_1.roof_layer])
 	LegacyWallAdapter.convert_doors_and_windows(_floor_1.y_sort_root, _edge_grid, _floor_1, 1)
+	_rebuild_room_grids()
+	_edge_grid.edge_structure_changed.connect(_on_edge_grid_room_data_changed)
 	for level: FloorLevel in [_floor_0, _floor_1]:
 		var renderer: RefCounted = WALL_EDGE_RENDERER_SCRIPT.new() as RefCounted
 		renderer.configure(_edge_grid, level.ground_layer, level.floor_index, level.y_sort_root)
@@ -179,9 +182,50 @@ func _on_streamed_chunk_walls_changed(_chunk_coords: Vector2i) -> void:
 	# Rebuild only the adapter-owned compatibility contribution. Direct generator
 	# and streamed OSM edges remain independently owned in EdgeGrid.
 	LegacyWallAdapter.convert(_floor_0.walls_layer, _edge_grid, 0, [_floor_0.roof_layer, _floor_1.roof_layer])
+	_queue_room_grid_refresh()
 	for i in range(_edge_pathfinders.size()):
 		var level: FloorLevel = _floor_0 if i == 0 else _floor_1
 		_edge_pathfinders[i].call("extend_bounds", level.ground_layer.get_used_rect().grow(1))
+
+
+func _create_interior_zone(level: FloorLevel, footprint: Rect2i, roof_target: CanvasItem, zone_name: String) -> void:
+	var zone: InteriorZone = InteriorZone.new()
+	zone.name = zone_name
+	zone.floor_index = level.floor_index
+	zone.roof_target = roof_target
+	zone.ground_layer = level.ground_layer
+	var polygon: CollisionPolygon2D = CollisionPolygon2D.new()
+	var max_x: int = footprint.end.x - 1
+	var max_y: int = footprint.end.y - 1
+	var tl: Vector2 = level.ground_layer.map_to_local(footprint.position) + Vector2(0.0, -IsoMath.HALF_HEIGHT)
+	var tr: Vector2 = level.ground_layer.map_to_local(Vector2i(max_x, footprint.position.y)) + Vector2(IsoMath.HALF_WIDTH, 0.0)
+	var br: Vector2 = level.ground_layer.map_to_local(Vector2i(max_x, max_y)) + Vector2(0.0, IsoMath.HALF_HEIGHT)
+	var bl: Vector2 = level.ground_layer.map_to_local(Vector2i(footprint.position.x, max_y)) + Vector2(-IsoMath.HALF_WIDTH, 0.0)
+	polygon.polygon = PackedVector2Array([tl, tr, br, bl])
+	zone.add_child(polygon)
+	level.add_child(zone)
+
+
+func _queue_room_grid_refresh() -> void:
+	if _room_grid_refresh_queued:
+		return
+	_room_grid_refresh_queued = true
+	call_deferred("_rebuild_room_grids")
+
+
+func _on_edge_grid_room_data_changed(_cell: Vector2i, _floor_index: int, _mask: int) -> void:
+	_queue_room_grid_refresh()
+
+
+func _rebuild_room_grids() -> void:
+	_room_grid_refresh_queued = false
+	if _edge_grid == null or _floor_0 == null or _floor_1 == null:
+		return
+	for level: FloorLevel in [_floor_0, _floor_1]:
+		level.rebuild_room_grid(_edge_grid)
+		for child: Node in level.get_children():
+			if child is InteriorZone:
+				(child as InteriorZone).room_grid = level.room_grid
 
 
 func _spawn_street_lamps() -> void:
@@ -277,17 +321,9 @@ func _build_two_story_house() -> void:
 	_floor_1.y_sort_root.add_child(stairs_down)
 
 	# InteriorZone for Floor 1 roof hiding
-	var zone: InteriorZone = InteriorZone.new()
-	zone.floor_index = 1
-	zone.roof_target = _floor_1.roof_layer
-	var poly_shape: CollisionPolygon2D = CollisionPolygon2D.new()
-	var tl: Vector2 = _floor_1.ground_layer.map_to_local(Vector2i(min_x, min_y)) + Vector2(0.0, -IsoMath.HALF_HEIGHT)
-	var tr: Vector2 = _floor_1.ground_layer.map_to_local(Vector2i(max_x, min_y)) + Vector2(IsoMath.HALF_WIDTH, 0.0)
-	var br: Vector2 = _floor_1.ground_layer.map_to_local(Vector2i(max_x, max_y)) + Vector2(0.0, IsoMath.HALF_HEIGHT)
-	var bl: Vector2 = _floor_1.ground_layer.map_to_local(Vector2i(min_x, max_y)) + Vector2(-IsoMath.HALF_WIDTH, 0.0)
-	poly_shape.polygon = PackedVector2Array([tl, tr, br, bl])
-	zone.add_child(poly_shape)
-	_floor_1.add_child(zone)
+	var house_rect := Rect2i(Vector2i(min_x, min_y), Vector2i(max_x - min_x + 1, max_y - min_y + 1))
+	_create_interior_zone(_floor_1, house_rect, _floor_1.roof_layer, "HouseUpperZone")
+	_create_interior_zone(_floor_0, house_rect, _floor_1.roof_layer, "HouseGroundZone")
 
 	# Procedural interior partitioning and furniture for both floors
 	var house_interior: Rect2i = Rect2i(min_x + 1, min_y + 1, (max_x - min_x) - 1, (max_y - min_y) - 1)
@@ -323,17 +359,8 @@ func _build_fictional_bar() -> void:
 	bar_door.position = _floor_0.ground_layer.map_to_local(Vector2i(max_x, -2))
 	_floor_0.y_sort_root.add_child(bar_door)
 
-	var bar_zone: InteriorZone = InteriorZone.new()
-	bar_zone.floor_index = 0
-	bar_zone.roof_target = _floor_0.roof_layer
-	var poly_shape: CollisionPolygon2D = CollisionPolygon2D.new()
-	var tl: Vector2 = _floor_0.ground_layer.map_to_local(Vector2i(min_x, min_y)) + Vector2(0.0, -IsoMath.HALF_HEIGHT)
-	var tr: Vector2 = _floor_0.ground_layer.map_to_local(Vector2i(max_x, min_y)) + Vector2(IsoMath.HALF_WIDTH, 0.0)
-	var br: Vector2 = _floor_0.ground_layer.map_to_local(Vector2i(max_x, max_y)) + Vector2(0.0, IsoMath.HALF_HEIGHT)
-	var bl: Vector2 = _floor_0.ground_layer.map_to_local(Vector2i(min_x, max_y)) + Vector2(-IsoMath.HALF_WIDTH, 0.0)
-	poly_shape.polygon = PackedVector2Array([tl, tr, br, bl])
-	bar_zone.add_child(poly_shape)
-	_floor_0.add_child(bar_zone)
+	var bar_rect := Rect2i(Vector2i(min_x, min_y), Vector2i(max_x - min_x + 1, max_y - min_y + 1))
+	_create_interior_zone(_floor_0, bar_rect, _floor_0.roof_layer, "BarInteriorZone")
 
 	var bar_interior: Rect2i = Rect2i(min_x + 1, min_y + 1, (max_x - min_x) - 1, (max_y - min_y) - 1)
 	InteriorGenerator.populate_floor(_floor_0, bar_interior, InteriorGenerator.BuildingType.BAR, [Vector2i(max_x - 1, -2)])

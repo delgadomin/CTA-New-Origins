@@ -143,7 +143,7 @@ func _update_debug_hud() -> void:
 	if _world != null and _world.has_method("get_wall_rendering_mode"):
 		wall_mode = _world.get_wall_rendering_mode()
 	var collision_mode: String = "EdgeCollision" if wall_mode == "aristas" else "LegacyCollision"
-	var systems: String = "GroundTextures: ON | EdgeGrid: ON (F3+6)\nWalls: %s (7) | Movement: %s | Path: AStar2D\nLOS: EdgeGrid + occluders | RoomGrid: OFF | LightGrid: OFF\nCharacterViewport: OFF | PostFX: OFF | New HUD: OFF" % [wall_mode, collision_mode]
+	var systems: String = "GroundTextures: ON | EdgeGrid: ON (F3+6)\nWalls: %s (7) | Movement: %s | Path: AStar2D\nLOS: EdgeGrid + occluders | RoomGrid: ON | LightGrid: OFF\nCharacterViewport: OFF | PostFX: OFF | New HUD: OFF" % [wall_mode, collision_mode]
 	var dbg: String = "macro=%s sobredib=%s details=%s colorvar=%s" % [
 		"ON" if VisualDebug.macro_enabled else "OFF",
 		"ON" if VisualDebug.sobredibujado_enabled else "OFF",

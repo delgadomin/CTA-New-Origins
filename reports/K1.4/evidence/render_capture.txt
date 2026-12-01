@@ -1,0 +1,81 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.341 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 5070
+ERROR: Condition "hr != ((HRESULT)0x00000000)" is true. Returning: ERR_CANT_OPEN
+   at: audio_device_init (drivers/wasapi/audio_driver_wasapi.cpp:275)
+ERROR: WASAPI: init_output_device error.
+   at: init (drivers/wasapi/audio_driver_wasapi.cpp:600)
+WARNING: All audio drivers failed, falling back to the dummy driver.
+   at: initialize (servers/audio/audio_server.cpp:258)
+
+[ScreenshotHelper] Captura habilitada -> C:\Users\PC\Documents\Codex\CTA-New-Origins\src\.godot\k14_visual.png
+[StartupProfiler] engine_ready                                 0.00 ms (delta     0.00 ms)
+[StartupProfiler] test_world_ready_start                     912.51 ms (delta   912.51 ms)
+[StartupProfiler] tileset_created                           1044.49 ms (delta   131.98 ms)
+[StartupProfiler] floor_0_setup_start                       1045.10 ms (delta     0.62 ms)
+[StartupProfiler] floor0_setup                              1065.24 ms (delta    20.14 ms)
+[StartupProfiler] floor_1_setup_start                       1065.41 ms (delta     0.17 ms)
+[StartupProfiler] floor1_setup                              1065.55 ms (delta     0.14 ms)
+[StartupProfiler] floor_0_setup_done                        1134.91 ms (delta    69.36 ms)
+[StartupProfiler] floor_1_setup_done                        1135.03 ms (delta     0.13 ms)
+[StartupProfiler] test_world_ready_done                     1158.37 ms (delta    23.33 ms)
+[StartupProfiler] room_grid_floor_0_start                   1159.77 ms (delta     1.40 ms)
+[StartupProfiler] room_grid_floor_0_ready                   1177.16 ms (delta    17.40 ms)
+[StartupProfiler] room_grid_floor_1_start                   1177.26 ms (delta     0.10 ms)
+[StartupProfiler] room_grid_floor_1_ready                   1177.47 ms (delta     0.21 ms)
+[StartupProfiler] wall_texture_cache_hit                    1180.47 ms (delta     3.00 ms)
+[StartupProfiler] wall_texture_cache_hit                    1181.30 ms (delta     0.83 ms)
+[StartupProfiler] wall_texture_cache_hit                    1182.57 ms (delta     1.27 ms)
+[StartupProfiler] wall_texture_cache_hit                    1183.70 ms (delta     1.13 ms)
+[StartupProfiler] wall_texture_cache_hit                    1184.51 ms (delta     0.80 ms)
+[WallMode] aristas pieces=68
+===== EDGE DUMP v2: CASA top-left=(0, -6) =====
+--- ANTES (legacy): # muro, . suelo, espacio exterior; D/V = nodos puerta/ventana ---
+                           
+   #  #  #  #  #  #        
+   #              #        
+   #              #        
+   #              #        
+   #  #  D  #  V  #        
+                           
+--- DESPUES (EdgeGrid): cada celda 3 chars [W-edge][cell][N-edge], W/N=pared, D/V=puerta/ventana, .=sin arista ---
+                           
+ .  .  .  .  .  .  .  .  . 
+   ------------------      
+ . |#  #  #  #  #  # |.  . 
+                           
+ . |#  .  .  .  .  # |.  . 
+                           
+ . |#  .  .  .  .  # |.  . 
+                           
+ . |#  .  .  .  .  # |.  . 
+                           
+ . |#  #  .  #  .  # |.  . 
+   ------=D=---=V=---      
+ .  .  .  .  .  .  .  .  . 
+===== END DUMP =====
+===== EDGE DUMP v2: BAR top-left=(-13, -6) =====
+--- ANTES (legacy): # muro, . suelo, espacio exterior; D/V = nodos puerta/ventana ---
+                     
+   #  #  #  #  #  #  
+   #              #  
+   #              #  
+   #              D  
+   #              #  
+   #  #  #  #  #  #  
+--- DESPUES (EdgeGrid): cada celda 3 chars [W-edge][cell][N-edge], W/N=pared, D/V=puerta/ventana, .=sin arista ---
+                     
+ .  .  .  .  .  .  . 
+   ------------------
+ . |#  #  #  #  #  # 
+                     
+ . |#  .  .  .  .  # 
+                     
+ . |#  .  .  .  .  # 
+                     
+ . |#  .  .  .  .  . 
+                     
+ . |#  .  .  .  .  # 
+                     
+ . |#  #  #  #  #  # 
+===== END DUMP =====
+[ScreenshotHelper] Guardado: C:\Users\PC\Documents\Codex\CTA-New-Origins\src\.godot\k14_visual.png
