@@ -124,7 +124,6 @@ static func convert_doors_and_windows(parent: Node, grid: EdgeGrid, floor_level:
 			continue
 		var pos: Vector2 = (child as Node2D).global_position
 		var cell: Vector2i = floor_level.ground_layer.local_to_map(floor_level.ground_layer.to_local(pos))
-		# Determine which side: compare position to cell center.
 		var cell_center: Vector2 = floor_level.ground_layer.map_to_local(cell)
 		var offset: Vector2 = pos - cell_center
 		var half_w: float = IsoMath.HALF_WIDTH

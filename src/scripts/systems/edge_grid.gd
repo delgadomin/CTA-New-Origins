@@ -68,22 +68,38 @@ func is_blocked(x1: int, y1: int, x2: int, y2: int, z: int = 0) -> bool:
 	var dy: int = y2 - y1
 	# Moving north (decreasing y): check north wall of source cell.
 	if dx == 0 and dy == -1:
-		if has_wall_north(x1, y1, z) and not has_door_north(x1, y1, z):
+		if has_wall_north(x1, y1, z):
+			return true
+		if has_door_north(x1, y1, z):
+			return true
+		if has_window_north(x1, y1, z):
 			return true
 		return false
 	# Moving south (increasing y): check north wall of destination cell.
 	if dx == 0 and dy == 1:
-		if has_wall_north(x2, y2, z) and not has_door_north(x2, y2, z):
+		if has_wall_north(x2, y2, z):
+			return true
+		if has_door_north(x2, y2, z):
+			return true
+		if has_window_north(x2, y2, z):
 			return true
 		return false
 	# Moving west (decreasing x): check west wall of source cell.
 	if dx == -1 and dy == 0:
-		if has_wall_west(x1, y1, z) and not has_door_west(x1, y1, z):
+		if has_wall_west(x1, y1, z):
+			return true
+		if has_door_west(x1, y1, z):
+			return true
+		if has_window_west(x1, y1, z):
 			return true
 		return false
 	# Moving east (increasing x): check west wall of destination cell.
 	if dx == 1 and dy == 0:
-		if has_wall_west(x2, y2, z) and not has_door_west(x2, y2, z):
+		if has_wall_west(x2, y2, z):
+			return true
+		if has_door_west(x2, y2, z):
+			return true
+		if has_window_west(x2, y2, z):
 			return true
 		return false
 	# Diagonal or same cell: not blocked by single edge (handled by caller).

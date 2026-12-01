@@ -32,8 +32,8 @@ func _test_watertightness() -> void:
 
 	# Access edge_grid via a property if exposed; otherwise skip.
 	var grid: EdgeGrid = null
-	if "edge_grid" in tw and tw.edge_grid != null:
-		grid = tw.edge_grid
+	if "_edge_grid" in tw and tw._edge_grid != null:
+		grid = tw._edge_grid
 	_check(grid != null, "EdgeGrid disponible en TestWorld")
 	if grid == null:
 		tw.queue_free()
@@ -70,7 +70,7 @@ func _test_watertightness() -> void:
 
 	# Count edges by type.
 	var counts: Dictionary = {"N": 0, "W": 0, "doorN": 0, "doorW": 0, "winN": 0, "winW": 0}
-	for y in range(-6, 0):
+	for y in range(-6, 1):
 		for x in range(0, 8):
 			var m: int = grid.get_edges(x, y, 0)
 			if m & EdgeGrid.WALL_N:
