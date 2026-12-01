@@ -93,15 +93,11 @@ func _load_chunk(cc: Vector2i) -> void:
 				kind = _fallback_tile_kind(wx, wy)
 
 			match kind:
-				"asphalt":
-					_ground_layer.set_cell(world_tile, IsoTileSetFactory.SOURCE_EXTERIOR, IsoTileSetFactory.TILE_ASPHALT)
-				"grass":
-					_ground_layer.set_cell(world_tile, IsoTileSetFactory.SOURCE_EXTERIOR, IsoTileSetFactory.TILE_GRASS)
 				"wall":
-					_ground_layer.set_cell(world_tile, IsoTileSetFactory.SOURCE_EXTERIOR, IsoTileSetFactory.TILE_SIDEWALK)
+					GroundPainter.paint(_ground_layer, world_tile, "sidewalk")
 					_walls_layer.set_cell(world_tile, IsoTileSetFactory.SOURCE_EXTERIOR, IsoTileSetFactory.TILE_WALL)
 				_:
-					_ground_layer.set_cell(world_tile, IsoTileSetFactory.SOURCE_EXTERIOR, IsoTileSetFactory.TILE_SIDEWALK)
+					GroundPainter.paint(_ground_layer, world_tile, GroundPainter.kind_to_material(kind))
 
 	_loaded_chunks[cc] = true
 	chunk_loaded.emit(cc)
