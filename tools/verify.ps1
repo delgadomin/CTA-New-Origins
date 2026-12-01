@@ -1,5 +1,5 @@
 param(
-    [string]$RepoRoot = "C:\Users\cerbe\.gemini\antigravity\scratch\CTA-New-Origins",
+    [string]$RepoRoot = (Split-Path -Parent $PSScriptRoot),
     [string]$Godot = "C:\Godot\Godot_v4.7.2-stable_win64_console.exe"
 )
 $src = Join-Path $RepoRoot "src"
@@ -11,7 +11,8 @@ $runners = @(
     "phaseF_test_runner","phaseG_test_runner","phaseH_test_runner",
     "phaseI_test_runner","phaseJ_test_runner",
     "phaseK1_3a_test_runner","phaseK1_3a_bis_test_runner",
-    "phaseK1_3a_ter_test_runner","phaseK1_3b_test_runner","phaseK1_3c_test_runner","T0_keys_test_runner"
+    "phaseK1_3a_ter_test_runner","phaseK1_3b_test_runner","phaseK1_3c_test_runner",
+    "phaseK1_3e_test_runner","T0_keys_test_runner"
 )
 $fail = 0
 foreach ($r in $runners) {

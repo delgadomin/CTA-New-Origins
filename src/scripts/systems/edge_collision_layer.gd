@@ -4,6 +4,7 @@ extends RefCounted
 
 var _grid: EdgeGrid
 var _reference_layer: TileMapLayer
+var _parent: Node2D
 var _floor_index: int = 0
 var _bodies: Array[StaticBody2D] = []
 var _north_shapes: Dictionary = {}
@@ -14,6 +15,7 @@ var _enabled: bool = false
 func configure(grid: EdgeGrid, reference_layer: TileMapLayer, floor_index: int, parent: Node2D) -> void:
 	_grid = grid
 	_reference_layer = reference_layer
+	_parent = parent
 	_floor_index = floor_index
 	if _grid == null or _reference_layer == null or parent == null:
 		return
@@ -22,10 +24,8 @@ func configure(grid: EdgeGrid, reference_layer: TileMapLayer, floor_index: int, 
 		for x in range(used.position.x, used.end.x):
 			var cell := Vector2i(x, y)
 			var mask: int = _grid.get_edges(x, y, _floor_index)
-			if (mask & (EdgeGrid.WALL_N | EdgeGrid.DOOR_N | EdgeGrid.WINDOW_N)) != 0:
-				_north_shapes[cell] = _add_collider(parent, cell, Vector2(0.0, -IsoConfig.HALF_H), Vector2(IsoConfig.HALF_W, 0.0), "N")
-			if (mask & (EdgeGrid.WALL_W | EdgeGrid.DOOR_W | EdgeGrid.WINDOW_W)) != 0:
-				_west_shapes[cell] = _add_collider(parent, cell, Vector2(-IsoConfig.HALF_W, 0.0), Vector2(0.0, -IsoConfig.HALF_H), "W")
+			_ensure_edge_shape(cell, "N", mask)
+			_ensure_edge_shape(cell, "W", mask)
 	_grid.edge_changed.connect(_on_edge_changed)
 	set_enabled(false)
 
@@ -50,6 +50,7 @@ func dispose() -> void:
 	_bodies.clear()
 	_grid = null
 	_reference_layer = null
+	_parent = null
 
 
 func get_collider_count() -> int:
@@ -79,13 +80,42 @@ func _add_collider(parent: Node2D, cell: Vector2i, start: Vector2, finish: Vecto
 	return shape
 
 
-func _on_edge_changed(cell: Vector2i, floor_index: int, _mask: int) -> void:
+func _on_edge_changed(cell: Vector2i, floor_index: int, mask: int) -> void:
 	if floor_index != _floor_index:
 		return
-	if _north_shapes.has(cell):
-		_update_shape_enabled(_north_shapes[cell], _edge_blocks(cell, "N"))
-	if _west_shapes.has(cell):
-		_update_shape_enabled(_west_shapes[cell], _edge_blocks(cell, "W"))
+	_ensure_edge_shape(cell, "N", mask)
+	_ensure_edge_shape(cell, "W", mask)
+
+
+func _ensure_edge_shape(cell: Vector2i, side: String, mask: int) -> void:
+	var flags: int = EdgeGrid.WALL_N | EdgeGrid.DOOR_N | EdgeGrid.WINDOW_N
+	var shapes: Dictionary = _north_shapes
+	var start: Vector2 = Vector2(0.0, -IsoConfig.HALF_H)
+	var finish: Vector2 = Vector2(IsoConfig.HALF_W, 0.0)
+	if side == "W":
+		flags = EdgeGrid.WALL_W | EdgeGrid.DOOR_W | EdgeGrid.WINDOW_W
+		shapes = _west_shapes
+		start = Vector2(-IsoConfig.HALF_W, 0.0)
+		finish = Vector2(0.0, -IsoConfig.HALF_H)
+	var has_edge: bool = (mask & flags) != 0
+	if has_edge and not shapes.has(cell):
+		shapes[cell] = _add_collider(_parent, cell, start, finish, side)
+	if shapes.has(cell):
+		if has_edge:
+			_update_shape_enabled(shapes[cell], _edge_blocks(cell, side))
+		else:
+			_remove_collider(cell, side, shapes)
+
+
+func _remove_collider(cell: Vector2i, side: String, shapes: Dictionary) -> void:
+	var shape: CollisionShape2D = shapes[cell]
+	var body: StaticBody2D = shape.get_parent() as StaticBody2D
+	if body != null:
+		if body.get_parent() != null:
+			body.get_parent().remove_child(body)
+		body.queue_free()
+		_bodies.erase(body)
+	shapes.erase(cell)
 
 
 func _edge_blocks(cell: Vector2i, side: String) -> bool:
@@ -96,4 +126,3 @@ func _edge_blocks(cell: Vector2i, side: String) -> bool:
 
 func _update_shape_enabled(shape: CollisionShape2D, blocked: bool) -> void:
 	shape.set_deferred("disabled", not _enabled or not blocked)
-

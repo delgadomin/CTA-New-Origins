@@ -10,6 +10,7 @@
 - use_texture_padding es propiedad de TileSetAtlasSource (no de TileSet) y es true por defecto. Verificar API antes de afirmar que "no existe".
 - Las aristas S/E de un edificio son la arista N de la celda (x,y+1) y la arista W de la celda (x+1,y) del exterior. Un contorno doble indica fallo. Los tabiques reciben UNA arista.
 - Las cachés deben invalidarse con cualquier parámetro que cambie los píxeles, incluidos los interruptores de depuración.
+- Las contribuciones dinámicas a EdgeGrid deben tener dueño (fuente identificada): al descargar un chunk, reemplazar o retirar solo esa fuente, sin copiar bits agregados al estado manual ni borrar una arista coincidente de otro sistema.
 
 ## Escena y flujo
 - La escena principal es main_menu.tscn: una captura debe abrir main.tscn directamente.

@@ -36,6 +36,8 @@ const WINDOW_OPEN_N: int = 1 << 14
 const WINDOW_OPEN_W: int = 1 << 15
 
 var _cells: Dictionary = {}  # Vector3i (x,y,z) -> int bitmask
+var _manual_cells: Dictionary = {} # Edges not owned by a replaceable source.
+var _edge_sources: Dictionary = {} # StringName -> Dictionary[Vector3i, int]
 
 
 func _key(x: int, y: int, z: int) -> Vector3i:
@@ -47,10 +49,54 @@ func get_edges(x: int, y: int, z: int = 0) -> int:
 
 
 func set_edges(x: int, y: int, z: int, mask: int) -> void:
-	if get_edges(x, y, z) == mask:
+	var key: Vector3i = _key(x, y, z)
+	if int(_manual_cells.get(key, 0)) == mask:
 		return
-	_cells[_key(x, y, z)] = mask
-	edge_changed.emit(Vector2i(x, y), z, mask)
+	if mask == 0:
+		_manual_cells.erase(key)
+	else:
+		_manual_cells[key] = mask
+	_recompute_cell(key)
+
+
+## Replaces every edge contributed by a named source without touching other data.
+func replace_edge_source(source_id: StringName, source_edges: Dictionary) -> void:
+	var affected: Dictionary = {}
+	var previous: Dictionary = _edge_sources.get(source_id, {})
+	for key: Vector3i in previous:
+		affected[key] = true
+	var replacement: Dictionary = {}
+	for key: Vector3i in source_edges:
+		var mask: int = int(source_edges[key])
+		if mask != 0:
+			replacement[key] = mask
+			affected[key] = true
+	_edge_sources[source_id] = replacement
+	for key: Vector3i in affected:
+		_recompute_cell(key)
+
+
+func remove_edge_source(source_id: StringName) -> void:
+	if not _edge_sources.has(source_id):
+		return
+	var affected: Dictionary = _edge_sources[source_id]
+	_edge_sources.erase(source_id)
+	for key: Vector3i in affected:
+		_recompute_cell(key)
+
+
+func _recompute_cell(key: Vector3i) -> void:
+	var previous_mask: int = get_edges(key.x, key.y, key.z)
+	var combined: int = int(_manual_cells.get(key, 0))
+	for source_edges: Dictionary in _edge_sources.values():
+		combined |= int(source_edges.get(key, 0))
+	if previous_mask == combined:
+		return
+	if combined == 0:
+		_cells.erase(key)
+	else:
+		_cells[key] = combined
+	edge_changed.emit(Vector2i(key.x, key.y), key.z, combined)
 
 
 func set_edge(x: int, y: int, z: int, flag: int, enabled: bool = true) -> void:
@@ -61,13 +107,15 @@ func set_edge(x: int, y: int, z: int, flag: int, enabled: bool = true) -> void:
 
 
 func add_edge(x: int, y: int, z: int, flag: int) -> void:
-	var m: int = get_edges(x, y, z)
+	var key: Vector3i = _key(x, y, z)
+	var m: int = int(_manual_cells.get(key, 0))
 	m |= flag
 	set_edges(x, y, z, m)
 
 
 func remove_edge(x: int, y: int, z: int, flag: int) -> void:
-	var m: int = get_edges(x, y, z)
+	var key: Vector3i = _key(x, y, z)
+	var m: int = int(_manual_cells.get(key, 0))
 	m &= ~flag
 	set_edges(x, y, z, m)
 
@@ -192,7 +240,14 @@ func has_window_west(x: int, y: int, z: int = 0) -> bool:
 
 
 func clear() -> void:
+	var affected: Array[Vector3i] = []
+	for key: Vector3i in _cells:
+		affected.append(key)
 	_cells.clear()
+	_manual_cells.clear()
+	_edge_sources.clear()
+	for key: Vector3i in affected:
+		edge_changed.emit(Vector2i(key.x, key.y), key.z, 0)
 
 
 func serialize() -> Dictionary:
@@ -212,4 +267,4 @@ func deserialize(data: Dictionary) -> void:
 				var x: int = int(parts[0])
 				var y: int = int(parts[1])
 				var z: int = int(parts[2])
-				_cells[_key(x, y, z)] = int((cells as Dictionary)[k])
+				set_edges(x, y, z, int((cells as Dictionary)[k]))

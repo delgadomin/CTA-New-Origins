@@ -65,6 +65,7 @@ func _ready() -> void:
 	StartupProfiler.mark("floor1_setup")
 	_floor_manager.register_floor(_floor_1)
 
+	_edge_grid = EdgeGrid.new()
 	_build_ground_and_plaza(_floor_0)
 	_build_two_story_house()
 	_build_fictional_bar()
@@ -74,8 +75,10 @@ func _ready() -> void:
 	_player.global_position = _floor_0.ground_layer.map_to_local(Vector2i(-1, 2))
 	_floor_manager.bind_player(_player, 0)
 
-	_chunk_streamer.setup(_floor_0.ground_layer, _floor_0.walls_layer)
+	_chunk_streamer.setup(_floor_0.ground_layer, _floor_0.walls_layer, _edge_grid, 0)
 	_chunk_streamer.update_around_world_pos(_player.global_position)
+	_chunk_streamer.chunk_loaded.connect(_on_streamed_chunk_walls_changed)
+	_chunk_streamer.chunk_unloaded.connect(_on_streamed_chunk_walls_changed)
 
 	EventBus.item_drop_requested.connect(_on_item_drop_requested)
 	_spawn_world_items()
@@ -84,8 +87,8 @@ func _ready() -> void:
 	_spawn_npcs_and_shops()
 	StartupProfiler.mark("test_world_ready_done")
 
-	# EdgeGrid debug: convert legacy walls to edges (no visible change yet).
-	_edge_grid = EdgeGrid.new()
+	# Convert remaining hand-authored/old wall tiles; generated interiors already
+	# wrote their partition edges directly into EdgeGrid.
 	LegacyWallAdapter.convert(
 		_floor_0.walls_layer,
 		_edge_grid,
@@ -168,6 +171,17 @@ func _process(_delta: float) -> void:
 			if active_floor == 0 or active_floor == 1:
 				var level: FloorLevel = _floor_0 if active_floor == 0 else _floor_1
 				_player.get_node("VisionComponent").configure_edge_grid(_edge_grid, level.ground_layer, active_floor)
+
+
+func _on_streamed_chunk_walls_changed(_chunk_coords: Vector2i) -> void:
+	if _edge_grid == null or _floor_0 == null:
+		return
+	# Rebuild only the adapter-owned compatibility contribution. Direct generator
+	# and streamed OSM edges remain independently owned in EdgeGrid.
+	LegacyWallAdapter.convert(_floor_0.walls_layer, _edge_grid, 0, [_floor_0.roof_layer, _floor_1.roof_layer])
+	for i in range(_edge_pathfinders.size()):
+		var level: FloorLevel = _floor_0 if i == 0 else _floor_1
+		_edge_pathfinders[i].call("extend_bounds", level.ground_layer.get_used_rect().grow(1))
 
 
 func _spawn_street_lamps() -> void:
@@ -278,8 +292,8 @@ func _build_two_story_house() -> void:
 	# Procedural interior partitioning and furniture for both floors
 	var house_interior: Rect2i = Rect2i(min_x + 1, min_y + 1, (max_x - min_x) - 1, (max_y - min_y) - 1)
 	var reserved: Array[Vector2i] = [Vector2i(2, -4), Vector2i(3, -2), Vector2i(2, -3)]
-	InteriorGenerator.populate_floor(_floor_0, house_interior, InteriorGenerator.BuildingType.RESIDENTIAL, reserved)
-	InteriorGenerator.populate_floor(_floor_1, house_interior, InteriorGenerator.BuildingType.RESIDENTIAL, reserved)
+	InteriorGenerator.populate_floor(_floor_0, house_interior, InteriorGenerator.BuildingType.RESIDENTIAL, reserved, -1, _edge_grid)
+	InteriorGenerator.populate_floor(_floor_1, house_interior, InteriorGenerator.BuildingType.RESIDENTIAL, reserved, -1, _edge_grid)
 
 
 func _build_fictional_bar() -> void:
@@ -612,4 +626,3 @@ func _on_item_drop_requested(stack: ItemStack) -> void:
 	world_item.floor_index = _player.current_floor
 	parent.add_child(world_item)
 	world_item.position = _player.position + Vector2(34.0, 18.0)
-

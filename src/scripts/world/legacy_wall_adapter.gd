@@ -18,10 +18,16 @@ static func convert(
 	z: int = 0,
 	footprint_layers: Array[TileMapLayer] = []
 ) -> void:
-	if walls_layer == null or grid == null:
+	if grid == null:
 		return
+	var source_id: StringName = StringName("legacy_wall_adapter_floor_%d" % z)
+	if walls_layer == null:
+		grid.replace_edge_source(source_id, {})
+		return
+	var edge_output: Dictionary = {}
 	var used_rect: Rect2i = walls_layer.get_used_rect()
 	if used_rect.size == Vector2i.ZERO:
+		grid.replace_edge_source(source_id, edge_output)
 		return
 	var min_x: int = used_rect.position.x
 	var min_y: int = used_rect.position.y
@@ -107,25 +113,31 @@ static func convert(
 				continue
 			var has_outside_edge: bool = false
 			if exterior[iy - 1][ix]:
-				grid.add_edge(x, y, z, EdgeGrid.WALL_N)
+				_record_edge(edge_output, x, y, z, EdgeGrid.WALL_N)
 				has_outside_edge = true
 			if exterior[iy][ix - 1]:
-				grid.add_edge(x, y, z, EdgeGrid.WALL_W)
+				_record_edge(edge_output, x, y, z, EdgeGrid.WALL_W)
 				has_outside_edge = true
 			if exterior[iy + 1][ix]:
-				grid.add_edge(x, y + 1, z, EdgeGrid.WALL_N)
+				_record_edge(edge_output, x, y + 1, z, EdgeGrid.WALL_N)
 				has_outside_edge = true
 			if exterior[iy][ix + 1]:
-				grid.add_edge(x + 1, y, z, EdgeGrid.WALL_W)
+				_record_edge(edge_output, x + 1, y, z, EdgeGrid.WALL_W)
 				has_outside_edge = true
 			# A partition is one edge per legacy wall cell. Vertical runs use W;
 			# horizontal runs (and isolated wall cells) use N.
 			if not has_outside_edge and inside_footprint[iy][ix]:
 				var vertical_run: bool = is_wall[iy - 1][ix] or is_wall[iy + 1][ix]
 				if vertical_run:
-					grid.add_edge(x, y, z, EdgeGrid.WALL_W)
+					_record_edge(edge_output, x, y, z, EdgeGrid.WALL_W)
 				else:
-					grid.add_edge(x, y, z, EdgeGrid.WALL_N)
+					_record_edge(edge_output, x, y, z, EdgeGrid.WALL_N)
+	grid.replace_edge_source(source_id, edge_output)
+
+
+static func _record_edge(edge_output: Dictionary, x: int, y: int, z: int, flag: int) -> void:
+	var key := Vector3i(x, y, z)
+	edge_output[key] = int(edge_output.get(key, 0)) | flag
 
 ## Converts DoorInteractable and WindowInteractable nodes to edge types.
 ## A door/window on the south wall of cell (x,y) becomes an edge on cell (x, y+1)

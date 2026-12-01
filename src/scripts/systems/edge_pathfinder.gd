@@ -10,6 +10,8 @@ var floor_index: int = 0
 var bounds: Rect2i
 var chunk_rebuild_count: int = 0
 var last_rebuilt_chunk: Vector2i = Vector2i.ZERO
+var _point_ids: Dictionary = {} # Vector2i -> AStar point ID
+var _next_point_id: int = 0
 
 
 func configure(edge_grid: EdgeGrid, floor: int, map_bounds: Rect2i) -> void:
@@ -19,13 +21,39 @@ func configure(edge_grid: EdgeGrid, floor: int, map_bounds: Rect2i) -> void:
 	floor_index = floor
 	bounds = map_bounds
 	astar.clear()
+	_point_ids.clear()
+	_next_point_id = 0
 	if grid == null or bounds.size.x <= 0 or bounds.size.y <= 0:
 		return
 	for y in range(bounds.position.y, bounds.end.y):
 		for x in range(bounds.position.x, bounds.end.x):
-			astar.add_point(_id(Vector2i(x, y)), Vector2(x, y))
+			_add_point(Vector2i(x, y))
 	_rebuild_all_connections()
 	grid.edge_changed.connect(_on_edge_changed)
+
+
+## Extends the navigable rectangle without renumbering existing AStar points.
+func extend_bounds(new_bounds: Rect2i) -> void:
+	if new_bounds.size.x <= 0 or new_bounds.size.y <= 0:
+		return
+	var union_min := Vector2i(mini(bounds.position.x, new_bounds.position.x), mini(bounds.position.y, new_bounds.position.y))
+	var union_end := Vector2i(maxi(bounds.end.x, new_bounds.end.x), maxi(bounds.end.y, new_bounds.end.y))
+	var expanded := Rect2i(union_min, union_end - union_min)
+	if expanded == bounds:
+		return
+	bounds = expanded
+	var added: Array[Vector2i] = []
+	for y in range(bounds.position.y, bounds.end.y):
+		for x in range(bounds.position.x, bounds.end.x):
+			var cell := Vector2i(x, y)
+			if not _point_ids.has(cell):
+				_add_point(cell)
+				added.append(cell)
+	for cell: Vector2i in added:
+		for neighbor: Vector2i in [cell + Vector2i.RIGHT, cell + Vector2i.LEFT, cell + Vector2i.DOWN, cell + Vector2i.UP]:
+			_connect_if_open(cell, neighbor)
+	if not added.is_empty():
+		print("[EdgePathfinder] bounds extended to ", bounds, " points=", _point_ids.size())
 
 
 func dispose() -> void:
@@ -33,13 +61,18 @@ func dispose() -> void:
 		grid.edge_changed.disconnect(_on_edge_changed)
 	grid = null
 	astar.clear()
+	_point_ids.clear()
 
 
 func find_path(from_cell: Vector2i, to_cell: Vector2i) -> Array[Vector2i]:
 	var result: Array[Vector2i] = []
 	if not _contains(from_cell) or not _contains(to_cell):
 		return result
-	var point_path: PackedVector2Array = astar.get_point_path(_id(from_cell), _id(to_cell))
+	var from_id: int = _id(from_cell)
+	var to_id: int = _id(to_cell)
+	if not astar.has_point(from_id) or not astar.has_point(to_id):
+		return result
+	var point_path: PackedVector2Array = astar.get_point_path(from_id, to_id)
 	for point: Vector2 in point_path:
 		result.append(Vector2i(roundi(point.x), roundi(point.y)))
 	return result
@@ -98,15 +131,27 @@ func _connect_if_open(a: Vector2i, b: Vector2i) -> void:
 		return
 	if grid.is_blocked(a.x, a.y, b.x, b.y, floor_index):
 		return
-	astar.connect_points(_id(a), _id(b), true)
+	var a_id: int = _id(a)
+	var b_id: int = _id(b)
+	if not astar.are_points_connected(a_id, b_id):
+		astar.connect_points(a_id, b_id, true)
+
+
+func _add_point(cell: Vector2i) -> void:
+	if _point_ids.has(cell):
+		return
+	var point_id: int = _next_point_id
+	_next_point_id += 1
+	_point_ids[cell] = point_id
+	astar.add_point(point_id, Vector2(cell))
 
 
 func _id(cell: Vector2i) -> int:
-	return (cell.y - bounds.position.y) * bounds.size.x + cell.x - bounds.position.x
+	return int(_point_ids.get(cell, -1))
 
 
 func _contains(cell: Vector2i) -> bool:
-	return bounds.has_point(cell)
+	return _point_ids.has(cell)
 
 
 func _chunk_coord(value: int) -> int:
