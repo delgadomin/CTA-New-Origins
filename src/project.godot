@@ -26,6 +26,7 @@ CrimeManager="*res://scripts/autoload/crime_manager.gd"
 WeatherManager="*res://scripts/autoload/weather_manager.gd"
 EventManager="*res://scripts/autoload/event_manager.gd"
 SaveManager="*res://scripts/autoload/save_manager.gd"
+IsoConfig="*res://scripts/autoload/iso_config.gd"
 
 [display]
 
