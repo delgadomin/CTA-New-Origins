@@ -22,6 +22,7 @@ func _init(p_floor_index: int = 0) -> void:
 
 
 func setup_layers(tileset: TileSet, cutaway_shader: Shader) -> void:
+	StartupProfiler.mark("floor_%d_setup_start" % floor_index)
 	name = "Floor_%d" % floor_index
 	position.y = -float(floor_index) * FLOOR_HEIGHT_PX
 
@@ -82,6 +83,7 @@ func set_active_floor(active_floor: int) -> void:
 		for child: Node in y_sort_root.get_children():
 			if child is Interactable:
 				child.set_floor_active(is_current)
+	StartupProfiler.mark("floor_%d_setup_done" % floor_index)
 
 
 func update_player_cutaway(player_world_pos: Vector2) -> void:

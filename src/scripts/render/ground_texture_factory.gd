@@ -10,6 +10,10 @@ const P: int = 8  # tiles per block (seamless period)
 
 
 static func create_material_atlas(material: String) -> ImageTexture:
+	var key: String = "ground_" + material
+	var cached: ImageTexture = TextureCache.load_tex(key)
+	if cached != null:
+		return cached
 	var base: Color = material_color(material)
 	# Generate a seamless noise image of P x P tiles.
 	var noise: FastNoiseLite = FastNoiseLite.new()
@@ -91,6 +95,7 @@ static func create_material_atlas(material: String) -> ImageTexture:
 				atlas.set_pixel(tx, ty, best)
 
 	var tex: ImageTexture = ImageTexture.create_from_image(atlas)
+	TextureCache.save_tex(key, tex)
 	return tex
 
 

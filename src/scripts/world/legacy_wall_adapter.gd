@@ -88,14 +88,72 @@ static func convert(walls_layer: TileMapLayer, grid: EdgeGrid, z: int = 0) -> vo
 			# North neighbor (x, y-1).
 			var n_ix: int = ix
 			var n_iy: int = iy - 1
-			var north_exterior: bool = (iy - 1 < 0) or (n_iy >= 0 and n_iy < h and n_ix >= 0 and n_ix < w and not is_wall[n_iy][n_ix])
+			var north_exterior: bool = (n_iy < 0) or (n_iy >= 0 and n_iy < h and n_ix >= 0 and n_ix < w and not is_wall[n_iy][n_ix])
 			if north_exterior or (n_iy >= 0 and n_iy < h and n_ix >= 0 and n_ix < w and exterior[n_iy][n_ix]):
 				grid.add_edge(x, y, z, EdgeGrid.WALL_N)
 			# West neighbor (x-1, y).
 			var w_ix: int = ix - 1
 			var w_iy: int = iy
-			var west_exterior: bool = (ix - 1 < 0) or (w_iy >= 0 and w_iy < h and w_ix >= 0 and w_ix < w and not is_wall[w_iy][w_ix])
+			var west_exterior: bool = (w_ix < 0) or (w_iy >= 0 and w_iy < h and w_ix >= 0 and w_ix < w and not is_wall[w_iy][w_ix])
 			if west_exterior or (w_iy >= 0 and w_iy < h and w_ix >= 0 and w_ix < w and exterior[w_iy][w_ix]):
 				grid.add_edge(x, y, z, EdgeGrid.WALL_W)
+			# South neighbor (x, y+1): the south edge of (x,y) is the N edge of (x, y+1).
+			var s_ix: int = ix
+			var s_iy: int = iy + 1
+			var south_exterior: bool = (s_iy >= h) or (s_iy >= 0 and s_iy < h and s_ix >= 0 and s_ix < w and not is_wall[s_iy][s_ix])
+			if south_exterior or (s_iy >= 0 and s_iy < h and s_ix >= 0 and s_ix < w and exterior[s_iy][s_ix]):
+				# Write to the exterior cell (x, y+1) as WALL_N.
+				grid.add_edge(x, y + 1, z, EdgeGrid.WALL_N)
+			# East neighbor (x+1, y): the east edge of (x,y) is the W edge of (x+1, y).
+			var e_ix: int = ix + 1
+			var e_iy: int = iy
+			var east_exterior: bool = (e_ix >= w) or (e_iy >= 0 and e_iy < h and e_ix >= 0 and e_ix < w and not is_wall[e_iy][e_ix])
+			if east_exterior or (e_iy >= 0 and e_iy < h and e_ix >= 0 and e_ix < w and exterior[e_iy][e_ix]):
+				grid.add_edge(x + 1, y, z, EdgeGrid.WALL_W)
 
-	# Doors and windows: convert from interactables is handled by caller.
+## Converts DoorInteractable and WindowInteractable nodes to edge types.
+## A door/window on the south wall of cell (x,y) becomes an edge on cell (x, y+1)
+## (its north wall). On the east wall, becomes west wall of cell (x+1, y).
+static func convert_doors_and_windows(parent: Node, grid: EdgeGrid, floor_level: FloorLevel, z: int = 0) -> void:
+	if parent == null or grid == null or floor_level == null:
+		return
+	for child: Node in parent.get_children():
+		var is_door: bool = child is DoorInteractable
+		var is_window: bool = child is WindowInteractable
+		if not is_door and not is_window:
+			continue
+		var pos: Vector2 = (child as Node2D).global_position
+		var cell: Vector2i = floor_level.ground_layer.local_to_map(floor_level.ground_layer.to_local(pos))
+		# Determine which side: compare position to cell center.
+		var cell_center: Vector2 = floor_level.ground_layer.map_to_local(cell)
+		var offset: Vector2 = pos - cell_center
+		var half_w: float = IsoMath.HALF_WIDTH
+		var half_h: float = IsoMath.HALF_HEIGHT
+		# Normalize offset to diamond space.
+		# If offset.y > 0 (south), the door is on the south wall -> mark N of cell below.
+		# If offset.y < 0 (north), mark N of this cell.
+		# If offset.x > 0 (east), mark W of cell to the right.
+		# If offset.x < 0 (west), mark W of this cell.
+		if absf(offset.y) >= absf(offset.x):
+			if offset.y >= 0:
+				# South wall -> N edge of cell below.
+				if is_door:
+					grid.add_edge(cell.x, cell.y + 1, z, EdgeGrid.DOOR_N)
+				else:
+					grid.add_edge(cell.x, cell.y + 1, z, EdgeGrid.WINDOW_N)
+			else:
+				if is_door:
+					grid.add_edge(cell.x, cell.y, z, EdgeGrid.DOOR_N)
+				else:
+					grid.add_edge(cell.x, cell.y, z, EdgeGrid.WINDOW_N)
+		else:
+			if offset.x >= 0:
+				if is_door:
+					grid.add_edge(cell.x + 1, cell.y, z, EdgeGrid.DOOR_W)
+				else:
+					grid.add_edge(cell.x + 1, cell.y, z, EdgeGrid.WINDOW_W)
+			else:
+				if is_door:
+					grid.add_edge(cell.x, cell.y, z, EdgeGrid.DOOR_W)
+				else:
+					grid.add_edge(cell.x, cell.y, z, EdgeGrid.WINDOW_W)

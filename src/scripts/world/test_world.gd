@@ -22,14 +22,18 @@ var _edge_overlay: DebugEdgeOverlay = null
 
 
 func _ready() -> void:
+	StartupProfiler.mark("test_world_ready_start")
 	var tileset: TileSet = IsoTileSetFactory.create_textured_placeholder_tileset()
+	StartupProfiler.mark("tileset_created")
 
 	_floor_0 = FloorLevel.new(0)
 	_floor_0.setup_layers(tileset, CUTAWAY_SHADER)
+	StartupProfiler.mark("floor0_setup")
 	_floor_manager.register_floor(_floor_0)
 
 	_floor_1 = FloorLevel.new(1)
 	_floor_1.setup_layers(tileset, CUTAWAY_SHADER)
+	StartupProfiler.mark("floor1_setup")
 	_floor_manager.register_floor(_floor_1)
 
 	_build_ground_and_plaza(_floor_0)
@@ -49,15 +53,20 @@ func _ready() -> void:
 	_spawn_survival_props()
 	_spawn_vehicles()
 	_spawn_npcs_and_shops()
+	StartupProfiler.mark("test_world_ready_done")
 
 	# EdgeGrid debug: convert legacy walls to edges (no visible change yet).
 	_edge_grid = EdgeGrid.new()
 	LegacyWallAdapter.convert(_floor_0.walls_layer, _edge_grid, 0)
+	LegacyWallAdapter.convert_doors_and_windows(_floor_0.y_sort_root, _edge_grid, _floor_0, 0)
 	_edge_overlay = DebugEdgeOverlay.new()
 	_edge_overlay.edge_grid = _edge_grid
 	_edge_overlay.reference_layer = _floor_0.ground_layer
 	_edge_overlay.enabled = false
 	_floor_0.y_sort_root.add_child(_edge_overlay)
+
+	# Dump edges for diagnosis (K1.3a-bis).
+	_dump_edges(Rect2i(-13, -6, 20, 12), "CASA_Y_ALREDEDORES")
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -228,6 +237,33 @@ func get_player() -> PlayerController:
 	return _player
 
 
+func get_edge_grid() -> EdgeGrid:
+	return _edge_grid
+
+
+func get_edge_counts() -> Dictionary:
+	if _edge_grid == null:
+		return {}
+	var counts: Dictionary = {"N": 0, "W": 0, "doorN": 0, "doorW": 0, "winN": 0, "winW": 0}
+	# Count over a reasonable area.
+	for y in range(-20, 21):
+		for x in range(-20, 21):
+			var m: int = _edge_grid.get_edges(x, y, 0)
+			if m & EdgeGrid.WALL_N:
+				counts["N"] += 1
+			if m & EdgeGrid.WALL_W:
+				counts["W"] += 1
+			if m & EdgeGrid.DOOR_N:
+				counts["doorN"] += 1
+			if m & EdgeGrid.DOOR_W:
+				counts["doorW"] += 1
+			if m & EdgeGrid.WINDOW_N:
+				counts["winN"] += 1
+			if m & EdgeGrid.WINDOW_W:
+				counts["winW"] += 1
+	return counts
+
+
 func get_player_tile_coords() -> Vector2i:
 	return _floor_0.ground_layer.local_to_map(_floor_0.ground_layer.to_local(_player.global_position))
 
@@ -368,6 +404,50 @@ func _spawn_npcs_and_shops() -> void:
 	col.shape = rect
 	zone.add_child(col)
 	_floor_0.y_sort_root.add_child(zone)
+
+
+func _dump_edges(rect: Rect2i, label: String) -> void:
+	print("===== EDGE DUMP: ", label, " =====")
+	print("Rect: ", rect)
+	# Before: cell types from walls_layer.
+	print("--- ANTES (legacy): # muro, D puerta, V ventana, . suelo, (espacio) exterior ---")
+	for y in range(rect.position.y, rect.position.y + rect.size.y):
+		var line: String = ""
+		for x in range(rect.position.x, rect.position.x + rect.size.x):
+			var cell: Vector2i = Vector2i(x, y)
+			var td: TileData = _floor_0.walls_layer.get_cell_tile_data(cell)
+			var ch: String = " "
+			if td != null:
+				ch = "#"
+			# Check for door/window interactables at this cell.
+			for child: Node in _floor_0.y_sort_root.get_children():
+				if child is Interactable and child is not DoorInteractable and child is not WindowInteractable:
+					pass
+			line += ch
+		print(line)
+	print("--- DESPUES (EdgeGrid): NW=ambas, N=solo norte, W=solo oeste, .=sin arista ---")
+	for y in range(rect.position.y, rect.position.y + rect.size.y):
+		var line: String = ""
+		for x in range(rect.position.x, rect.position.x + rect.size.x):
+			var mask: int = _edge_grid.get_edges(x, y, 0)
+			var code: String = "."
+			if (mask & EdgeGrid.WALL_N) and (mask & EdgeGrid.WALL_W):
+				code = "NW"
+			elif mask & EdgeGrid.WALL_N:
+				code = "N "
+			elif mask & EdgeGrid.WALL_W:
+				code = " W"
+			if mask & EdgeGrid.DOOR_N:
+				code = "DN"
+			if mask & EdgeGrid.DOOR_W:
+				code = "DW"
+			if mask & EdgeGrid.WINDOW_N:
+				code = "VN"
+			if mask & EdgeGrid.WINDOW_W:
+				code = "VW"
+			line += code + " "
+		print(line)
+	print("===== END DUMP =====")
 
 
 func _on_item_drop_requested(stack: ItemStack) -> void:

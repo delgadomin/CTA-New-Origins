@@ -133,8 +133,19 @@ func _update_debug_hud() -> void:
 		"ON" if VisualDebug.details_enabled else "OFF",
 		"ON" if VisualDebug.color_by_variant else "OFF",
 	]
-	systems = systems + " | [1]macro [2]sobredib [3]colorvar [4]details | " + dbg
-	_debug_label.text = "Pos: (%.0f, %.0f) | Tile: %s | Planta: %d | Chunks: %d | Dir: %s | Mov: %s | Ruido: %.0f px | Peso: %s\n[Sistemas] %s" % [
+	# Edge counts from test world.
+	var edge_info: String = ""
+	if _world != null and _world.has_method("get_edge_counts"):
+		var ec: Dictionary = _world.get_edge_counts()
+		edge_info = "Edges: N=%d W=%d doorN=%d doorW=%d winN=%d winW=%d" % [
+			ec.get("N", 0), ec.get("W", 0), ec.get("doorN", 0), ec.get("doorW", 0),
+			ec.get("winN", 0), ec.get("winW", 0),
+		]
+	# Wrap systems line to avoid overflow.
+	var systems_lines: String = systems + "\n  [1]macro [2]sobredib [3]colorvar [4]details | " + dbg
+	if edge_info != "":
+		systems_lines += "\n  " + edge_info
+	_debug_label.text = "Pos: (%.0f, %.0f) | Tile: %s | Planta: %d | Chunks: %d | Dir: %s | Mov: %s | Ruido: %.0f px | Peso: %s\n[Sistemas]\n%s" % [
 		player.global_position.x,
 		player.global_position.y,
 		str(tile_coords),
@@ -144,7 +155,7 @@ func _update_debug_hud() -> void:
 		player.get_move_state_name(),
 		_last_noise_radius,
 		weight_text,
-		systems,
+		systems_lines,
 	]
 
 
