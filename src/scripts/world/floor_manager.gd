@@ -1,16 +1,19 @@
 class_name FloorManager
 extends Node2D
-## Coordinates multi-floor visibility, physics isolation, and stair transitions.
+## Coordinates multi-floor visibility, physics isolation, fall gravity, and stair transitions.
 ##
 ## Floors and their interactables can be created at any time (hand-authored test
 ## world, procedural interiors, streamed chunks). Instead of wiring stairs once at
 ## startup, every FloorLevel reports new children and the manager wires them
 ## automatically. This is what makes dynamic interiors safe.
 
+@export var auto_fall_enabled: bool = true
+
 var _floors: Dictionary = {} # int -> FloorLevel
 var _active_floor: int = 0
 var _player: PlayerController
 var _cutaway_signature: int = -2147483648
+var _is_player_indoors: bool = false
 
 
 func register_floor(level: FloorLevel) -> void:
@@ -37,10 +40,58 @@ func get_active_floor_index() -> int:
 
 
 func _process(_delta: float) -> void:
+	_refresh_interior_visibility()
 	if _player != null and _floors.has(_active_floor):
 		var active_level: FloorLevel = _floors[_active_floor]
-		active_level.update_player_cutaway(_player.global_position)
-	_refresh_interior_visibility()
+		var radius: float = 280.0 if _is_player_indoors else 145.0
+		active_level.update_player_cutaway(_player.global_position, radius)
+
+
+func _physics_process(_delta: float) -> void:
+	if auto_fall_enabled:
+		_check_unsupported_floor_fall()
+
+
+## Drops the player down to the highest supported floor below whenever they step
+## off an upper floor (for example, exiting through an upper-story window).
+func _check_unsupported_floor_fall() -> void:
+	if _player == null or _active_floor <= 0 or _player.in_vehicle():
+		return
+	var active_level: FloorLevel = _floors.get(_active_floor, null)
+	if active_level == null or active_level.ground_layer == null:
+		return
+	if active_level.ground_layer.get_used_cells().is_empty():
+		return
+
+	var cell: Vector2i = active_level.ground_layer.local_to_map(
+		active_level.ground_layer.to_local(_player.global_position)
+	)
+	if active_level.ground_layer.get_cell_source_id(cell) != -1:
+		return
+
+	var fallen_from: int = _active_floor
+	var landing_floor: int = 0
+	for candidate: int in range(_active_floor - 1, -1, -1):
+		var lower_level: FloorLevel = _floors.get(candidate, null)
+		if lower_level != null and lower_level.ground_layer != null:
+			if candidate == 0 or lower_level.ground_layer.get_cell_source_id(cell) != -1:
+				landing_floor = candidate
+				break
+
+	switch_player_to_floor(landing_floor, _player.global_position)
+	_player.velocity *= 0.25
+	EventBus.noise_emitted.emit(_player.global_position, landing_floor, 260.0, _player.get_instance_id())
+	EventBus.notification_pushed.emit(
+		"¡Has caído desde la Planta %d a la Planta %d!" % [fallen_from, landing_floor],
+		&"warning"
+	)
+	var health: BodyHealth = _player.get_body_health()
+	if health != null:
+		var floors_fallen: int = fallen_from - landing_floor
+		var dmg: float = 6.0 * float(floors_fallen)
+		var injury: BodyHealth.Injury = BodyHealth.Injury.FRACTURE if floors_fallen >= 2 else BodyHealth.Injury.BRUISE
+		health.apply_damage(BodyHealth.Part.LEFT_LEG, dmg, injury)
+		health.apply_damage(BodyHealth.Part.RIGHT_LEG, dmg, injury)
 
 
 ## Decide qué plantas se ven. Fuera de cualquier edificio se ven todas (la
@@ -68,6 +119,7 @@ func _refresh_interior_visibility(force: bool = false) -> void:
 	if not force and signature == _cutaway_signature:
 		return
 	_cutaway_signature = signature
+	_is_player_indoors = (occupied != null)
 	for idx: int in _floors.keys():
 		var level: FloorLevel = _floors[idx]
 		var hidden: bool = false
@@ -110,7 +162,7 @@ func switch_player_to_floor(target_floor: int, world_pos: Vector2) -> void:
 		if _player.get_parent() != target_level.y_sort_root:
 			target_level.y_sort_root.add_child(_player)
 
-		# Target stair coordinates originate on the source floor; shift them by the
+		# Target coordinates originate on the source floor; shift them by the
 		# full configured floor height after reparenting to the destination level.
 		var floor_delta: int = target_floor - prev_floor
 		_player.global_position = Vector2(world_pos.x, world_pos.y - float(floor_delta) * IsoConfig.LEVEL_HEIGHT_PX)
@@ -157,4 +209,3 @@ func _connect_stairs_signal(stairs: StairsInteractable) -> void:
 func _on_stairs_transition(actor: Node2D, target_floor: int, target_world_pos: Vector2) -> void:
 	if actor == _player:
 		switch_player_to_floor(target_floor, target_world_pos)
-

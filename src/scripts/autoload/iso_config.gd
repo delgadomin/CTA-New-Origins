@@ -16,6 +16,15 @@ const PPM_V: float = 78.37668594870847
 
 # --- Level / character heights ---
 const LEVEL_HEIGHT_PX: float = 192.0   # ≈ 2.45 m (3 * TILE_H)
+
+# --- Z ordering (CanvasItem z_index) ---
+# Cada planta ocupa una banda de FLOOR_Z_STRIDE para que TODO su contenido
+# (suelo, muros, muebles, jugador) quede por encima de la planta inferior.
+# Sin esto, los muros de 192 px de la planta 0 se dibujan sobre el suelo de la
+# planta 1 (z=-1) y la habitación superior parece un agujero negro.
+const FLOOR_Z_STRIDE: int = 1000
+const WALL_Z_STEP: int = 10
+const ROOF_Z_OFFSET: int = 5
 const CHARACTER_HEIGHT_M: float = 1.75
 const CHARACTER_HEIGHT_PX: float = 137.0  # ≈ 1.75 m in px
 

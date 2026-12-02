@@ -157,10 +157,13 @@ func _test_world_integration() -> void:
 	# superior y su tejado. El recorte se aplica solo dentro del edificio ocupado.
 	_check(is_equal_approx(floor_zero.roof_layer.position.y, -IsoConfig.LEVEL_HEIGHT_PX), "El tejado del bar corona sus muros (una planta)")
 	_check(is_equal_approx(floor_one.roof_layer.global_position.y, -2.0 * IsoConfig.LEVEL_HEIGHT_PX), "El tejado de la casa corona la planta superior")
-	# Los muros de la planta N usan z = N*10. El tejado debe caer entre los de su
-	# planta y los de la siguiente, o los muros lo tapan (V3-R5).
-	_check(floor_zero.roof_layer.z_index > 0 and floor_zero.roof_layer.z_index < 10, "El tejado del bar se dibuja sobre sus muros y bajo los de la planta 1 (z=%d)" % floor_zero.roof_layer.z_index)
-	_check(floor_one.roof_layer.z_index > 10 and floor_one.roof_layer.z_index < 20, "El tejado de la casa se dibuja sobre los muros de la planta 1 (z=%d)" % floor_one.roof_layer.z_index)
+	# Cada planta tiene una banda de z propia: su suelo debe quedar por encima
+	# de los muros y el tejado de la planta inferior, o la habitación superior
+	# aparece como un agujero negro (V3-R6).
+	_check(floor_zero.roof_layer.z_index == IsoConfig.ROOF_Z_OFFSET, "El tejado del bar usa la banda z de la planta 0 (z=%d)" % floor_zero.roof_layer.z_index)
+	_check(floor_one.roof_layer.z_index == IsoConfig.FLOOR_Z_STRIDE + IsoConfig.WALL_Z_STEP + IsoConfig.ROOF_Z_OFFSET, "El tejado de la casa queda sobre los muros de la planta 1 y bajo la planta 2 (z=%d)" % floor_one.roof_layer.z_index)
+	_check(floor_one.ground_layer.z_index > floor_zero.roof_layer.z_index, "El suelo de la planta 1 se dibuja por encima del tejado de la planta 0 (z=%d)" % floor_one.ground_layer.z_index)
+	_check(floor_one.y_sort_root.z_index > floor_one.ground_layer.z_index, "Muros y muebles de la planta 1 van sobre su suelo (z=%d)" % floor_one.y_sort_root.z_index)
 	var upper_walls_n: Node = floor_one.get_node_or_null("YSortRoot/WallsN")
 	var piece_z: int = 0
 	if upper_walls_n != null:
@@ -198,6 +201,7 @@ func _test_world_integration() -> void:
 	_check(bar_roof.modulate.a > 0.95, "Salir del bar restaura su tejado")
 
 	upper_zone.monitoring = false
+	manager.auto_fall_enabled = false
 	manager.switch_player_to_floor(1, player.global_position)
 	_check(floor_one.ground_layer.visible and floor_one.y_sort_root.visible, "El contenido de la planta superior se muestra al subir")
 	_check(floor_zero.roof_layer.visible, "Subir de planta no oculta el tejado de las otras casas")
@@ -247,12 +251,37 @@ func _test_world_integration() -> void:
 	for _frame in range(3):
 		await get_tree().physics_frame
 	await get_tree().create_timer(upper_zone.fade_duration + 0.1).timeout
+	manager.auto_fall_enabled = true
 	manager.switch_player_to_floor(0, player.global_position)
+
+	# Salir por la ventana de la planta 1 sin suelo debajo debe hacer caer al jugador a la planta 0
+	# y permitirle volver a entrar por la puerta de abajo sin quedar atrapado en el aire.
+	player.global_position = floor_zero.ground_layer.to_global(floor_zero.ground_layer.map_to_local(Vector2i(4, -1)))
+	manager.switch_player_to_floor(1, player.global_position)
+	for _frame in range(3):
+		await get_tree().physics_frame
+	_check(player.current_floor == 1, "Dentro de la planta 1 el jugador permanece sostenido en planta 1")
+	player.global_position = floor_one.ground_layer.to_global(floor_one.ground_layer.map_to_local(Vector2i(4, 0)))
+	for _frame in range(3):
+		await get_tree().physics_frame
+	await get_tree().create_timer(ground_zone.fade_duration + 0.1).timeout
+	_check(player.current_floor == 0 and manager.get_active_floor_index() == 0, "Salir por la ventana superior sin suelo hace caer al jugador a la planta 0")
+	_check(roof.modulate.a > 0.95, "Al caer desde la ventana superior a la calle el tejado se restaura")
+	player.global_position = floor_zero.ground_layer.to_global(floor_zero.ground_layer.map_to_local(house_inside))
+	for _frame in range(3):
+		await get_tree().physics_frame
+	await get_tree().create_timer(ground_zone.fade_duration + 0.1).timeout
+	_check(roof.modulate.a < 0.05, "Tras caer a planta 0 el jugador puede volver a entrar en la casa y ocultar el tejado")
+	player.global_position = floor_zero.ground_layer.to_global(floor_zero.ground_layer.map_to_local(Vector2i(0, 0)))
+	for _frame in range(3):
+		await get_tree().physics_frame
 
 	world.call("set_edge_walls_enabled", true)
 	await get_tree().process_frame
 	var walls_n := floor_zero.y_sort_root.get_node("WallsN") as CanvasItem
 	var walls_w := floor_zero.y_sort_root.get_node("WallsW") as CanvasItem
+	var upper_walls_n_item := floor_one.y_sort_root.get_node("WallsN") as CanvasItem
+	_check(upper_walls_n_item != null and upper_walls_n_item.z_index == 0, "WallsN en planta 1 comparte z=0 dentro de YSortRoot para no tapar al jugador por delante")
 	_check(walls_n.material is ShaderMaterial and walls_w.material is ShaderMaterial, "WallsN/W reciben el shader cutaway en modo aristas")
 	var edge_sprite := walls_w.get_child(0) as CanvasItem if walls_w.get_child_count() > 0 else null
 	_check(edge_sprite != null and edge_sprite.material == floor_zero.walls_layer.material, "Cada sprite de arista comparte el cutaway de los muros legacy")

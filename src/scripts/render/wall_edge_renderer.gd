@@ -22,8 +22,11 @@ func configure(grid: EdgeGrid, reference_layer: TileMapLayer, floor_index: int, 
 	_sort_parent = sort_parent
 	_walls_n = _ensure_layer("WallsN")
 	_walls_w = _ensure_layer("WallsW")
-	_walls_n.z_index = floor_index * 10
-	_walls_w.z_index = floor_index * 10
+	# YSortRoot already carries the floor's Z-band (floor_index * FLOOR_Z_STRIDE).
+	# Keeping WallsN/W at z_index = 0 lets Godot merge their Y-sort with Player
+	# and furniture on every floor, including Floor 1+.
+	_walls_n.z_index = 0
+	_walls_w.z_index = 0
 	_rebuild()
 	if not _grid.edge_changed.is_connected(_on_grid_edge_changed):
 		_grid.edge_changed.connect(_on_grid_edge_changed)

@@ -33,7 +33,9 @@ func setup_layers(tileset: TileSet, cutaway_shader: Shader) -> void:
 	ground_layer = TileMapLayer.new()
 	ground_layer.name = "GroundLayer"
 	ground_layer.tile_set = tileset
-	ground_layer.z_index = -1
+	# Banda de z por planta: el suelo de la planta N queda por encima de los
+	# muros/tejado de N-1, no debajo de ellos.
+	ground_layer.z_index = floor_index * IsoConfig.FLOOR_Z_STRIDE - 1
 	var macro_shader: Shader = load("res://shaders/ground_macro.gdshader") as Shader
 	if macro_shader != null and VisualDebug.macro_enabled:
 		var mat: ShaderMaterial = ShaderMaterial.new()
@@ -54,6 +56,7 @@ func setup_layers(tileset: TileSet, cutaway_shader: Shader) -> void:
 	y_sort_root = Node2D.new()
 	y_sort_root.name = "YSortRoot"
 	y_sort_root.y_sort_enabled = true
+	y_sort_root.z_index = floor_index * IsoConfig.FLOOR_Z_STRIDE
 	add_child(y_sort_root)
 
 	walls_layer = TileMapLayer.new()
@@ -69,11 +72,11 @@ func setup_layers(tileset: TileSet, cutaway_shader: Shader) -> void:
 	roof_layer = TileMapLayer.new()
 	roof_layer.name = "RoofLayer"
 	roof_layer.tile_set = tileset
-	# Los muros de esta planta usan z = floor_index * 10. El tejado debe quedar
-	# por encima de ellos pero por debajo de los muros de la planta siguiente:
-	# 5, 15, 25... Si comparte z con los muros, Godot dibuja los muros encima y
-	# el tejado solo asoma por la fila trasera.
-	roof_layer.z_index = floor_index * 10 + 5
+	# Los muros de esta planta usan z = WALL_Z_STEP dentro de la banda de la
+	# planta. El tejado debe quedar por encima de ellos pero por debajo del
+	# contenido de la planta siguiente: N*1000 + N*10 + 5.
+	roof_layer.z_index = floor_index * IsoConfig.FLOOR_Z_STRIDE + floor_index * IsoConfig.WALL_Z_STEP + IsoConfig.ROOF_Z_OFFSET
+	roof_layer.position.y = -FLOOR_HEIGHT_PX
 	# El tejado es el techo de ESTA planta: se dibuja una altura de planta por
 	# encima de su suelo, sobre la coronación de los muros (128x256). Si se deja
 	# a y=0 queda a la altura del suelo y tapa la habitación de la misma planta.
@@ -129,9 +132,10 @@ func set_edge_collision_mode(enabled: bool) -> void:
 				child.call("set_edge_collision_mode", enabled)
 
 
-func update_player_cutaway(player_world_pos: Vector2) -> void:
+func update_player_cutaway(player_world_pos: Vector2, cutaway_radius: float = 280.0) -> void:
 	if _wall_shader_mat != null:
 		_wall_shader_mat.set_shader_parameter("player_world_pos", player_world_pos)
+		_wall_shader_mat.set_shader_parameter("cutaway_radius", cutaway_radius)
 
 
 func rebuild_room_grid(edge_grid: EdgeGrid, bounds: Rect2i = Rect2i()) -> void:
