@@ -2,7 +2,7 @@
 
 ## Tarea actual
 
-K1.4-V3: `InteriorZone` sigue al jugador durante la estancia y reevalúa la celda para no perder el fundido al cruzar el umbral desde una celda exterior. Suite K1.4 **18/0**, `tools/verify.ps1` **26 runners + smoke 300 frames, ALL PASS**. Captura Vulkan no negra, pero jugador fuera del edificio. **Puerta visual V3 pendiente de revalidación del usuario.** V1/V2 aprobadas (V2: 4/4 sí). Rama de entrega `codex/k14-v3-fade`, basada en upstream/main tras fusionar PR #2. En la copia principal original hay cinco PNG LFS modificados y `reports/K1.3b_test_first.txt` sin seguimiento: no incluirlos.
+K1.4-V3-R2: el usuario informó que en planta baja el tejado no se desvanece y que al salir/reentrar por la ventana de arriba el tejado cambia al revés. Se retiene el jugador hasta que su centro cruza fuera del RoomGrid y una zona de otra planta deja de modificar el tejado compartido. Suite K1.4 **24/0**; mutación de salida anticipada **23/1** en la aserción de ventana. Ver `reports/K1.4-V3-R2/REPORT.md`. Verificador completo: **24/26 runners pasan**, fallan P14 y K1.3e porque `user://` no permite escritura en este entorno; smoke 300 fotogramas pasa. Revisión visual V3 sigue pendiente en la copia que incluya la PR. Rama `codex/k14-v3-fade`, continuación de la PR #3. No incluir cambios locales de LFS/CRLF ni registros temporales.
 
 ## Hecho y evidencia
 
@@ -14,7 +14,7 @@ K1.4-V3: `InteriorZone` sigue al jugador durante la estancia y reevalúa la celd
 - K1.3e en curso: `InteriorGenerator` escribe directamente particiones/puertas; `generate_chunks.py` rasteriza huellas y serializa caras canónicas; `ChunkStreamer` carga contribuciones por fuente identificada, actualiza el mundo activo y respeta el rectángulo protegido. Un test de integración fuerza superposición con una arista manual para comprobar que la descarga no la elimina.
 - K1.3e aceptada: integración **14/0**, oráculo K1.3a-ter **53/0** y `tools/verify.ps1` **25 runners + smoke de 300 fotogramas, VERIFY: ALL PASS**. Publicada en fork `main` como `4efc179`.
 - K1.4: RoomGrid propaga regiones a partir de aristas estructurales; abrir/cerrar puertas no fuerza recomputación. Tejado de casa/bar con zona interior validada por RoomGrid; cutaway aplicado a las piezas individuales WallsN/W; el nodo de tejado se separa de la visibilidad de interiores de planta superior. Suite específica **15/0**; ver `reports/K1.4/evidence/k14_test.txt`.
-- K1.4-V3: el primer solapamiento puede llegar antes de que el centro del jugador entre en la habitación; `InteriorZone` ahora reevalúa la celda hasta `body_exited`. Mutación que elimina ese seguimiento: 17/1 con el caso del umbral fallando; implementación actual K1.4: **18/0**. Informe en `reports/K1.4-V3/REPORT.md`.
+- K1.4-V3: el primer solapamiento puede llegar antes de que el centro entre en la habitación. La revisión del usuario detectó además salida por ventana alta y dos zonas de planta distintas que comparten tejado. R2 mantiene seguimiento hasta que el centro cruza a exterior, y zonas de plantas inactivas no revierten el estado. Suite **24/0**; mutación de salida prematura **23/1**. Informe en `reports/K1.4-V3-R2/REPORT.md`.
 - `tools/verify.ps1` tras K1.4: **26 runners + smoke de menú de 300 fotogramas, VERIFY: ALL PASS**; ver `reports/K1.4/evidence/verify.txt`.
 - RoomGrid de ambas plantas tarda inicialmente **17,53 ms** y **0,46 ms**; al ampliar el mapa tras cambiar de chunk, la planta 0 tarda ~**31 ms** en esta ejecución headless. No es una medición en la PC/GPU del usuario ni una garantía de FPS.
 - Captura renderizada Vulkan inspeccionada: no negra, RoomGrid ON y tejado presente; `src/.godot/k14_visual.png` (ignorada). El audio no inició por WASAPI y usó driver dummy.
@@ -43,6 +43,6 @@ K1.4-V3: `InteriorZone` sigue al jugador durante la estancia y reevalúa la celd
 
 - **V1 aprobada por el usuario (`OK V1`).**
 - **V1 y V2 aprobadas por el usuario** (V2: cuatro respuestas sí).
-- V1 y V2 aceptadas por el usuario. K1.3e publicada; K1.4 pasa las suites tras el cambio V3, pero **V3 requiere validación visual nueva**. Instrucciones al final de `reports/LATEST.md`.
+- V1 y V2 aceptadas por el usuario. PR #3 contiene el primer arreglo K1.4-V3, no fusionado. Tras la revisión visual negativa se preparó R2; **V3 aún requiere validación visual**. Seguir las instrucciones al final de `reports/LATEST.md`; no iniciar K1.5 hasta aceptación.
 - Borrar cubos legacy solo después de aprobación explícita para K1.3d. K1.3d no está autorizada por V2.
 - Después de V3: K1.5 V4, K1.6 V5, K1.7, K1.8 V6, K1.9 e informe global. No empezar backlog GTA sin aprobación posterior al informe global.

@@ -1,0 +1,5 @@
+Godot 4.7.2, suite phaseK1_4_test_runner.
+Mutación aplicada: body_exited restaura el alfa inmediatamente.
+Resultado: [TESTS K1.4] 23 passed, 1 failed.
+Fallo: Salir por una ventana no restaura el tejado mientras el centro siga dentro.
+Process exit code: 1.

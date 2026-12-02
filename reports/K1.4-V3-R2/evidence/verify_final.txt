@@ -1,0 +1,6 @@
+Godot 4.7.2; tools/verify.ps1, tras R2.
+Resultado: 24/26 runners pasan.
+Fallos: phase14_test_runner (no pudo escribir user://saves/test_slot.save).
+Fallos: phaseK1_3e_test_runner (no pudo crear el chunk temporal en user://).
+Smoke test de menú: 300 fotogramas, pasa.
+Final: VERIFY informa 2 fallos; el error de user://logs/godot.log aparece en esta sesión restringida.

@@ -11,6 +11,7 @@ var ground_layer: TileMapLayer
 var _tween: Tween
 var _tracked_player: PlayerController
 var _target_alpha: float = -1.0
+var _pending_exit: bool = false
 
 
 func _ready() -> void:
@@ -35,25 +36,37 @@ func _physics_process(_delta: float) -> void:
 func _on_body_entered(body: Node2D) -> void:
 	if body is PlayerController and body.current_floor == floor_index:
 		_tracked_player = body
+		_pending_exit = false
 		_update_roof_for_player(body)
 
 
 func _on_body_exited(body: Node2D) -> void:
 	if body == _tracked_player:
-		_tracked_player = null
-		_fade_roof(1.0)
+		# The collision shape can leave the Area2D through a window while the
+		# player's center still maps to an interior cell. Keep tracking until the
+		# center crosses the room boundary, otherwise roof state flickers at exits.
+		_pending_exit = true
+		_update_roof_for_player(_tracked_player)
 
 
 func _update_roof_for_player(player: PlayerController) -> void:
 	if player.current_floor != floor_index:
-		_fade_roof(1.0)
+		# Multiple floor zones can share one roof. A zone from another floor must
+		# release ownership without overriding the active floor's roof decision.
+		_tracked_player = null
+		_pending_exit = false
 		return
 	var target_alpha: float = 0.0
+	var is_interior_cell := false
 	if room_grid != null and ground_layer != null:
 		var cell: Vector2i = ground_layer.local_to_map(ground_layer.to_local(player.global_position))
-		if not room_grid.is_interior_world_cell(cell):
-			target_alpha = 1.0
+		is_interior_cell = room_grid.is_interior_world_cell(cell)
+	if not is_interior_cell:
+		target_alpha = 1.0
 	_fade_roof(target_alpha)
+	if _pending_exit and not is_interior_cell:
+		_tracked_player = null
+		_pending_exit = false
 
 
 func _fade_roof(target_alpha: float) -> void:
