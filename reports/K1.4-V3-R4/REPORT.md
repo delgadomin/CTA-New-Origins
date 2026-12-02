@@ -38,5 +38,5 @@ Corregir los dos síntomas visuales aún reproducibles: la planta baja no desvan
 
 ## Siguiente paso
 
-Añadir R4 a la rama `codex/k14-v3-r3` de la PR #5 contra `hhg-ptm:main`; después volver a validar V3 con la copia actualizada. No iniciar K1.5 hasta recibir `OK V3`.
+R4 ya está publicado en la rama `codex/k14-v3-r3` de la PR #5 contra `hhg-ptm:main`. Volver a validar V3 con esa copia actualizada. No iniciar K1.5 hasta recibir `OK V3`.
 

@@ -2,7 +2,7 @@
 
 ## Tarea actual
 
-K1.4-V3-R4: el usuario volvió a probar R3 y confirmó que el tejado solo se desvanece después de cambiar de planta; al salir por la ventana se restaura, pero no se desvanece al reentrar. Cutaway y alternancia de modo sí funcionan. R4 resincroniza `InteriorZone` desde `FloorManager` tras un cambio de planta y recupera solapamientos activos aunque falte `body_entered`. Suite K1.4 **34/0**; mutación que quita la resincronización del manager **33/1**, falla la aserción esperada. Ver `reports/K1.4-V3-R4/REPORT.md`. V3 sigue pendiente; actualizar PR #5 con R4 y volver a validar antes de K1.5.
+K1.4-V3-R4: el usuario volvió a probar R3 y confirmó que el tejado solo se desvanece después de cambiar de planta; al salir por la ventana se restaura, pero no se desvanece al reentrar. Cutaway y alternancia de modo sí funcionan. R4 resincroniza `InteriorZone` desde `FloorManager` tras un cambio de planta y recupera solapamientos activos aunque falte `body_entered`. Suite K1.4 **34/0**; mutación que quita la resincronización del manager **33/1**, falla la aserción esperada. Ver `reports/K1.4-V3-R4/REPORT.md`. R4 ya está en la PR #5; V3 sigue pendiente de nueva validación antes de K1.5.
 
 ## Hecho y evidencia
 
@@ -45,7 +45,7 @@ K1.4-V3-R4: el usuario volvió a probar R3 y confirmó que el tejado solo se des
 
 - **V1 aprobada por el usuario (`OK V1`).**
 - **V1 y V2 aprobadas por el usuario** (V2: cuatro respuestas sí).
-- V1 y V2 aceptadas por el usuario. PR #4 (R2) está fusionada; PR #5 (R3) abierta contra `hhg-ptm:main`. Validación visual posterior a R3: el usuario mantiene el no de planta baja sin cambiar de nivel, confirma el comportamiento de plantas, rechaza la reentrada por ventana y confirma la alternancia. R4 debe añadirse a PR #5 y V3 volver a probarse; no iniciar K1.5 hasta `OK V3`.
+- V1 y V2 aceptadas por el usuario. PR #4 (R2) está fusionada; PR #5 (R3/R4) está abierta contra `hhg-ptm:main`, sin conflictos. Validación visual de R3: el usuario confirma que el tejado aún depende del cambio de planta y no se desvanece al reentrar por la ventana; visibilidad y alternancia funcionan. Probar V3 de nuevo con R4; no iniciar K1.5 hasta `OK V3`.
 - Borrar cubos legacy solo después de aprobación explícita para K1.3d. K1.3d no está autorizada por V2.
 - Después de V3: K1.5 V4, K1.6 V5, K1.7, K1.8 V6, K1.9 e informe global. No empezar backlog GTA sin aprobación posterior al informe global.
 
