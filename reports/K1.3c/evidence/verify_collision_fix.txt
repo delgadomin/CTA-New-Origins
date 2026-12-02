@@ -1,0 +1,28 @@
+OK:   test_runner
+OK:   phase8_test_runner
+OK:   phase9_test_runner
+OK:   phase10_test_runner
+OK:   phase11_test_runner
+OK:   phase12_test_runner
+OK:   phase13_test_runner
+OK:   phase14_test_runner
+OK:   phase15_test_runner
+OK:   phaseA_test_runner
+OK:   phaseB_test_runner
+OK:   phaseC_test_runner
+OK:   phaseD_test_runner
+OK:   phaseF_test_runner
+OK:   phaseG_test_runner
+OK:   phaseH_test_runner
+OK:   phaseI_test_runner
+OK:   phaseJ_test_runner
+OK:   phaseK1_3a_test_runner
+OK:   phaseK1_3a_bis_test_runner
+OK:   phaseK1_3a_ter_test_runner
+OK:   phaseK1_3b_test_runner
+OK:   phaseK1_3c_test_runner
+OK:   T0_keys_test_runner
+OK:   smoke test (main menu, 300 frames)
+
+VERIFY: ALL PASS
+

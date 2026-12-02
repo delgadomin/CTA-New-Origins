@@ -81,7 +81,7 @@ func _test_house_and_bar_oracles() -> void:
 
 func _test_red_roof_oracle() -> void:
 	var rect := Rect2i(20, 20, 8, 7)
-	var fixture: FloorLevel = _make_fixture(rect, Vector2(1800.0, 0.0), null, -1)
+	var fixture: FloorLevel = _make_fixture(rect, Vector2(1800.0, 0.0), null)
 	var grid := EdgeGrid.new()
 	LegacyWallAdapter.convert(fixture.walls_layer, grid, 0, [fixture.roof_layer])
 	var walls: Dictionary = _wall_cells_in_rect(fixture.walls_layer, rect)
@@ -160,24 +160,28 @@ func _test_interior_generator_seeds() -> void:
 	var rect := Rect2i(1, 1, 9, 7)
 	var door_cells: Array[Vector2i] = []
 	for i in range(SEEDS.size()):
-		var level := _make_fixture(rect, Vector2(1000.0 * float(i + 1), 0.0), tileset, SEEDS[i])
+		var level := _make_fixture(rect, Vector2(1000.0 * float(i + 1), 0.0), tileset)
 		var grid := EdgeGrid.new()
+		# The compatibility adapter supplies only the fixture's outer legacy shell.
 		LegacyWallAdapter.convert(level.walls_layer, grid, 0, [level.roof_layer])
-		LegacyWallAdapter.convert_doors_and_windows(level.y_sort_root, grid, level, 0)
+		var interior := Rect2i(rect.position + Vector2i.ONE, rect.size - Vector2i(2, 2))
+		InteriorGenerator.populate_floor(level, interior, InteriorGenerator.BuildingType.RESIDENTIAL, [], SEEDS[i], grid)
 		var walls: Dictionary = _wall_cells_in_rect(level.walls_layer, rect)
 		var expected: Dictionary = _oracle_from_legacy_footprint(walls, rect, true)
 		var actual: Dictionary = _actual_wall_edges(grid, rect)
 		var door_cell: Vector2i = _single_door_cell(level)
 		door_cells.append(door_cell)
-		print("[K1.3a-ter] INTERIOR seed=", SEEDS[i], " footprint=", rect, " wall_tiles=", walls.size(), " door=", door_cell, " edges=", _counts(actual))
+		print("[K1.3a-ter] INTERIOR seed=", SEEDS[i], " footprint=", rect, " wall_tiles=", walls.size(), " door=", door_cell, " direct_edges=", _counts(actual))
 		_check(walls.size() == 32, "InteriorGenerator seed %d crea perímetro y un tabique con un hueco" % SEEDS[i])
-		_check(_same_set(actual, expected), "Oráculo independiente coincide con InteriorGenerator seed %d" % SEEDS[i])
+		_check(_same_set(actual, expected), "InteriorGenerator escribe aristas directas coincidentes con el oráculo seed %d" % SEEDS[i])
+		LegacyWallAdapter.convert(level.walls_layer, grid, 0, [level.roof_layer])
+		_check(_same_set(_actual_wall_edges(grid, rect), expected), "El adaptador de compatibilidad no duplica ni altera seed %d" % SEEDS[i])
 		_check(_oracle_rejects_missing_edge(actual, expected), "Mutación de una arista detectada por oráculo de seed %d" % SEEDS[i])
 		_check((_grid_door_edge(level, grid, door_cell) & EdgeGrid.DOOR_W) != 0, "La puerta del tabique usa una arista W en seed %d" % SEEDS[i])
 	_check(door_cells[0] != door_cells[1] and door_cells[1] != door_cells[2] and door_cells[0] != door_cells[2], "Las tres semillas distintas producen huecos de tabique distintos")
 
 
-func _make_fixture(rect: Rect2i, world_position: Vector2, tileset: TileSet, seed: int) -> FloorLevel:
+func _make_fixture(rect: Rect2i, world_position: Vector2, tileset: TileSet) -> FloorLevel:
 	var level := FloorLevel.new(0)
 	level.position = world_position
 	level.setup_layers(tileset if tileset != null else _floor_0.ground_layer.tile_set, null)
@@ -189,9 +193,6 @@ func _make_fixture(rect: Rect2i, world_position: Vector2, tileset: TileSet, seed
 			level.roof_layer.set_cell(cell, IsoTileSetFactory.SOURCE_ARCH, IsoTileSetFactory.TILE_ROOF)
 			if x == rect.position.x or x == rect.end.x - 1 or y == rect.position.y or y == rect.end.y - 1:
 				level.walls_layer.set_cell(cell, IsoTileSetFactory.SOURCE_EXTERIOR, IsoTileSetFactory.TILE_WALL)
-	if seed >= 0:
-		var interior := Rect2i(rect.position + Vector2i.ONE, rect.size - Vector2i(2, 2))
-		InteriorGenerator.populate_floor(level, interior, InteriorGenerator.BuildingType.RESIDENTIAL, [], seed)
 	return level
 
 

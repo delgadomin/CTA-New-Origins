@@ -1,0 +1,6 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.341 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 5070
+[ScreenshotHelper] Captura habilitada -> C:\Users\PC\Documents\Codex\2026-12-01\codex-contin-a-el-proyecto-cta\work\capture_k13c_edge_mode.png
+[StartupProfiler] test_world_ready_done                     1206.48 ms (delta    25.57 ms)
+[WallMode] aristas pieces=68
+[ScreenshotHelper] Guardado: C:\Users\PC\Documents\Codex\2026-12-01\codex-contin-a-el-proyecto-cta\work\capture_k13c_edge_mode.png

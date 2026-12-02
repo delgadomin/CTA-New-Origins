@@ -7,6 +7,9 @@ signal toggled(is_open: bool)
 @export var is_open: bool = false
 @export var is_locked: bool = false
 
+var _edge_collision_mode: bool = false
+var _floor_is_active: bool = true
+
 @onready var _sprite: Sprite2D = $Sprite2D
 @onready var _blocker_shape: CollisionShape2D = $StaticBody2D/CollisionShape2D
 @onready var _occluder: LightOccluder2D = $LightOccluder2D
@@ -25,6 +28,7 @@ func interact(actor: Node2D) -> void:
 
 	is_open = not is_open
 	_apply_visual_and_physics()
+	_sync_edge_state()
 	EventBus.noise_emitted.emit(global_position, floor_index, 150.0, actor.get_instance_id())
 	toggled.emit(is_open)
 
@@ -36,16 +40,32 @@ func get_prompt_text() -> String:
 
 
 func set_floor_active(active: bool) -> void:
+	_floor_is_active = active
 	monitorable = active
-	_blocker_shape.set_deferred("disabled", not active or is_open)
+	_blocker_shape.set_deferred("disabled", not active or is_open or _edge_collision_mode)
 	if _occluder != null:
 		_occluder.visible = active and not is_open
+
+
+func set_edge_collision_mode(enabled: bool) -> void:
+	_edge_collision_mode = enabled
+	if _blocker_shape != null:
+		_blocker_shape.set_deferred("disabled", enabled or is_open or not _floor_is_active)
 
 
 func _apply_visual_and_physics() -> void:
 	if _sprite != null:
 		_sprite.frame = 1 if is_open else 0
 	if _blocker_shape != null:
-		_blocker_shape.set_deferred("disabled", is_open)
+		_blocker_shape.set_deferred("disabled", is_open or _edge_collision_mode or not _floor_is_active)
 	if _occluder != null:
 		_occluder.visible = not is_open
+
+
+func _sync_edge_state() -> void:
+	if edge_grid == null or edge_opening_flag == 0:
+		return
+	edge_grid.set_edge(edge_cell.x, edge_cell.y, floor_index, edge_opening_flag, true)
+	var open_flag: int = EdgeGrid.DOOR_OPEN_N if edge_opening_flag == EdgeGrid.DOOR_N else EdgeGrid.DOOR_OPEN_W
+	edge_grid.set_edge(edge_cell.x, edge_cell.y, floor_index, open_flag, is_open)
+

@@ -22,7 +22,8 @@ static func populate_floor(
 	interior_rect: Rect2i,
 	building_type: BuildingType,
 	reserved_tiles: Array[Vector2i] = [],
-	seed: int = -1
+	seed: int = -1,
+	edge_grid: EdgeGrid = null
 ) -> void:
 	if interior_rect.size.x < 2 or interior_rect.size.y < 2:
 		return
@@ -36,7 +37,7 @@ static func populate_floor(
 
 	# Optional interior partition wall on residential/office floors >= 5 tiles wide
 	if building_type in [BuildingType.RESIDENTIAL, BuildingType.OFFICE] and interior_rect.size.x >= 5:
-		_place_partition_wall(level, interior_rect, occupied, rng)
+		_place_partition_wall(level, interior_rect, occupied, rng, edge_grid)
 
 	match building_type:
 		BuildingType.RESIDENTIAL:
@@ -57,7 +58,8 @@ static func _place_partition_wall(
 	level: FloorLevel,
 	rect: Rect2i,
 	occupied: Dictionary,
-	rng: RandomNumberGenerator
+	rng: RandomNumberGenerator,
+	edge_grid: EdgeGrid
 ) -> void:
 	var split_x: int = rect.position.x + rect.size.x / 2
 	var door_y: int = rect.position.y + rng.randi_range(0, rect.size.y - 1)
@@ -72,9 +74,13 @@ static func _place_partition_wall(
 			door.wall_side = Interactable.WallSide.WEST
 			door.position = level.ground_layer.map_to_local(pos)
 			level.y_sort_root.add_child(door)
+			if edge_grid != null:
+				door.configure_edge_state(edge_grid, pos, EdgeGrid.DOOR_W)
 			occupied[pos] = true
 		else:
 			level.walls_layer.set_cell(pos, IsoTileSetFactory.SOURCE_EXTERIOR, IsoTileSetFactory.TILE_WALL)
+			if edge_grid != null:
+				edge_grid.add_edge(pos.x, pos.y, level.floor_index, EdgeGrid.WALL_W)
 			occupied[pos] = true
 
 

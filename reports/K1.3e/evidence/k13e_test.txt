@@ -1,0 +1,84 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[StartupProfiler] engine_ready                                 0.00 ms (delta     0.00 ms)
+[StartupProfiler] test_world_ready_start                       0.18 ms (delta     0.18 ms)
+[StartupProfiler] tileset_created                             64.23 ms (delta    64.05 ms)
+[StartupProfiler] floor_0_setup_start                         66.16 ms (delta     1.93 ms)
+[StartupProfiler] floor0_setup                                68.26 ms (delta     2.10 ms)
+[StartupProfiler] floor_1_setup_start                         68.49 ms (delta     0.23 ms)
+[StartupProfiler] floor1_setup                                68.58 ms (delta     0.09 ms)
+[StartupProfiler] floor_0_setup_done                         144.46 ms (delta    75.87 ms)
+[StartupProfiler] floor_1_setup_done                         144.67 ms (delta     0.21 ms)
+[StartupProfiler] test_world_ready_done                      167.43 ms (delta    22.76 ms)
+[StartupProfiler] wall_texture_cache_hit                     171.28 ms (delta     3.86 ms)
+[StartupProfiler] wall_texture_cache_hit                     172.26 ms (delta     0.98 ms)
+[StartupProfiler] wall_texture_cache_hit                     173.57 ms (delta     1.30 ms)
+[StartupProfiler] wall_texture_cache_hit                     174.59 ms (delta     1.02 ms)
+[StartupProfiler] wall_texture_cache_hit                     175.42 ms (delta     0.83 ms)
+===== EDGE DUMP v2: CASA top-left=(0, -6) =====
+--- ANTES (legacy): # muro, . suelo, espacio exterior; D/V = nodos puerta/ventana ---
+                           
+   #  #  #  #  #  #        
+   #              #        
+   #              #        
+   #              #        
+   #  #  D  #  V  #        
+                           
+--- DESPUES (EdgeGrid): cada celda 3 chars [W-edge][cell][N-edge], W/N=pared, D/V=puerta/ventana, .=sin arista ---
+                           
+ .  .  .  .  .  .  .  .  . 
+   ------------------      
+ . |#  #  #  #  #  # |.  . 
+                           
+ . |#  .  .  .  .  # |.  . 
+                           
+ . |#  .  .  .  .  # |.  . 
+                           
+ . |#  .  .  .  .  # |.  . 
+                           
+ . |#  #  .  #  .  # |.  . 
+   ------=D=---=V=---      
+ .  .  .  .  .  .  .  .  . 
+===== END DUMP =====
+===== EDGE DUMP v2: BAR top-left=(-13, -6) =====
+--- ANTES (legacy): # muro, . suelo, espacio exterior; D/V = nodos puerta/ventana ---
+                     
+   #  #  #  #  #  #  
+   #              #  
+   #              #  
+   #              D  
+   #              #  
+   #  #  #  #  #  #  
+--- DESPUES (EdgeGrid): cada celda 3 chars [W-edge][cell][N-edge], W/N=pared, D/V=puerta/ventana, .=sin arista ---
+                     
+ .  .  .  .  .  .  . 
+   ------------------
+ . |#  #  #  #  #  # 
+                     
+ . |#  .  .  .  .  # 
+                     
+ . |#  .  .  .  .  # 
+                     
+ . |#  .  .  .  .  . 
+                     
+ . |#  .  .  .  .  # 
+                     
+ . |#  #  #  #  #  # 
+===== END DUMP =====
+PASS: TestWorld conecta K1.3e a la escena principal
+[WallMode] aristas pieces=68
+PASS: La prueba crea un chunk temporal fuera del repo
+[EdgePathfinder] bounds extended to [P: (-65, -33), S: (258, 226)] points=58308
+PASS: ChunkStreamer lee directamente la cara W del JSON
+PASS: ChunkStreamer lee directamente la cara N del JSON
+PASS: La cara W cargada bloquea paso simétrico
+PASS: WallEdgeRenderer dibuja la arista cargada en streaming
+PASS: EdgeCollisionLayer crea la colisión del chunk cargado
+PASS: AStar2D extiende sus límites al chunk cargado
+PASS: AStar2D desconecta la cara W cargada en el chunk remoto
+PASS: Descargar el chunk retira su arista directa
+PASS: Descargar el chunk conserva la arista manual superpuesta
+PASS: Renderer retira la arista del chunk descargado
+PASS: Colisión retira el collider del chunk descargado
+PASS: Retirar la arista manual elimina el bloqueo tras la descarga
+[TESTS K1.3e] 14 passed, 0 failed

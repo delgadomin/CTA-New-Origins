@@ -5,6 +5,9 @@ extends Interactable
 @export var is_open: bool = false
 @export var curtains_closed: bool = false
 
+var _edge_collision_mode: bool = false
+var _floor_is_active: bool = true
+
 @onready var _sprite: Sprite2D = $Sprite2D
 @onready var _blocker_shape: CollisionShape2D = $StaticBody2D/CollisionShape2D
 @onready var _vision_shape: CollisionShape2D = $VisionBody2D/CollisionShape2D
@@ -19,12 +22,14 @@ func _ready() -> void:
 func interact(actor: Node2D) -> void:
 	is_open = not is_open
 	_apply_state()
+	_sync_edge_state()
 	EventBus.noise_emitted.emit(global_position, floor_index, 130.0, actor.get_instance_id())
 
 
 func interact_alt(_actor: Node2D) -> void:
 	curtains_closed = not curtains_closed
 	_apply_state()
+	_sync_edge_state()
 
 
 func get_prompt_text() -> String:
@@ -34,11 +39,18 @@ func get_prompt_text() -> String:
 
 
 func set_floor_active(active: bool) -> void:
+	_floor_is_active = active
 	monitorable = active
-	_blocker_shape.set_deferred("disabled", not active or is_open)
+	_blocker_shape.set_deferred("disabled", not active or is_open or _edge_collision_mode)
 	_vision_shape.set_deferred("disabled", not active or not curtains_closed)
 	if _occluder != null:
 		_occluder.visible = active and curtains_closed
+
+
+func set_edge_collision_mode(enabled: bool) -> void:
+	_edge_collision_mode = enabled
+	if _blocker_shape != null:
+		_blocker_shape.set_deferred("disabled", enabled or is_open or not _floor_is_active)
 
 
 func _apply_state() -> void:
@@ -46,8 +58,19 @@ func _apply_state() -> void:
 		_sprite.frame = 3 if is_open else 2
 		_sprite.modulate = Color(0.55, 0.52, 0.60, 1.0) if curtains_closed else Color.WHITE
 	if _blocker_shape != null:
-		_blocker_shape.set_deferred("disabled", is_open)
+		_blocker_shape.set_deferred("disabled", is_open or _edge_collision_mode or not _floor_is_active)
 	if _vision_shape != null:
 		_vision_shape.set_deferred("disabled", not curtains_closed)
 	if _occluder != null:
 		_occluder.visible = curtains_closed
+
+
+func _sync_edge_state() -> void:
+	if edge_grid == null or edge_opening_flag == 0:
+		return
+	edge_grid.set_edge(edge_cell.x, edge_cell.y, floor_index, edge_opening_flag, true)
+	var curtain_flag: int = EdgeGrid.CURTAIN_CLOSED_N if edge_opening_flag == EdgeGrid.WINDOW_N else EdgeGrid.CURTAIN_CLOSED_W
+	var open_flag: int = EdgeGrid.WINDOW_OPEN_N if edge_opening_flag == EdgeGrid.WINDOW_N else EdgeGrid.WINDOW_OPEN_W
+	edge_grid.set_edge(edge_cell.x, edge_cell.y, floor_index, open_flag, is_open)
+	edge_grid.set_edge(edge_cell.x, edge_cell.y, floor_index, curtain_flag, curtains_closed)
+

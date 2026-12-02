@@ -31,12 +31,73 @@ def lonlat_to_tile(lon: float, lat: float) -> tuple[int, int]:
     return int(round(mx)), int(round(my))
 
 
-def write_chunk(out_dir: Path, cx: int, cy: int, tiles: dict, buildings: list) -> None:
+def _point_inside_polygon(x: float, y: float, points: list[tuple[int, int]]) -> bool:
+    inside = False
+    previous_x, previous_y = points[-1]
+    for current_x, current_y in points:
+        if (current_y > y) != (previous_y > y):
+            crossing_x = (previous_x - current_x) * (y - current_y) / (previous_y - current_y) + current_x
+            if x < crossing_x:
+                inside = not inside
+        previous_x, previous_y = current_x, current_y
+    return inside
+
+
+def rasterize_footprint(points: list[tuple[int, int]]) -> set[tuple[int, int]]:
+    if len(points) < 3:
+        return set()
+    min_x = min(point[0] for point in points)
+    max_x = max(point[0] for point in points)
+    min_y = min(point[1] for point in points)
+    max_y = max(point[1] for point in points)
+    return {
+        (x, y)
+        for x in range(min_x, max_x)
+        for y in range(min_y, max_y)
+        if _point_inside_polygon(x + 0.5, y + 0.5, points)
+    }
+
+
+def boundary_cells(footprint: set[tuple[int, int]]) -> set[tuple[int, int]]:
+    return {
+        (x, y)
+        for x, y in footprint
+        if any(neighbor not in footprint for neighbor in ((x, y - 1), (x - 1, y), (x, y + 1), (x + 1, y)))
+    }
+
+
+def perimeter_edges(footprint: set[tuple[int, int]]) -> set[tuple[int, int, str]]:
+    edges: set[tuple[int, int, str]] = set()
+    for x, y in footprint:
+        if (x, y - 1) not in footprint:
+            edges.add((x, y, "N"))
+        if (x - 1, y) not in footprint:
+            edges.add((x, y, "W"))
+        if (x, y + 1) not in footprint:
+            edges.add((x, y + 1, "N"))
+        if (x + 1, y) not in footprint:
+            edges.add((x + 1, y, "W"))
+    return edges
+
+
+def add_chunk_edge(chunks: dict, wx: int, wy: int, side: str) -> None:
+    cx = math.floor(wx / CHUNK_SIZE)
+    cy = math.floor(wy / CHUNK_SIZE)
+    lx = wx - cx * CHUNK_SIZE
+    ly = wy - cy * CHUNK_SIZE
+    local_edges = chunks.setdefault((cx, cy), {})
+    sides = local_edges.setdefault(f"{lx},{ly}", [])
+    if side not in sides:
+        sides.append(side)
+
+
+def write_chunk(out_dir: Path, cx: int, cy: int, tiles: dict, buildings: list, wall_edges: dict | None = None) -> None:
     payload = {
         "chunk": [cx, cy],
         "size": CHUNK_SIZE,
         "tiles": tiles,       # "lx,ly": "asphalt" | "sidewalk" | "grass" | "wall"
         "buildings": buildings,
+        "wall_edges": wall_edges or {},  # "lx,ly": ["N", "W"]
     }
     path = out_dir / f"chunk_{cx}_{cy}.json"
     with open(path, "w", encoding="utf-8") as f:
@@ -46,6 +107,13 @@ def write_chunk(out_dir: Path, cx: int, cy: int, tiles: dict, buildings: list) -
 def generate_demo_chunks(out_dir: Path) -> None:
     """Genera 3x3 chunks de muestra inspirados en la estructura de la Plaza Mayor."""
     out_dir.mkdir(parents=True, exist_ok=True)
+    footprint = {(wx, wy) for wx in range(4, 11) for wy in range(4, 10)}
+    edges = perimeter_edges(footprint)
+    # Keep the sample doorway open at the south face of cell (7, 9).
+    edges.discard((7, 10, "N"))
+    edge_chunks: dict[tuple[int, int], dict[str, list[str]]] = {}
+    for wx, wy, side in edges:
+        add_chunk_edge(edge_chunks, wx, wy, side)
     for cx in range(-1, 2):
         for cy in range(-1, 2):
             tiles = {}
@@ -64,7 +132,7 @@ def generate_demo_chunks(out_dir: Path) -> None:
                         if not (wx == 7 and wy == 9):  # hueco de puerta
                             tile_type = "wall"
                     tiles[f"{lx},{ly}"] = tile_type
-            write_chunk(out_dir, cx, cy, tiles, [])
+            write_chunk(out_dir, cx, cy, tiles, [], edge_chunks.get((cx, cy), {}))
     manifest = {"chunk_size": CHUNK_SIZE, "source": "demo_caceres", "chunks_radius": 1}
     with open(out_dir / "manifest.json", "w", encoding="utf-8") as f:
         json.dump(manifest, f, indent=2)
@@ -80,6 +148,7 @@ def process_osm_geojson(raw_dir: Path, out_dir: Path) -> None:
 
     out_dir.mkdir(parents=True, exist_ok=True)
     chunk_tiles: dict[tuple[int, int], dict[str, str]] = {}
+    chunk_wall_edges: dict[tuple[int, int], dict[str, list[str]]] = {}
 
     def set_world_tile(wx: int, wy: int, kind: str) -> None:
         cx = math.floor(wx / CHUNK_SIZE)
@@ -108,7 +177,8 @@ def process_osm_geojson(raw_dir: Path, out_dir: Path) -> None:
                             for dy in (-1, 0, 1):
                                 set_world_tile(tx + dx, ty + dy, "asphalt")
 
-    # 2. Rasterizar parques y contornos de edificios desde features.geojson
+    # 2. Rasterizar parques y huellas de edificio desde features.geojson.
+    # Buildings with a usable footprint emit canonical N/W faces directly.
     with open(features_path, "r", encoding="utf-8") as f:
         feats = json.load(f)
     for feat in feats.get("features", []):
@@ -126,20 +196,30 @@ def process_osm_geojson(raw_dir: Path, out_dir: Path) -> None:
 
         pts = [lonlat_to_tile(c[0], c[1]) for c in ring]
         if is_building:
-            for i in range(len(pts) - 1):
-                x0, y0 = pts[i]
-                x1, y1 = pts[i + 1]
-                steps = max(abs(x1 - x0), abs(y1 - y0), 1)
-                for s in range(steps + 1):
-                    t = s / steps
-                    set_world_tile(int(round(x0 + (x1 - x0) * t)), int(round(y0 + (y1 - y0) * t)), "wall")
+            footprint = rasterize_footprint(pts)
+            if footprint:
+                for wx, wy in boundary_cells(footprint):
+                    set_world_tile(wx, wy, "wall")
+                for wx, wy, side in perimeter_edges(footprint):
+                    add_chunk_edge(chunk_wall_edges, wx, wy, side)
+            else:
+                # Tiny/degenerate polygons remain legacy-compatible until their
+                # footprints can be rasterized to at least one tile.
+                for i in range(len(pts) - 1):
+                    x0, y0 = pts[i]
+                    x1, y1 = pts[i + 1]
+                    steps = max(abs(x1 - x0), abs(y1 - y0), 1)
+                    for s in range(steps + 1):
+                        t = s / steps
+                        set_world_tile(int(round(x0 + (x1 - x0) * t)), int(round(y0 + (y1 - y0) * t)), "wall")
 
-    for (cx, cy), tiles in chunk_tiles.items():
-        write_chunk(out_dir, cx, cy, tiles, [])
+    chunk_coords = set(chunk_tiles) | set(chunk_wall_edges)
+    for cx, cy in sorted(chunk_coords):
+        write_chunk(out_dir, cx, cy, chunk_tiles.get((cx, cy), {}), [], chunk_wall_edges.get((cx, cy), {}))
 
     with open(out_dir / "manifest.json", "w", encoding="utf-8") as f:
-        json.dump({"chunk_size": CHUNK_SIZE, "source": "osm_caceres", "chunks": len(chunk_tiles)}, f, indent=2)
-    print(f"[Pipeline] Generados {len(chunk_tiles)} chunks OSM en {out_dir}")
+        json.dump({"chunk_size": CHUNK_SIZE, "source": "osm_caceres", "chunks": len(chunk_coords)}, f, indent=2)
+    print(f"[Pipeline] Generados {len(chunk_coords)} chunks OSM en {out_dir}")
 
 
 def main() -> None:

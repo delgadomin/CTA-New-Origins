@@ -8,6 +8,23 @@ enum WallSide { AUTO, NORTH, SOUTH, EAST, WEST }
 @export var prompt_label: String = "Interactuar"
 @export var wall_side: WallSide = WallSide.AUTO
 
+var edge_grid: EdgeGrid
+var edge_cell: Vector2i = Vector2i.ZERO
+var edge_opening_flag: int = 0
+
+
+func configure_edge_state(grid: EdgeGrid, cell: Vector2i, opening_flag: int) -> void:
+	edge_grid = grid
+	edge_cell = cell
+	edge_opening_flag = opening_flag
+	_sync_edge_state()
+
+
+func _sync_edge_state() -> void:
+	if edge_grid == null or edge_opening_flag == 0:
+		return
+	edge_grid.set_edge(edge_cell.x, edge_cell.y, floor_index, edge_opening_flag, true)
+
 
 func _ready() -> void:
 	collision_layer = 16 # Layer 5: Interactables

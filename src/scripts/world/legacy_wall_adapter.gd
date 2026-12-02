@@ -18,10 +18,16 @@ static func convert(
 	z: int = 0,
 	footprint_layers: Array[TileMapLayer] = []
 ) -> void:
-	if walls_layer == null or grid == null:
+	if grid == null:
 		return
+	var source_id: StringName = StringName("legacy_wall_adapter_floor_%d" % z)
+	if walls_layer == null:
+		grid.replace_edge_source(source_id, {})
+		return
+	var edge_output: Dictionary = {}
 	var used_rect: Rect2i = walls_layer.get_used_rect()
 	if used_rect.size == Vector2i.ZERO:
+		grid.replace_edge_source(source_id, edge_output)
 		return
 	var min_x: int = used_rect.position.x
 	var min_y: int = used_rect.position.y
@@ -107,25 +113,31 @@ static func convert(
 				continue
 			var has_outside_edge: bool = false
 			if exterior[iy - 1][ix]:
-				grid.add_edge(x, y, z, EdgeGrid.WALL_N)
+				_record_edge(edge_output, x, y, z, EdgeGrid.WALL_N)
 				has_outside_edge = true
 			if exterior[iy][ix - 1]:
-				grid.add_edge(x, y, z, EdgeGrid.WALL_W)
+				_record_edge(edge_output, x, y, z, EdgeGrid.WALL_W)
 				has_outside_edge = true
 			if exterior[iy + 1][ix]:
-				grid.add_edge(x, y + 1, z, EdgeGrid.WALL_N)
+				_record_edge(edge_output, x, y + 1, z, EdgeGrid.WALL_N)
 				has_outside_edge = true
 			if exterior[iy][ix + 1]:
-				grid.add_edge(x + 1, y, z, EdgeGrid.WALL_W)
+				_record_edge(edge_output, x + 1, y, z, EdgeGrid.WALL_W)
 				has_outside_edge = true
 			# A partition is one edge per legacy wall cell. Vertical runs use W;
 			# horizontal runs (and isolated wall cells) use N.
 			if not has_outside_edge and inside_footprint[iy][ix]:
 				var vertical_run: bool = is_wall[iy - 1][ix] or is_wall[iy + 1][ix]
 				if vertical_run:
-					grid.add_edge(x, y, z, EdgeGrid.WALL_W)
+					_record_edge(edge_output, x, y, z, EdgeGrid.WALL_W)
 				else:
-					grid.add_edge(x, y, z, EdgeGrid.WALL_N)
+					_record_edge(edge_output, x, y, z, EdgeGrid.WALL_N)
+	grid.replace_edge_source(source_id, edge_output)
+
+
+static func _record_edge(edge_output: Dictionary, x: int, y: int, z: int, flag: int) -> void:
+	var key := Vector3i(x, y, z)
+	edge_output[key] = int(edge_output.get(key, 0)) | flag
 
 ## Converts DoorInteractable and WindowInteractable nodes to edge types.
 ## A door/window on the south wall of cell (x,y) becomes an edge on cell (x, y+1)
@@ -141,51 +153,24 @@ static func convert_doors_and_windows(parent: Node, grid: EdgeGrid, floor_level:
 		var pos: Vector2 = (child as Node2D).global_position
 		var cell: Vector2i = floor_level.ground_layer.local_to_map(floor_level.ground_layer.to_local(pos))
 		var wall_side: int = int((child as Interactable).wall_side)
-		if wall_side != Interactable.WallSide.AUTO:
-			var opening_flag: int
-			match wall_side:
-				Interactable.WallSide.NORTH:
-					opening_flag = EdgeGrid.DOOR_N if is_door else EdgeGrid.WINDOW_N
-					grid.add_edge(cell.x, cell.y, z, opening_flag)
-				Interactable.WallSide.SOUTH:
-					opening_flag = EdgeGrid.DOOR_N if is_door else EdgeGrid.WINDOW_N
-					grid.add_edge(cell.x, cell.y + 1, z, opening_flag)
-				Interactable.WallSide.WEST:
-					opening_flag = EdgeGrid.DOOR_W if is_door else EdgeGrid.WINDOW_W
-					grid.add_edge(cell.x, cell.y, z, opening_flag)
-				Interactable.WallSide.EAST:
-					opening_flag = EdgeGrid.DOOR_W if is_door else EdgeGrid.WINDOW_W
-					grid.add_edge(cell.x + 1, cell.y, z, opening_flag)
-			continue
-		var cell_center: Vector2 = floor_level.ground_layer.map_to_local(cell)
-		var offset: Vector2 = pos - cell_center
-		var half_w: float = IsoMath.HALF_WIDTH
-		var half_h: float = IsoMath.HALF_HEIGHT
-		# Normalize offset to diamond space.
-		# If offset.y > 0 (south), the door is on the south wall -> mark N of cell below.
-		# If offset.y < 0 (north), mark N of this cell.
-		# If offset.x > 0 (east), mark W of cell to the right.
-		# If offset.x < 0 (west), mark W of this cell.
-		if absf(offset.y) >= absf(offset.x):
-			if offset.y >= 0:
-				# South wall -> N edge of cell below.
-				if is_door:
-					grid.add_edge(cell.x, cell.y + 1, z, EdgeGrid.DOOR_N)
-				else:
-					grid.add_edge(cell.x, cell.y + 1, z, EdgeGrid.WINDOW_N)
+		var edge_cell := cell
+		var edge_flag: int
+		if wall_side == Interactable.WallSide.AUTO:
+			var offset: Vector2 = pos - floor_level.ground_layer.map_to_local(cell)
+			if absf(offset.y) >= absf(offset.x):
+				wall_side = Interactable.WallSide.SOUTH if offset.y >= 0.0 else Interactable.WallSide.NORTH
 			else:
-				if is_door:
-					grid.add_edge(cell.x, cell.y, z, EdgeGrid.DOOR_N)
-				else:
-					grid.add_edge(cell.x, cell.y, z, EdgeGrid.WINDOW_N)
-		else:
-			if offset.x >= 0:
-				if is_door:
-					grid.add_edge(cell.x + 1, cell.y, z, EdgeGrid.DOOR_W)
-				else:
-					grid.add_edge(cell.x + 1, cell.y, z, EdgeGrid.WINDOW_W)
-			else:
-				if is_door:
-					grid.add_edge(cell.x, cell.y, z, EdgeGrid.DOOR_W)
-				else:
-					grid.add_edge(cell.x, cell.y, z, EdgeGrid.WINDOW_W)
+				wall_side = Interactable.WallSide.EAST if offset.x >= 0.0 else Interactable.WallSide.WEST
+		match wall_side:
+			Interactable.WallSide.NORTH:
+				edge_flag = EdgeGrid.DOOR_N if is_door else EdgeGrid.WINDOW_N
+			Interactable.WallSide.SOUTH:
+				edge_cell.y += 1
+				edge_flag = EdgeGrid.DOOR_N if is_door else EdgeGrid.WINDOW_N
+			Interactable.WallSide.WEST:
+				edge_flag = EdgeGrid.DOOR_W if is_door else EdgeGrid.WINDOW_W
+			Interactable.WallSide.EAST:
+				edge_cell.x += 1
+				edge_flag = EdgeGrid.DOOR_W if is_door else EdgeGrid.WINDOW_W
+		(child as Interactable).floor_index = z
+		(child as Interactable).configure_edge_state(grid, edge_cell, edge_flag)
