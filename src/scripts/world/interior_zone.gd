@@ -6,6 +6,10 @@ extends Area2D
 @export var roof_target: CanvasItem
 var room_grid: RoomGrid
 var ground_layer: TileMapLayer
+## Huella en celdas de ESTE edificio. Imprescindible cuando varias zonas
+## comparten el RoomGrid de la misma planta: sin ella, entrar en el bar haría
+## que la zona de la casa se creyera ocupada y fundiera su tejado.
+var footprint: Rect2i = Rect2i()
 @export var fade_duration: float = 0.2
 
 var _tween: Tween
@@ -24,6 +28,24 @@ func _ready() -> void:
 	body_exited.connect(_on_body_exited)
 	if roof_target != null:
 		_target_alpha = roof_target.modulate.a
+
+
+## True cuando el centro del jugador está realmente en una celda interior de
+## este edificio. FloorManager lo usa para decidir qué plantas superiores
+## ocultar; no basta con estar siguiendo al jugador (puede estar en la puerta).
+func is_occupied() -> bool:
+	if not is_instance_valid(_tracked_player) or ground_layer == null:
+		return false
+	var cell: Vector2i = ground_layer.local_to_map(ground_layer.to_local(_tracked_player.global_position))
+	return _cell_in_building(cell)
+
+
+func _cell_in_building(cell: Vector2i) -> bool:
+	if footprint.size != Vector2i.ZERO and not footprint.has_point(cell):
+		return false
+	if room_grid == null:
+		return true
+	return room_grid.is_interior_world_cell(cell)
 
 
 func _physics_process(_delta: float) -> void:
@@ -80,9 +102,9 @@ func _update_roof_for_player(player: PlayerController) -> void:
 		return
 	var target_alpha: float = 0.0
 	var is_interior_cell := false
-	if room_grid != null and ground_layer != null:
+	if ground_layer != null:
 		var cell: Vector2i = ground_layer.local_to_map(ground_layer.to_local(player.global_position))
-		is_interior_cell = room_grid.is_interior_world_cell(cell)
+		is_interior_cell = _cell_in_building(cell)
 	if not is_interior_cell:
 		target_alpha = 1.0
 	_fade_roof(target_alpha)

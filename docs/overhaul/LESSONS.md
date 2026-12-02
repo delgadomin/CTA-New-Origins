@@ -32,3 +32,10 @@
 - En una prueba de estanqueidad, comprobar primero si la arista bloquea el paso y solo después clasificar el vecino como exterior; el orden inverso declara falsamente cualquier perímetro como abierto.
 - Un `git status` que no pueda iniciar el filtro LFS no equivale a contenido binario distinto. Comparar SHA-256 y tamaño contra el OID LFS, excluir esos archivos del stage y registrar el fallo del filtro.
 - Una captura generada por Godot real y vista es evidencia distinta de un test headless; guardar la imagen de inspección fuera del repositorio y anotar qué se aprecia realmente.
+
+## Profundidad y tejados (K1.4-V3-R5)
+- En Godot, el `z_index` de un `CanvasItem` es relativo al padre por defecto. Si la capa y sus hijos asignan `floor_index*10`, el z efectivo se duplica (20×planta) y los muros adelantan a cualquier tejado calculado solo con la capa. Un solo dueño del z por capa evita el desfase.
+- Un tejado es el techo de su planta: hay que dibujarlo una altura de planta por encima (`-LEVEL_HEIGHT_PX`), no en el plano del suelo. Si queda en el suelo, tapa la habitación y parece flotar sobre muros más altos.
+- La visibilidad no puede decidirse por índice de planta de forma global: desde fuera deben verse todas las plantas y tejados; dentro de un edificio solo se oculta lo que está por encima del jugador, y solo si el edificio continúa en esa planta. Las casas vecinas se quedan intactas.
+- `set_active_floor` debe limitarse a tinte/colisión/cutaway. Mezclar visibilidad y reset de alfa ahí provoca que un cambio de planta despierte tejados que el jugador acababa de ocultar.
+- Las capturas de validación necesitan cámara determinista: `IsoCamera` recupera el zoom objetivo y aplica look-ahead; fijar `_target_zoom`, `offset`, desactivar suavizado y look-ahead antes de capturar.

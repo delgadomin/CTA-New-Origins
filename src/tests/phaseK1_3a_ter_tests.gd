@@ -137,6 +137,11 @@ func _test_symmetry_and_mutation() -> void:
 
 
 func _test_window_and_curtain_collision() -> void:
+	# Este caso valida el bloqueador legacy de la ventana. En modo aristas el
+	# paso lo delega al EdgeCollisionLayer (cubierto por K1.3c); el juego arranca
+	# ahora en aristas, así que se vuelve explícitamente a legacy aquí.
+	_world.call("set_edge_walls_enabled", false)
+	await get_tree().process_frame
 	var window: WindowInteractable = _find_opening(_floor_0, WindowInteractable, Vector2i(5, -1)) as WindowInteractable
 	if window == null:
 		_check(false, "Ventana de casa disponible para prueba de paso/visión")
@@ -153,6 +158,8 @@ func _test_window_and_curtain_collision() -> void:
 	_check(not movement_shape.disabled, "Cerrar la cortina no cambia el bloqueo de paso")
 	_check(not vision_shape.disabled, "La cortina cerrada bloquea la visión")
 	print("[K1.3a-ter] WINDOW movement_disabled=", movement_shape.disabled, " vision_disabled_after_curtain=", vision_shape.disabled)
+	_world.call("set_edge_walls_enabled", true)
+	await get_tree().process_frame
 
 
 func _test_interior_generator_seeds() -> void:

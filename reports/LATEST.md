@@ -1,20 +1,25 @@
-# Última actualización: revisión K1.4-V3-R4 del fundido del tejado
+# Última actualización: K1.4-V3-R5 — tejado, z de muros y recorte por edificio
 
-Al probar R3, el usuario confirmó que el tejado solo se desvanece después de subir a la planta 1; al bajar sigue desvanecido, pero sin subir primero permanece visible. También indicó que reaparece al salir por la ventana superior y no se desvanece al volver a entrar. La visibilidad de plantas y la alternancia de modo funcionan. V3 **no está aprobada**.
+V3 no estaba aprobada. Al revisar las capturas se encontraron tres causas, no solo el fundido: el tejado se dibujaba en el plano del suelo de su planta; las piezas de muro duplicaban su `z_index` (`20×planta`) y tapaban el tejado; y la visibilidad de plantas/tejados se decidía globalmente por índice de planta. Además el mundo arrancaba en legacy (muros de 128 px) con altura de planta 192 px.
 
-R4 añade dos recuperaciones: `FloorManager` pide a las zonas interiores que reevalúen al jugador inmediatamente después de cambiar de planta; `InteriorZone` comprueba solapamientos activos si el jugador no está siendo seguido, para recuperarse cuando falta `body_entered`. K1.4: **34 aprobadas, 0 fallidas**. Mutación sin resincronización del manager: **33 aprobadas, 1 fallida** en la aserción correspondiente. Evidencias: `reports/K1.4-V3-R4/evidence/`.
+R5 sube el tejado 192 px, lo coloca entre los muros de su planta y los de la siguiente, separa la visibilidad del tinte de planta, oculta plantas superiores solo dentro del edificio ocupado usando su huella, conserva las casas vecinas y arranca en modo aristas. La tecla 7 sigue disponible como comparación legacy.
 
-La PR #5 (`codex/k14-v3-r3`) está abierta contra `hhg-ptm:main`, contiene R3 y R4 y no tiene conflictos. V1/V2 están aceptadas. Revalidar V3 con la rama actualizada; no iniciar K1.5 antes de `OK V3`.
+Resultados de esta ejecución: `phaseK1_4` **46/0**, `phaseK1_3b` **25/0**, `phaseK1_3a-ter` **53/0** y `tools/verify.ps1` **26 runners + smoke, VERIFY: ALL PASS**. Informe: `reports/K1.4-V3-R5/REPORT.md`. Capturas inspeccionadas fuera de Git: `C:\Users\cerbe\AppData\Local\Temp\opencode\r5_outside.png`, `r5_inside_ground.png`, `r5_upstairs.png`, `r5_inside_bar.png` y `r5_legacy.png`.
 
 ## QUÉ DEBES COMPROBAR TÚ
 
-En GitHub Desktop cambia a `codex/k14-v3-r3` y pulsa **Pull origin**, abre ese proyecto en Godot, pulsa **▶** y elige **Nueva partida**. Entra en la casa pequeña del tejado rojo (puerta verde al sur), sube por las escaleras interiores, baja y sal/entra por la ventana sur de la planta 1. Espera un segundo en cada punto.
+En GitHub Desktop, rama `main`, pulsa **Pull origin**. Abre el proyecto en Godot 4.7.2, pulsa **F5** y elige **Nueva partida**. No toques la tecla **7** para esta validación: el modo legacy es solo comparación y se ve más bajo.
 
-1. **Sí/No:** sin subir primero, ¿el tejado se desvanece al entrar en planta baja y reaparece al salir?
-2. **Sí/No:** ¿la planta superior queda oculta desde abajo y visible al subir?
-3. **Sí/No:** ¿al bajar mientras sigues dentro el tejado permanece desvanecido?
-4. **Sí/No:** al salir por la ventana superior y reentrar, ¿el tejado reaparece fuera y vuelve a desvanecerse dentro?
-5. **Sí/No:** ¿el cutaway y el interruptor **7** funcionan sin pantalla negra ni perder la cámara?
+1. **¿Sí/No?** Sin tocar 7, ¿la casa del tejado rojo se ve de dos plantas y el tejado apoya en la coronación de los muros, sin flotar ni tapar la planta baja?
+2. **¿Sí/No?** Al entrar por la puerta sur en planta baja, ¿desaparece el tejado de la casa y se oculta la planta superior, dejando ver la habitación y la escalera?
+3. **¿Sí/No?** Al subir por las escaleras, ¿se ve la planta superior y el tejado de la casa sigue oculto, mientras el tejado del bar sigue visible?
+4. **¿Sí/No?** Al entrar en el bar, ¿solo se desvanece el tejado del bar y la casa vecina conserva su planta superior y su tejado?
+5. **¿Sí/No?** La tecla **7** alterna aristas/legacy sin pantalla negra ni perder la cámara, y al volver a aristas el tejado recupera su altura. (En legacy se ve más bajo a propósito.)
 
-Responde `OK V3` solo si las cinco son sí. Si falla alguna, indica el número y qué viste. No continúes con K1.5 antes de la aceptación visual.
+Responde `OK V3` solo si las cinco son sí. Si falla alguna, indica el número y qué viste. No continúo con K1.5 antes de `OK V3`.
 
+## Notas
+
+- El interior se ve oscuro fuera del círculo de la linterna porque la iluminación de interiores es K1.5; no es un fallo de esta puerta.
+- El fundido del tejado se mantiene: entrar en el bar funde solo el tejado del bar; entrar en la casa funde solo el de la casa.
+- Las capturas de esta ejecución están en la carpeta temporal indicada; no se suben al repositorio.

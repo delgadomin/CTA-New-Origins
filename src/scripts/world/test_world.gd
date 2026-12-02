@@ -120,9 +120,12 @@ func _ready() -> void:
 	_edge_overlay.reference_layer = _floor_0.ground_layer
 	_edge_overlay.enabled = false
 	_floor_0.y_sort_root.add_child(_edge_overlay)
+	# El modo de aristas es el sistema visual nuevo (altura de planta 192 px y
+	# muros finos); legacy queda detrás de la tecla 7 para comparar. Arrancar en
+	# legacy dejaba el tejado a 192 px sobre muros de 128 px: flotaba.
+	set_edge_walls_enabled(true)
 	if OS.get_environment("CAPTURE_EDGE_MODE") == "1":
 		GameState.debug_mode = true
-		set_edge_walls_enabled(true)
 
 	# Dump edges for diagnosis (K1.3a-bis).
 	_dump_edges_v2(Rect2i(0, -6, 9, 7), "CASA")
@@ -194,6 +197,7 @@ func _create_interior_zone(level: FloorLevel, footprint: Rect2i, roof_target: Ca
 	zone.floor_index = level.floor_index
 	zone.roof_target = roof_target
 	zone.ground_layer = level.ground_layer
+	zone.footprint = footprint
 	var polygon: CollisionPolygon2D = CollisionPolygon2D.new()
 	var max_x: int = footprint.end.x - 1
 	var max_y: int = footprint.end.y - 1

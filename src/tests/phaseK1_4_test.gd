@@ -153,11 +153,54 @@ func _test_world_integration() -> void:
 	await get_tree().create_timer(0.3).timeout
 	_check(roof.modulate.a > 0.95, "Salir de la habitación restaura la opacidad del tejado (alpha=%.3f)" % roof.modulate.a)
 
-	_check(not floor_one.ground_layer.visible and not floor_one.y_sort_root.visible, "El contenido de la planta superior queda oculto en planta baja")
-	_check(floor_one.roof_layer.visible, "El tejado superior permanece visible para poder fundirse al entrar")
+	# V3-R5: fuera del edificio se ve el edificio completo, incluida la planta
+	# superior y su tejado. El recorte se aplica solo dentro del edificio ocupado.
+	_check(is_equal_approx(floor_zero.roof_layer.position.y, -IsoConfig.LEVEL_HEIGHT_PX), "El tejado del bar corona sus muros (una planta)")
+	_check(is_equal_approx(floor_one.roof_layer.global_position.y, -2.0 * IsoConfig.LEVEL_HEIGHT_PX), "El tejado de la casa corona la planta superior")
+	# Los muros de la planta N usan z = N*10. El tejado debe caer entre los de su
+	# planta y los de la siguiente, o los muros lo tapan (V3-R5).
+	_check(floor_zero.roof_layer.z_index > 0 and floor_zero.roof_layer.z_index < 10, "El tejado del bar se dibuja sobre sus muros y bajo los de la planta 1 (z=%d)" % floor_zero.roof_layer.z_index)
+	_check(floor_one.roof_layer.z_index > 10 and floor_one.roof_layer.z_index < 20, "El tejado de la casa se dibuja sobre los muros de la planta 1 (z=%d)" % floor_one.roof_layer.z_index)
+	var upper_walls_n: Node = floor_one.get_node_or_null("YSortRoot/WallsN")
+	var piece_z: int = 0
+	if upper_walls_n != null:
+		for child: Node in upper_walls_n.get_children():
+			if child is Polygon2D:
+				piece_z = (child as Polygon2D).z_index
+				break
+	_check(upper_walls_n != null and piece_z == 0, "Las piezas de muro no duplican el z de su capa (z=%d)" % piece_z)
+	_check(floor_one.ground_layer.visible and floor_one.y_sort_root.visible, "Fuera del edificio se ve la planta superior")
+	_check(floor_zero.roof_layer.visible and floor_one.roof_layer.visible, "Fuera se ven los tejados de las dos casas")
+
+	# Dentro de la casa en planta baja: se oculta solo la planta superior de la casa.
+	player.global_position = floor_zero.ground_layer.to_global(floor_zero.ground_layer.map_to_local(house_inside))
+	for _frame in range(3):
+		await get_tree().physics_frame
+	await get_tree().create_timer(0.1).timeout
+	_check(not floor_one.ground_layer.visible and not floor_one.y_sort_root.visible, "Dentro en planta baja se oculta la planta superior del edificio ocupado")
+
+	# Dentro del bar: la casa vecina conserva su planta superior y su tejado.
+	var bar_zone: InteriorZone = floor_zero.get_node("BarInteriorZone") as InteriorZone
+	var bar_roof: TileMapLayer = floor_zero.roof_layer
+	player.global_position = floor_zero.ground_layer.to_global(floor_zero.ground_layer.map_to_local(Vector2i(-9, -3)))
+	for _frame in range(3):
+		await get_tree().physics_frame
+	await get_tree().create_timer(bar_zone.fade_duration + 0.1).timeout
+	_check(bar_zone.is_occupied() and not ground_zone.is_occupied(), "La zona del bar toma el relevo al entrar")
+	_check(floor_one.ground_layer.visible and floor_one.y_sort_root.visible, "Entrar en el bar no oculta la planta superior de la casa")
+	_check(roof.modulate.a > 0.95, "Entrar en el bar no desvanece el tejado de la casa")
+	_check(bar_roof.modulate.a < 0.05, "Entrar en el bar desvanece solo el tejado del bar")
+
+	player.global_position = floor_zero.ground_layer.to_global(floor_zero.ground_layer.map_to_local(Vector2i(0, 0)))
+	for _frame in range(3):
+		await get_tree().physics_frame
+	await get_tree().create_timer(bar_zone.fade_duration + 0.1).timeout
+	_check(bar_roof.modulate.a > 0.95, "Salir del bar restaura su tejado")
+
 	upper_zone.monitoring = false
 	manager.switch_player_to_floor(1, player.global_position)
 	_check(floor_one.ground_layer.visible and floor_one.y_sort_root.visible, "El contenido de la planta superior se muestra al subir")
+	_check(floor_zero.roof_layer.visible, "Subir de planta no oculta el tejado de las otras casas")
 	player.global_position = floor_one.ground_layer.to_global(floor_one.ground_layer.map_to_local(house_inside))
 	upper_zone.call("_on_body_entered", player)
 	await get_tree().create_timer(upper_zone.fade_duration + 0.1).timeout

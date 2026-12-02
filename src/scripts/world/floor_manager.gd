@@ -10,6 +10,7 @@ extends Node2D
 var _floors: Dictionary = {} # int -> FloorLevel
 var _active_floor: int = 0
 var _player: PlayerController
+var _cutaway_signature: int = -2147483648
 
 
 func register_floor(level: FloorLevel) -> void:
@@ -39,6 +40,58 @@ func _process(_delta: float) -> void:
 	if _player != null and _floors.has(_active_floor):
 		var active_level: FloorLevel = _floors[_active_floor]
 		active_level.update_player_cutaway(_player.global_position)
+	_refresh_interior_visibility()
+
+
+## Decide qué plantas se ven. Fuera de cualquier edificio se ven todas (la
+## superior con su tejado). Dentro del edificio ocupado se oculta el contenido
+## de las plantas por encima del jugador, pero solo si ese edificio continúa
+## arriba; las casas vecinas conservan sus plantas y tejados.
+func _refresh_interior_visibility(force: bool = false) -> void:
+	var occupied: InteriorZone = null
+	for node: Node in get_tree().get_nodes_in_group(&"interior_zones"):
+		var zone: InteriorZone = node as InteriorZone
+		if zone == null or not zone.is_occupied() or zone.floor_index != _active_floor:
+			continue
+		occupied = zone
+		break
+	var cell: Vector2i = Vector2i.ZERO
+	if occupied != null and _player != null and occupied.ground_layer != null:
+		cell = occupied.ground_layer.local_to_map(occupied.ground_layer.to_local(_player.global_position))
+	var signature: int = 1 if occupied != null else 0
+	signature = signature * 131 + _active_floor
+	signature = signature * 131 + cell.x
+	signature = signature * 131 + cell.y
+	if occupied != null:
+		signature = signature * 131 + occupied.footprint.position.x
+		signature = signature * 131 + occupied.footprint.position.y
+	if not force and signature == _cutaway_signature:
+		return
+	_cutaway_signature = signature
+	for idx: int in _floors.keys():
+		var level: FloorLevel = _floors[idx]
+		var hidden: bool = false
+		if occupied != null and level.floor_index > _active_floor and level.room_grid != null:
+			hidden = _building_continues_on_floor(level, occupied)
+		level.set_floor_hidden(hidden)
+
+
+## ¿El edificio ocupado tiene contenido en esta planta superior? Se comprueba
+## su huella completa, no solo la celda del jugador: si arriba hay un tabique
+## justo encima, la planta sigue siendo del edificio y debe ocultarse al mirar
+## desde abajo.
+func _building_continues_on_floor(level: FloorLevel, occupied: InteriorZone) -> bool:
+	var rect: Rect2i = occupied.footprint
+	if rect.size == Vector2i.ZERO:
+		if _player == null or occupied.ground_layer == null:
+			return false
+		var cell: Vector2i = occupied.ground_layer.local_to_map(occupied.ground_layer.to_local(_player.global_position))
+		return level.room_grid.is_interior_world_cell(cell)
+	for y: int in range(rect.position.y, rect.end.y):
+		for x: int in range(rect.position.x, rect.end.x):
+			if level.room_grid.is_interior_world_cell(Vector2i(x, y)):
+				return true
+	return false
 
 
 func switch_player_to_floor(target_floor: int, world_pos: Vector2) -> void:
@@ -70,6 +123,9 @@ func switch_player_to_floor(target_floor: int, world_pos: Vector2) -> void:
 		for zone: Node in get_tree().get_nodes_in_group(&"interior_zones"):
 			if zone.has_method("refresh_for_player"):
 				zone.call("refresh_for_player", _player)
+	# Las zonas acaban de reasignar al jugador; recalcular visibilidad con ese
+	# estado antes de emitir el cambio de planta.
+	_refresh_interior_visibility(true)
 	GameState.current_floor = _active_floor
 	EventBus.player_floor_changed.emit(_active_floor)
 

@@ -69,7 +69,15 @@ func setup_layers(tileset: TileSet, cutaway_shader: Shader) -> void:
 	roof_layer = TileMapLayer.new()
 	roof_layer.name = "RoofLayer"
 	roof_layer.tile_set = tileset
-	roof_layer.z_index = 10
+	# Los muros de esta planta usan z = floor_index * 10. El tejado debe quedar
+	# por encima de ellos pero por debajo de los muros de la planta siguiente:
+	# 5, 15, 25... Si comparte z con los muros, Godot dibuja los muros encima y
+	# el tejado solo asoma por la fila trasera.
+	roof_layer.z_index = floor_index * 10 + 5
+	# El tejado es el techo de ESTA planta: se dibuja una altura de planta por
+	# encima de su suelo, sobre la coronación de los muros (128x256). Si se deja
+	# a y=0 queda a la altura del suelo y tapa la habitación de la misma planta.
+	roof_layer.position.y = -FLOOR_HEIGHT_PX
 	add_child(roof_layer)
 
 
@@ -77,18 +85,16 @@ func set_active_floor(active_floor: int) -> void:
 	var is_current: bool = (floor_index == active_floor)
 	_is_active_floor = is_current
 	visible = true
-	var floor_contents_visible: bool = floor_index <= active_floor
-	var show_roof: bool = floor_index >= active_floor
 	var floor_tint: Color = Color.WHITE if is_current else Color(0.55, 0.58, 0.65, 1.0)
 	if ground_layer != null:
-		ground_layer.visible = floor_contents_visible
 		ground_layer.modulate = floor_tint
 	if y_sort_root != null:
-		y_sort_root.visible = floor_contents_visible
 		y_sort_root.modulate = floor_tint
+	# La visibilidad de la planta la decide set_floor_hidden() desde FloorManager,
+	# que conoce el edificio ocupado. El tejado no se oculta por índice de planta:
+	# su opacidad la controla InteriorZone y debe seguir visible para otras casas.
 	if roof_layer != null:
-		roof_layer.visible = show_roof
-		roof_layer.modulate = Color.WHITE
+		roof_layer.visible = true
 
 	if walls_layer != null:
 		walls_layer.collision_enabled = is_current and not edge_collision_mode
@@ -100,6 +106,17 @@ func set_active_floor(active_floor: int) -> void:
 			if child is Interactable:
 				child.set_floor_active(is_current)
 	StartupProfiler.mark("floor_%d_setup_done" % floor_index)
+
+
+## Oculta el contenido de una planta concreta (suelo, paredes, muebles).
+## El tejado no se oculta aquí: una misma capa puede contener tejados de varios
+## edificios y cada InteriorZone funde solo el suyo.
+func set_floor_hidden(hidden: bool) -> void:
+	var shown: bool = not hidden
+	if ground_layer != null:
+		ground_layer.visible = shown
+	if y_sort_root != null:
+		y_sort_root.visible = shown
 
 
 func set_edge_collision_mode(enabled: bool) -> void:

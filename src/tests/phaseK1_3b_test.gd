@@ -96,11 +96,12 @@ func _test_world_renderer_and_floor_height() -> void:
 		_check(north_piece != null and north_piece.get_meta("tile_texture_origin") == Vector2i(64, -96) and north_piece.get_meta("tile_y_sort_origin") == -16, "WallsN conserva orígenes de textura y orden por tile")
 		_check(west_piece != null and west_piece.get_meta("tile_texture_origin") == Vector2i(0, -96) and west_piece.get_meta("tile_y_sort_origin") == -16, "WallsW conserva orígenes de textura y orden por tile")
 	_check(edge_count > 0, "EdgeGrid produce piezas visibles de arista")
-	_check(_world.call("get_wall_rendering_mode") == "legacy", "El modo legacy sigue activo por defecto")
-	await _send_key(KEY_7)
-	_check(_world.call("get_wall_rendering_mode") == "aristas", "El modo de aristas se puede activar")
 	var floor_0_for_toggle: FloorLevel = _world.get("_floor_0") as FloorLevel
+	_check(_world.call("get_wall_rendering_mode") == "aristas", "El modo de aristas (altura 192 px) arranca por defecto")
 	_check(not floor_0_for_toggle.walls_layer.visible, "El modo aristas oculta las losetas legacy")
+	await _send_key(KEY_7)
+	_check(_world.call("get_wall_rendering_mode") == "legacy", "La tecla 7 permite comparar con el modo legacy")
+	_check(floor_0_for_toggle.walls_layer.visible, "El modo legacy vuelve a mostrar las losetas")
 	_check(get_viewport().get_camera_2d() != null and floor_0_for_toggle.ground_layer.get_used_cells().size() > 0, "KEY_7 mantiene cámara y suelo activos")
 	var floor_1: FloorLevel = _world.get("_floor_1") as FloorLevel
 	_check(is_equal_approx(floor_1.position.y, -IsoConfig.LEVEL_HEIGHT_PX), "La planta superior usa LEVEL_HEIGHT_PX=192")
@@ -114,8 +115,8 @@ func _test_world_renderer_and_floor_height() -> void:
 	manager.switch_player_to_floor(0, upstairs_position)
 	_check(is_equal_approx(player.global_position.y, source_position.y), "Bajar escaleras revierte la altura")
 	await _send_key(KEY_7)
-	_check(_world.call("get_wall_rendering_mode") == "legacy" and floor_0_for_toggle.walls_layer.visible, "KEY_7 restaura el modo legacy")
-	_check(get_viewport().get_camera_2d() != null and floor_0_for_toggle.ground_layer.get_used_cells().size() > 0, "Volver a legacy no deja la escena en negro")
+	_check(_world.call("get_wall_rendering_mode") == "aristas" and not floor_0_for_toggle.walls_layer.visible, "KEY_7 vuelve al modo aristas")
+	_check(get_viewport().get_camera_2d() != null and floor_0_for_toggle.ground_layer.get_used_cells().size() > 0, "Volver a aristas no deja la escena en negro")
 
 
 func _find_group_child(parent: Node, group_name: String) -> Polygon2D:
