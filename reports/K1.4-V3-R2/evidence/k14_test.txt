@@ -1,0 +1,14 @@
+Godot 4.7.2. Suite res://tests/phaseK1_4_test_runner.tscn.
+Mutación final: no aplicada.
+
+PASS: Entrar desde la celda exterior y cruzar el umbral desvanece el tejado
+PASS: Salir de la zona después de entrar por el umbral restaura el tejado
+PASS: Entrar en una habitación de planta baja desvanece el tejado superior
+PASS: Entrar en la planta superior también oculta el tejado
+PASS: La zona de planta baja no revierte el tejado mientras el jugador está arriba
+PASS: Salir por una ventana no restaura el tejado mientras el centro siga dentro
+PASS: Cruzar al exterior por la ventana restaura el tejado
+PASS: Volver a entrar desde la ventana desvanece el tejado
+PASS: El tejado queda visible al salir de nuevo por la ventana
+[TESTS K1.4] 24 passed, 0 failed
+Process exit code: 0.

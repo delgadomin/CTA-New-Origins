@@ -93,8 +93,32 @@ func _test_world_integration() -> void:
 	var manager: FloorManager = world.get_node("FloorManager") as FloorManager
 	_check(not floor_one.ground_layer.visible and not floor_one.y_sort_root.visible, "El contenido de la planta superior queda oculto en planta baja")
 	_check(floor_one.roof_layer.visible, "El tejado superior permanece visible para poder fundirse al entrar")
+	var upper_zone: InteriorZone = floor_one.get_node("HouseUpperZone") as InteriorZone
+	upper_zone.monitoring = false
 	manager.switch_player_to_floor(1, player.global_position)
 	_check(floor_one.ground_layer.visible and floor_one.y_sort_root.visible, "El contenido de la planta superior se muestra al subir")
+	player.global_position = floor_one.ground_layer.to_global(floor_one.ground_layer.map_to_local(house_inside))
+	upper_zone.call("_on_body_entered", player)
+	await get_tree().create_timer(upper_zone.fade_duration + 0.1).timeout
+	_check(roof.modulate.a < 0.05, "Entrar en la planta superior también oculta el tejado")
+	ground_zone.call("_update_roof_for_player", player)
+	await get_tree().create_timer(0.05).timeout
+	_check(roof.modulate.a < 0.05, "La zona de planta baja no revierte el tejado mientras el jugador está arriba")
+	upper_zone.call("_on_body_exited", player)
+	await get_tree().create_timer(0.05).timeout
+	_check(roof.modulate.a < 0.05, "Salir por una ventana no restaura el tejado mientras el centro siga dentro")
+	player.global_position = floor_one.ground_layer.to_global(floor_one.ground_layer.map_to_local(Vector2i(4, 0)))
+	await get_tree().create_timer(upper_zone.fade_duration + 0.1).timeout
+	_check(roof.modulate.a > 0.95, "Cruzar al exterior por la ventana restaura el tejado")
+	upper_zone.call("_on_body_entered", player)
+	player.global_position = floor_one.ground_layer.to_global(floor_one.ground_layer.map_to_local(house_inside))
+	await get_tree().create_timer(upper_zone.fade_duration + 0.1).timeout
+	_check(roof.modulate.a < 0.05, "Volver a entrar desde la ventana desvanece el tejado")
+	upper_zone.call("_on_body_exited", player)
+	player.global_position = floor_one.ground_layer.to_global(floor_one.ground_layer.map_to_local(Vector2i(4, 0)))
+	await get_tree().create_timer(upper_zone.fade_duration + 0.1).timeout
+	_check(roof.modulate.a > 0.95, "El tejado queda visible al salir de nuevo por la ventana")
+	upper_zone.monitoring = true
 	manager.switch_player_to_floor(0, player.global_position)
 
 	world.call("set_edge_walls_enabled", true)
