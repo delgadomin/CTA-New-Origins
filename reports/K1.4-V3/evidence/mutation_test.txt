@@ -1,0 +1,5 @@
+Godot 4.7.2, suite phaseK1_4_test_runner.
+Mutación aplicada: se sustituyó el seguimiento de _physics_process por pass.
+Resultado del proceso: exit code 1.
+[TESTS K1.4] 17 passed, 1 failed
+ERROR: FAIL: Entrar desde la celda exterior y cruzar el umbral desvanece el tejado

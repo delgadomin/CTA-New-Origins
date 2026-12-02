@@ -1,0 +1,4 @@
+Godot 4.7.2, --headless --editor --path src --quit.
+Process exit code: 0.
+Resource reimport completed; InteriorZone registered as a global class.
+Environment warning: Godot could not safe-save its personal editor settings under AppData; resource import and game tests still ran.

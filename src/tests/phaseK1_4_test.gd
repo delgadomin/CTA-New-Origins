@@ -62,11 +62,26 @@ func _test_world_integration() -> void:
 	var player: PlayerController = world.get_player()
 	var roof: TileMapLayer = floor_one.roof_layer
 	player.current_floor = 0
+	var ground_zone: InteriorZone = floor_zero.get_node("HouseGroundZone") as InteriorZone
+	var doorway_exterior := Vector2i(3, 0)
+	_check(not floor_zero.room_grid.is_interior_world_cell(doorway_exterior), "La celda exterior junto a la puerta sigue clasificada como exterior")
+	ground_zone.monitoring = false
+	player.global_position = floor_zero.ground_layer.to_global(floor_zero.ground_layer.map_to_local(doorway_exterior))
+	player.velocity = Vector2.ZERO
+	ground_zone.call("_on_body_entered", player)
+	player.global_position = floor_zero.ground_layer.to_global(floor_zero.ground_layer.map_to_local(Vector2i(3, -2)))
+	await get_tree().create_timer(ground_zone.fade_duration + 0.1).timeout
+	_check(roof.modulate.a < 0.05, "Entrar desde la celda exterior y cruzar el umbral desvanece el tejado")
+	player.global_position = floor_zero.ground_layer.to_global(floor_zero.ground_layer.map_to_local(Vector2i(3, 0)))
+	ground_zone.call("_on_body_exited", player)
+	ground_zone.monitoring = true
+	await get_tree().create_timer(0.3).timeout
+	_check(roof.modulate.a > 0.95, "Salir de la zona después de entrar por el umbral restaura el tejado")
+
 	player.global_position = floor_zero.ground_layer.to_global(floor_zero.ground_layer.map_to_local(house_inside))
 	player.velocity = Vector2.ZERO
 	await get_tree().physics_frame
-	for _frame in range(18):
-		await get_tree().process_frame
+	await get_tree().create_timer(ground_zone.fade_duration + 0.1).timeout
 	_check(roof.modulate.a < 0.05, "Entrar en una habitación de planta baja desvanece el tejado superior")
 	player.global_position = floor_zero.ground_layer.to_global(floor_zero.ground_layer.map_to_local(Vector2i(0, 0)))
 	await get_tree().physics_frame
