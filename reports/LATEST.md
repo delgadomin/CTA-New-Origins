@@ -7,6 +7,7 @@ La revisión visual del usuario encontró dos fallos: el tejado de la planta baj
 - No se hizo una captura nueva que pruebe el fundido. La revisión visual sigue pendiente tras esta corrección.
 - V1/V2 aprobadas; **no iniciar K1.5 antes de aceptar V3**.
 - Detalle y evidencias: `reports/K1.4-V3-R2/REPORT.md` y `reports/K1.4-V3-R2/evidence/`.
+- La PR #3 se fusionó con R1 solamente (`79bd10a`). R2 está en la rama local `codex/k14-v3-r2` (`c1ba032`), preparada sobre el `main` fusionado; hay que publicarla y abrir una PR nueva antes de validar V3.
 
 ## QUÉ DEBES COMPROBAR TÚ
 

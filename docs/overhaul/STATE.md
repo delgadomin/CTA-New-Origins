@@ -2,7 +2,7 @@
 
 ## Tarea actual
 
-K1.4-V3-R2: el usuario informó que en planta baja el tejado no se desvanece y que al salir/reentrar por la ventana de arriba el tejado cambia al revés. Se retiene el jugador hasta que su centro cruza fuera del RoomGrid y una zona de otra planta deja de modificar el tejado compartido. Suite K1.4 **24/0**; mutación de salida anticipada **23/1** en la aserción de ventana. Ver `reports/K1.4-V3-R2/REPORT.md`. Verificador completo: **24/26 runners pasan**, fallan P14 y K1.3e porque `user://` no permite escritura en este entorno; smoke 300 fotogramas pasa. Revisión visual V3 sigue pendiente en la copia que incluya la PR. Rama `codex/k14-v3-fade`, continuación de la PR #3. No incluir cambios locales de LFS/CRLF ni registros temporales.
+K1.4-V3-R2: el usuario informó que en planta baja el tejado no se desvanece y que al salir/reentrar por la ventana de arriba el tejado cambia al revés. Se retiene el jugador hasta que su centro cruza fuera del RoomGrid y una zona de otra planta deja de modificar el tejado compartido. Suite K1.4 **24/0**; mutación de salida anticipada **23/1** en la aserción de ventana. Ver `reports/K1.4-V3-R2/REPORT.md`. Verificador completo: **24/26 runners pasan**, fallan P14 y K1.3e porque `user://` no permite escritura en este entorno; smoke 300 fotogramas pasa. La PR #3 se fusionó como `79bd10a`, pero solo incluye R1; `main` no tiene R2. La corrección R2 está preparada en `codex/k14-v3-r2`, commit `c1ba032`, árbol idéntico al commit R2 probado `1d6bebd`. Falta publicar la rama y abrir una PR nueva. V3 pendiente; no iniciar K1.5. No incluir cambios locales de LFS/CRLF ni registros temporales.
 
 ## Hecho y evidencia
 
