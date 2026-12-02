@@ -1,0 +1,7 @@
+Git LFS content audit: SHA-256 and size compared with the committed pointer.
+
+src/assets/sprites/furniture_placeholder.png | hash_match=True | size_match=True | 2434 bytes
+src/assets/sprites/interactables_placeholder.png | hash_match=True | size_match=True | 1390 bytes
+src/assets/sprites/player_placeholder_8dir.png | hash_match=True | size_match=True | 2698 bytes
+src/assets/tilesets/iso_architecture_tiles.png | hash_match=True | size_match=True | 5705 bytes
+src/assets/tilesets/iso_placeholder_tiles.png | hash_match=True | size_match=True | 5621 bytes

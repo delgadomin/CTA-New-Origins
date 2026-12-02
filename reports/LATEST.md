@@ -1,21 +1,21 @@
-# Última actualización: K1.4 — habitaciones, tejado y cutaway
+# Última actualización: corrección K1.4-V3 del fundido del tejado
 
-El usuario aprobó K1.3c V2 (4/4 sí). K1.3e está publicada en `main` del fork (`4efc179`). K1.4 conecta RoomGrid a las aristas estructurales de ambas plantas; las zonas usan esa clasificación para el fundido. La capa de tejado queda visible al ocultar el contenido de la planta superior, y las piezas WallsN/W aplican cutaway por sprite.
+La zona interior ahora reevalúa la celda del jugador mientras permanezca dentro del área. Así cubre el primer contacto en que el cuerpo toca el activador antes de que su centro cruce a una celda interior.
 
-- Suite K1.4: **15 aprobadas, 0 fallidas**.
-- Verificador: **26 runners + smoke del menú de 300 fotogramas, `VERIFY: ALL PASS`**.
-- RoomGrid inicial: **17,53 ms** planta 0 y **0,46 ms** planta 1. Al ampliar el mapa tras cambiar chunks: hasta **32,04 ms** en planta 0 en esta ejecución headless. No equivale a rendimiento sostenido ni a medición en el PC del usuario.
-- Captura Vulkan inspeccionada: HUD `RoomGrid: ON`, casa y tejado visibles, captura no negra. Imagen ignorada por Git: `src/.godot/k14_visual.png`. WASAPI no inició y el motor recurrió al controlador dummy de audio.
-- Informe y registros: `reports/K1.4/REPORT.md` y `reports/K1.4/evidence/`.
-- Se conserva el modo legacy; borrar los cubos requiere aprobación independiente K1.3d.
+- K1.4: **18 aprobadas, 0 fallidas**.
+- `tools/verify.ps1`: **26 runners + smoke del menú de 300 fotogramas, `VERIFY: ALL PASS`**.
+- Mutación: al quitar el seguimiento durante `_physics_process`, falla la prueba que entra desde la celda exterior.
+- Captura Vulkan de `main.tscn`: mundo visible, no negra. El jugador quedó fuera de la casa, así que la captura no prueba el fundido.
+- V1/V2 aprobadas. **V3 requiere confirmación visual tras el cambio.** No iniciar K1.5 antes de aceptar V3.
+- Detalle y evidencias: `reports/K1.4-V3/REPORT.md` y `reports/K1.4-V3/evidence/`.
 
 ## QUÉ DEBES COMPROBAR TÚ
 
-En Godot, haz clic en el triángulo **▶** de la esquina superior derecha. En el menú del juego, elige **Nueva partida**. No hace falta usar teclas de función ni abrir el HUD. La casa de prueba es la pequeña casa de tejado rojo; su puerta verde está en el lado sur. Usa **WASD** para acercarte y **E** junto a la puerta. Ya dentro, pulsa **7** para alternar al modo de paredes de arista.
+En Godot, inicia con el botón **▶** de la esquina superior derecha. En el menú del juego, elige **Nueva partida**. No hacen falta teclas de función. Busca la casa pequeña de tejado rojo; la puerta verde está en el lado sur. Acércate con **WASD**, usa **E** para abrir la puerta y atraviesa el umbral. Espera aproximadamente un segundo en cada posición.
 
-1. **Sí/No:** al entrar en la casa desde la planta baja, ¿el tejado rojo se desvanece y vuelve a aparecer al salir?
-2. **Sí/No:** mientras estás en planta baja, ¿el interior de la planta superior queda oculto pero el tejado exterior sigue visible?
-3. **Sí/No:** en modo aristas, ¿las paredes cercanas al personaje se vuelven transparentes con el cutaway y el resto conserva el orden visual?
-4. **Sí/No:** al pulsar **7** para cambiar a legacy y otra vez para volver a aristas, ¿la imagen sigue visible y la cámara responde?
+1. **Sí/No:** dentro de la planta baja, ¿el tejado rojo se desvanece casi por completo? Al salir de la casa, ¿recupera su opacidad?
+2. **Sí/No:** al permanecer en planta baja, ¿el contenido de la planta superior queda oculto mientras el tejado exterior se conserva visible?
+3. **Sí/No:** al subir por las escaleras, ¿se ve el interior de la planta superior sin que el tejado lo tape ni la imagen quede negra?
+4. **Sí/No:** en modo aristas, ¿el cutaway mantiene el orden visual y al pulsar **7** dos veces cambia legacy/aristas sin pantalla negra y con la cámara activa?
 
-Responde `OK V3` si las cuatro son sí. Si no, indica el número y lo que observaste; pondré esos fallos al principio de la cola.
+Responde `OK V3` si las cuatro son sí. Si alguna falla, indica su número y lo observado; se atenderá antes de K1.5.

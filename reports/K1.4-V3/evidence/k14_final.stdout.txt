@@ -1,0 +1,105 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[StartupProfiler] engine_ready                                 0.00 ms (delta     0.00 ms)
+PASS: EdgeGrid cerrado clasifica la celda central como interior
+PASS: El exterior conectado al borde conserva room_id exterior
+PASS: Abrir la puerta no solicita reconstruir RoomGrid
+PASS: Una puerta abierta mantiene la clasificación estructural de habitación
+PASS: Mutación: quitar la arista de puerta conecta la habitación con el exterior
+[StartupProfiler] test_world_ready_start                      37.30 ms (delta    37.29 ms)
+[StartupProfiler] tileset_created                             94.70 ms (delta    57.40 ms)
+[StartupProfiler] floor_0_setup_start                        101.64 ms (delta     6.95 ms)
+[StartupProfiler] floor0_setup                               105.81 ms (delta     4.16 ms)
+[StartupProfiler] floor_1_setup_start                        108.44 ms (delta     2.63 ms)
+[StartupProfiler] floor1_setup                               110.23 ms (delta     1.79 ms)
+[StartupProfiler] floor_0_setup_done                         183.99 ms (delta    73.76 ms)
+[StartupProfiler] floor_1_setup_done                         186.31 ms (delta     2.32 ms)
+[StartupProfiler] test_world_ready_done                      208.98 ms (delta    22.67 ms)
+[StartupProfiler] room_grid_floor_0_start                    211.83 ms (delta     2.85 ms)
+[StartupProfiler] room_grid_floor_0_ready                    230.91 ms (delta    19.08 ms)
+[StartupProfiler] room_grid_floor_1_start                    233.29 ms (delta     2.38 ms)
+[StartupProfiler] room_grid_floor_1_ready                    235.34 ms (delta     2.05 ms)
+[StartupProfiler] wall_texture_cache_hit                     240.12 ms (delta     4.78 ms)
+[StartupProfiler] wall_texture_cache_hit                     243.06 ms (delta     2.94 ms)
+[StartupProfiler] wall_texture_cache_hit                     246.76 ms (delta     3.70 ms)
+[StartupProfiler] wall_texture_cache_hit                     250.70 ms (delta     3.94 ms)
+[StartupProfiler] wall_texture_cache_hit                     254.59 ms (delta     3.89 ms)
+===== EDGE DUMP v2: CASA top-left=(0, -6) =====
+--- ANTES (legacy): # muro, . suelo, espacio exterior; D/V = nodos puerta/ventana ---
+
+   #  #  #  #  #  #
+   #              #
+   #              #
+   #              #
+   #  #  D  #  V  #
+
+--- DESPUES (EdgeGrid): cada celda 3 chars [W-edge][cell][N-edge], W/N=pared, D/V=puerta/ventana, .=sin arista ---
+
+ .  .  .  .  .  .  .  .  .
+   ------------------
+ . |#  #  #  #  #  # |.  .
+
+ . |#  .  .  .  .  # |.  .
+
+ . |#  .  .  .  .  # |.  .
+
+ . |#  .  .  .  .  # |.  .
+
+ . |#  #  .  #  .  # |.  .
+   ------=D=---=V=---
+ .  .  .  .  .  .  .  .  .
+===== END DUMP =====
+===== EDGE DUMP v2: BAR top-left=(-13, -6) =====
+--- ANTES (legacy): # muro, . suelo, espacio exterior; D/V = nodos puerta/ventana ---
+
+   #  #  #  #  #  #
+   #              #
+   #              #
+   #              D
+   #              #
+   #  #  #  #  #  #
+--- DESPUES (EdgeGrid): cada celda 3 chars [W-edge][cell][N-edge], W/N=pared, D/V=puerta/ventana, .=sin arista ---
+
+ .  .  .  .  .  .  .
+   ------------------
+ . |#  #  #  #  #  #
+
+ . |#  .  .  .  .  #
+
+ . |#  .  .  .  .  #
+
+ . |#  .  .  .  .  .
+
+ . |#  .  .  .  .  #
+
+ . |#  #  #  #  #  #
+===== END DUMP =====
+PASS: TestWorld conecta RoomGrid a las dos plantas
+PASS: RoomGrid reconoce el interior de la casa real
+PASS: RoomGrid reconoce el exterior de la plaza
+PASS: La celda exterior junto a la puerta sigue clasificada como exterior
+[EdgePathfinder] bounds extended to [P: (-65, -65), S: (98, 130)] points=12740
+[EdgePathfinder] bounds extended to [P: (-65, -65), S: (130, 130)] points=16900
+[StartupProfiler] room_grid_floor_0_start                    562.82 ms (delta   308.24 ms)
+[StartupProfiler] room_grid_floor_0_ready                    590.05 ms (delta    27.23 ms)
+[StartupProfiler] room_grid_floor_1_start                    592.45 ms (delta     2.40 ms)
+[StartupProfiler] room_grid_floor_1_ready                    594.59 ms (delta     2.14 ms)
+PASS: Entrar desde la celda exterior y cruzar el umbral desvanece el tejado
+[StartupProfiler] room_grid_floor_0_start                    740.57 ms (delta   145.98 ms)
+[StartupProfiler] room_grid_floor_0_ready                    768.82 ms (delta    28.25 ms)
+[StartupProfiler] room_grid_floor_1_start                    771.48 ms (delta     2.66 ms)
+[StartupProfiler] room_grid_floor_1_ready                    774.54 ms (delta     3.06 ms)
+PASS: Salir de la zona después de entrar por el umbral restaura el tejado
+PASS: Entrar en una habitación de planta baja desvanece el tejado superior
+PASS: Salir de la habitación restaura la opacidad del tejado (alpha=1.000)
+PASS: El contenido de la planta superior queda oculto en planta baja
+PASS: El tejado superior permanece visible para poder fundirse al entrar
+[StartupProfiler] floor_0_setup_done                        1788.45 ms (delta  1013.91 ms)
+[StartupProfiler] floor_1_setup_done                        1790.31 ms (delta     1.86 ms)
+PASS: El contenido de la planta superior se muestra al subir
+[StartupProfiler] floor_0_setup_done                        1794.46 ms (delta     4.15 ms)
+[StartupProfiler] floor_1_setup_done                        1796.29 ms (delta     1.83 ms)
+[WallMode] aristas pieces=68
+PASS: WallsN/W reciben el shader cutaway en modo aristas
+PASS: Cada sprite de arista comparte el cutaway de los muros legacy
+[TESTS K1.4] 18 passed, 0 failed

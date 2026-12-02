@@ -1,0 +1,5 @@
+Godot 4.7.2; Vulkan 1.4.341; NVIDIA RTX 5070.
+ScreenshotHelper saved a PNG after 120 frames from res://scenes/main/main.tscn.
+StartupProfiler test_world_ready_done: 1041.33 ms.
+Visual inspection: game world and HUD rendered; screenshot was not black. Player remained outside the house, so roof fading was not visually exercised.
+The temporary PNG was removed after inspection; no generated image is included in the repository.
